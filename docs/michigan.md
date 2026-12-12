@@ -24,9 +24,26 @@ The linked profiles give mature dimensions, habit and flower colour. Height is t
 | Prairie Dropseed | [*Sporobolus heterolepis*](https://plants.ces.ncsu.edu/plants/sporobolus-heterolepis/) | 0.78 |
 | Pennsylvania Sedge | [*Carex pensylvanica*](https://plants.ces.ncsu.edu/plants/carex-pensylvanica/) | 0.2 |
 
+## Woody plants
+
+The first link gives native status at Michigan Flora Online; the second gives NC State Extension dimensions and morphology. Serviceberry here is Allegheny serviceberry, not downy serviceberry. Michigan Flora includes glabrous *A. melanocarpa* within native *Aronia prunifolia* (record 2427), rather than listing it separately. Seasons describe the default appearance.
+
+| Michigan Flora | NC State | Mature H × W (ft) | Preset H (m) | Default |
+|---|---|---|---:|---|
+| [Serviceberry](https://michiganflora.net/record/2424) | [*Amelanchier laevis*](https://plants.ces.ncsu.edu/plants/amelanchier-laevis/) | 15–25 × 15–20 | 6 | Spring white bloom, vase crown and serrated blades |
+| [Ninebark](https://michiganflora.net/record/2500) | [*Physocarpus opulifolius*](https://plants.ces.ncsu.edu/plants/physocarpus-opulifolius/) | 5–8 × 4–6 | 2 | Early summer pink-white domes, lobed leaves and peeling paper-like bark |
+| [American Elderberry](https://michiganflora.net/record/11) | [*Sambucus canadensis*](https://plants.ces.ncsu.edu/plants/sambucus-canadensis/) | 5–12 × 6–12 | 2.6 | Early summer flat white cymes and seven leaflets |
+| [Spicebush](https://michiganflora.net/record/1611) | [*Lindera benzoin*](https://plants.ces.ncsu.edu/plants/lindera-benzoin/) | 8–15 × 6–15 | 3 | Summer, rounded with entire obovate leaves |
+| [Black Chokeberry](https://michiganflora.net/record/2427) | [*Aronia melanocarpa*](https://plants.ces.ncsu.edu/plants/aronia-melanocarpa/) | 3–10 × 3–6 | 1.5 | Late summer, toothed leaves and dark fruit clusters |
+| [Winterberry](https://michiganflora.net/record/170) | [*Ilex verticillata*](https://plants.ces.ncsu.edu/plants/ilex-verticillata/) | 3–15 × 3–12 | 2.4 | Early fall, red fruit along leafy shoots |
+| [Staghorn Sumac](https://michiganflora.net/record/97) | [*Rhus typhina*](https://plants.ces.ncsu.edu/plants/rhus-typhina/) | 8–25 × 8–25 | 4.5 | Summer, open forks and long pinnate leaves; no fruit cones |
+| [American Beech](https://michiganflora.net/record/1372) | [*Fagus grandifolia*](https://plants.ces.ncsu.edu/plants/fagus-grandifolia/) | 60–80 × 40–80 | 22 | Summer, broad tiers, toothed blades and smooth gray bark |
+| [Black Cherry](https://michiganflora.net/record/2527) | [*Prunus serotina*](https://plants.ces.ncsu.edu/plants/prunus-serotina/) | 60–80 × 30–60 | 21 | Summer, narrow pointed leaves and dark plates suggesting burnt potato chips |
+| [Sassafras](https://michiganflora.net/record/1612) | [*Sassafras albidum*](https://plants.ces.ncsu.edu/plants/sassafras-albidum/) | 30–60 × 25–40 | 12 | Summer, irregular tiers with entire, left/right mitten and three-lobed leaves |
+
 ## Existing presets
 
-These exact scientific names are marked native (`N`) in the [Michigan Flora Online checklist](https://michiganflora.net/api/v1.0/flora_search_sp?n_results=0). The same check applies to the new plants. Broad names that would require guessing a local segregate, such as Royal Fern and Lady Fern, are omitted.
+These exact scientific names are marked native (`N`) in the [Michigan Flora Online checklist](https://michiganflora.net/api/v1.0/flora_search_sp?n_results=0). The same exact check applies to the herbaceous additions. Broad names that would require guessing a local segregate, such as Royal Fern and Lady Fern, are omitted.
 
 | Plant | Michigan Flora Online |
 | --- | --- |

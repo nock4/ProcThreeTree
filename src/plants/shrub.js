@@ -144,7 +144,7 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
             const dir = radial(bearing)
             dir.y = profile.nodes === 1 ? 0.78 - 0.087 * k : -0.36 + 0.22 * (k % 3)
             dir.normalize()
-            const size = unit * (profile.berries < 4 ? 1.04 : 0.676) * (1 + 0.12 * j())
+            const size = unit * (profile.fruitScale ?? 1) * (profile.berries < 4 ? 1.04 : 0.676) * (1 + 0.12 * j())
             const side = radial(bearing + Math.PI / 2)
             for (let plane = 0; plane < 2; plane++)
               blade(
@@ -276,7 +276,13 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
         let size = 0.92
         let width = 0.55,
           tile
-        if (kind === 'sphere') {
+        if (p.species === 'American Elderberry') {
+          // Place florets in a shallow disc before tilting their individual cards.
+          point.addScaledVector(direction, scale * 1.55 * Math.sqrt(t))
+          point.y += scale * (0.44 - 0.24 * t)
+          direction.y = 1.3
+          size = 0.76
+        } else if (kind === 'sphere') {
           const y = 2 * t - 1
           direction.multiplyScalar(Math.sqrt(1 - y * y))
           direction.y = y

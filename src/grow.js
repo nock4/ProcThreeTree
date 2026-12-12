@@ -840,6 +840,7 @@ export function grow(input = {}) {
       across.set(-sin(a), 0, cos(a)).applyAxisAngle(axis, j() * 0.97)
       const size =
         p.leafSize *
+        (profile.lengthScale ?? 1) *
         scale *
         (bush
           ? p.species === 'Mānuka'

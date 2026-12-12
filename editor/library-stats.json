@@ -655,13 +655,13 @@
   "Prairie Dropseed": {"triangles":6,"leaves":3,"game":6,"mobile":4},
   "Pennsylvania Sedge": {"triangles":6,"leaves":3,"game":6,"mobile":4},
   "Serviceberry": {"triangles":352288,"leaves":14373,"game":17246,"mobile":4972},
-  "Ninebark": {"triangles":79056,"leaves":13695,"game":15626,"mobile":4784},
+  "Ninebark": {"triangles":70068,"leaves":12063,"game":13850,"mobile":4238},
   "American Elderberry": {"triangles":53942,"leaves":10189,"game":10226,"mobile":3364},
-  "Spicebush": {"triangles":58726,"leaves":10805,"game":11286,"mobile":3600},
+  "Spicebush": {"triangles":48344,"leaves":8827,"game":9310,"mobile":2976},
   "Black Chokeberry": {"triangles":72488,"leaves":13868,"game":13688,"mobile":4506},
   "Winterberry": {"triangles":108416,"leaves":21450,"game":20232,"mobile":6696},
-  "Staghorn Sumac": {"triangles":45408,"leaves":5304,"game":7654,"mobile":2154},
+  "Staghorn Sumac": {"triangles":26788,"leaves":1409,"game":4406,"mobile":1068},
   "American Beech": {"triangles":185532,"leaves":30655,"game":33052,"mobile":9830},
   "Black Cherry": {"triangles":134368,"leaves":21088,"game":23830,"mobile":6986},
-  "Sassafras": {"triangles":90100,"leaves":12941,"game":15876,"mobile":4544}
+  "Sassafras": {"triangles":89940,"leaves":12941,"game":15852,"mobile":4538}
 }
