@@ -1,3 +1,4 @@
+import { nativeLeaf } from './native-leaves.js'
 const maxSeam = (angle) => Math.max(0, Math.cos(angle)) ** 64
 import { Vector3, Color } from 'three'
 const { PI, cos, sin, pow, abs } = Math
@@ -14,6 +15,7 @@ export function frame(axis) {
 
 export function surfaces(batch, p) {
   function vertex(pos, panel, u, v, c) {
+    if (!panel && nativeLeaf(p)?.herb) v *= 0.025
     batch.vertex(
       pos.multiplyScalar(p.height),
       up,

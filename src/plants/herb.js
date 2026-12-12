@@ -1,3 +1,4 @@
+import { nativeLeaf, folded } from './native-leaves.js'
 import { Color, Vector3 } from 'three'
 import { frame, surfaces } from './surfaces.js'
 
@@ -154,6 +155,14 @@ export function herb(p, s, batch, rng) {
         const l = s.length * factor,
           w = s.width * factor * 0.5,
           c = shade(leaf, 0.76 + 0.53 * rng())
+        const spec = nativeLeaf(p)
+        if (spec?.lobes) {
+          const hub = off(q, d, l * .96).addScaledVector(up, l * (2.6 + 1.7 * rng()))
+          twig(q, hub, .0014)
+          const axis = d.clone().addScaledVector(up, .14)
+          folded(batch, spec, off(hub, axis, -.74*l), axis, ray(a+Math.PI/2), 2*l, 1.08*l, c, 0, p.height/H)
+          continue
+        }
         if (s.leaflets || s.shape === 'ternate') {
           const lobed = s.shape === 'lobed',
             n = s.leaflets ?? 3
@@ -180,7 +189,12 @@ export function herb(p, s, batch, rng) {
           l *
           ((s.clasp ? 0.46 : s.head === 'axillary' ? -0.22 : 0.08) + 0.28 * t + 0.26 * (rng() - 0.5))
         if (s.clasp) bead(q, up, w * 0.38, w * 0.5, c, 5, 2)
-        blade(q, up, d, l, w, rise, l * 0.11, c, {
+        if (spec) {
+          const axis = d.clone().addScaledVector(up, rise/l)
+          const side = ray(a+Math.PI/2).applyAxisAngle(axis.clone().normalize(), (rng()-.5)*.42)
+          twig(q, off(q,axis,l*.103), .0027)
+          folded(batch,spec,q,axis,side,l,w,c,0,p.height/H)
+        } else blade(q, up, d, l, w, rise, l * 0.11, c, {
           rows: s.spots ? 20 : s.shape === 'linear' ? 4 : 9,
           cols: 2,
           shape: s.shape === 'oval' ? 0.31 : s.shape === 'linear' ? 0.29 : 0.87,
@@ -189,7 +203,7 @@ export function herb(p, s, batch, rng) {
           torsion: (rng() - 0.5) * 1.45,
           teeth: s.spots ? 0.22 : 0,
         })
-        if (s.shape === 'oval' || s.spots)
+        if (!spec && (s.shape === 'oval' || s.spots))
           blade(q, up, d, 0.96 * l, 0.00095, rise * 0.96 + 0.004, l * 0.107, shade(c, 1.75), {
             cols: 1,
           })

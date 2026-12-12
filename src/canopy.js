@@ -1,3 +1,4 @@
+import { nativeLeaf, folded, compound } from './plants/native-leaves.js'
 import { Vector3 as V, Color } from 'three'
 import { bladeContours } from './maps.js'
 import { foliageProfile } from './foliage.js'
@@ -45,7 +46,7 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     if (fan) s.fromArray(crown.pos, 3 * (tip + 24)).sub(point(tip - 24))
     else s.fromArray(crown.pos, 3 * (k + 2)).sub(edge.fromArray(crown.pos, 3 * k))
     normal.crossVectors(s, d).normalize()
-    const score = b.dot(view) + 0.55 * d.dot(view) + d.length() * 0.84 * abs(normal.dot(view))
+    const score = (nativeLeaf(p)?.veins === 'trinerved' && tile === 2 ? p.height : 0) + b.dot(view) + 0.55 * d.dot(view) + d.length() * 0.84 * abs(normal.dot(view))
     if (!best[organ] || score > best[organ].score) best[organ] = { i, score }
     if (!fan) candidates.push(i)
     if (organ) organs.push(i)
@@ -123,6 +124,12 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
       start = detail.triangles * 3
     const { base, dir, len, green } = item
     if (item.organ) treeBloom(brush, p, item)
+    else if (nativeLeaf(p)?.leaflets) compound(detail,brush,nativeLeaf(p),item)
+    else if (nativeLeaf(p)) {
+      const spec = nativeLeaf(p)
+      folded(detail, spec, base, dir, item.side, len, item.width, item.tint, item.tile)
+      brush.tube(base, offset(base, dir, len * spec.petiole), len * 0.009, len * 0.006, green, 5)
+    }
     else if (profile.pairs || profile.scales) spray(brush, p, profile, item)
     else if (profile.fingers || p.shape === 'raceme') fingers(brush, profile, item)
     else {

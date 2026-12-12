@@ -1,3 +1,4 @@
+import { nativeLeaf } from './plants/native-leaves.js'
 import { isRigid } from './nature/catalog.js'
 import { conditionMaterial } from './conditions.js'
 import { isRock } from './rocks/catalog.js'
@@ -103,10 +104,17 @@ export class ThreeJSTreeGen extends T.Group {
         aoMap: maps.orm,
         side: T.DoubleSide,
         alphaTest: isLeaf ? 0.43 : 0,
+        alphaToCoverage: Boolean(isLeaf && nativeLeaf(p)),
         vertexColors: true,
       })
       material.onBeforeCompile = (shader) => {
         if (p.asset === 'rock') return
+        if (isLeaf && nativeLeaf(p)) {
+          const panel = nativeLeaf(p).herb ? 'vMapUv.x > .5 && vMapUv.x < .75 && vMapUv.y > .525 && vMapUv.y < .75' : 'vMapUv.y < .5 || vMapUv.x < .5'
+          shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+            `#include <color_fragment>
+             if (!gl_FrontFacing && (${panel})) diffuseColor.rgb = diffuseColor.rgb * vec3(1.27,1.19,1.32) + vec3(.026,.029,.015);`)
+        }
         shader.uniforms.treeHeight = {
           get value() {
             return p.height
@@ -132,7 +140,7 @@ export class ThreeJSTreeGen extends T.Group {
             leafLight,
           )
       }
-      material.customProgramCacheKey = () => (p.asset === 'rock' ? 'stone' : (p.asset ?? '') + kind)
+      material.customProgramCacheKey = () => (p.asset === 'rock' ? 'stone' : (p.asset ?? '') + kind + (isLeaf && nativeLeaf(p) ? (nativeLeaf(p).herb ? 'herb' : 'twig') : ''))
       if (p.asset === 'rock' && !isLeaf) material.name = 'stone'
       const mesh = new T.Mesh(geo, material)
       mesh.name = kind

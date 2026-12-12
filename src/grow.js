@@ -1,3 +1,4 @@
+import { nativeLeaf } from './plants/native-leaves.js'
 import { conditionShape, fracture, deposit, topple } from './conditions.js'
 import { growNature } from './nature/geometry.js'
 import { growFern } from './plants/fern-geometry.js'
@@ -794,6 +795,11 @@ export function grow(input = {}) {
     }
     if (!reproductive && (bloom || ['flame', 'magnolia', 'floss'].includes(p.shape))) variant %= 2
     if (detail && variant === 3) variant = 2
+    const spec = nativeLeaf(p)
+    if (spec && !blossom) {
+      variant = spec.leaflets ? 0 : spec.veins === 'trinerved' ? (leaves % 10 < 4 ? 0 : leaves % 10 < 7 ? 1 : 2) : leaves % 2
+      w = spec.width
+    }
     // The crease, rachis and leaf tip remain connected to the supporting twig.
     for (let row = 0; row < rows; row++)
       for (let x = -1; x <= 1; x++) {
