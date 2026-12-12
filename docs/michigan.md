@@ -28,18 +28,20 @@ The linked profiles give mature dimensions, habit and flower colour. Height is t
 
 The first link gives native status at Michigan Flora Online; the second gives NC State Extension dimensions and morphology. Serviceberry here is Allegheny serviceberry, not downy serviceberry. Michigan Flora includes glabrous *A. melanocarpa* within native *Aronia prunifolia* (record 2427), rather than listing it separately. Seasons describe the default appearance.
 
-| Michigan Flora | NC State | Mature H × W (ft) | Preset H (m) | Default |
-|---|---|---|---:|---|
-| [Serviceberry](https://michiganflora.net/record/2424) | [*Amelanchier laevis*](https://plants.ces.ncsu.edu/plants/amelanchier-laevis/) | 15–25 × 15–20 | 6 | Spring white bloom, vase crown and serrated blades |
-| [Ninebark](https://michiganflora.net/record/2500) | [*Physocarpus opulifolius*](https://plants.ces.ncsu.edu/plants/physocarpus-opulifolius/) | 5–8 × 4–6 | 2 | Early summer pink-white domes, lobed leaves and peeling paper-like bark |
-| [American Elderberry](https://michiganflora.net/record/11) | [*Sambucus canadensis*](https://plants.ces.ncsu.edu/plants/sambucus-canadensis/) | 5–12 × 6–12 | 2.6 | Early summer flat white cymes and seven leaflets |
-| [Spicebush](https://michiganflora.net/record/1611) | [*Lindera benzoin*](https://plants.ces.ncsu.edu/plants/lindera-benzoin/) | 8–15 × 6–15 | 3 | Summer, rounded with entire obovate leaves |
-| [Black Chokeberry](https://michiganflora.net/record/2427) | [*Aronia melanocarpa*](https://plants.ces.ncsu.edu/plants/aronia-melanocarpa/) | 3–10 × 3–6 | 1.5 | Late summer, toothed leaves and dark fruit clusters |
-| [Winterberry](https://michiganflora.net/record/170) | [*Ilex verticillata*](https://plants.ces.ncsu.edu/plants/ilex-verticillata/) | 3–15 × 3–12 | 2.4 | Early fall, red fruit along leafy shoots |
-| [Staghorn Sumac](https://michiganflora.net/record/97) | [*Rhus typhina*](https://plants.ces.ncsu.edu/plants/rhus-typhina/) | 8–25 × 8–25 | 4.5 | Summer, open forks and long pinnate leaves; no fruit cones |
-| [American Beech](https://michiganflora.net/record/1372) | [*Fagus grandifolia*](https://plants.ces.ncsu.edu/plants/fagus-grandifolia/) | 60–80 × 40–80 | 22 | Summer, broad tiers, toothed blades and smooth gray bark |
-| [Black Cherry](https://michiganflora.net/record/2527) | [*Prunus serotina*](https://plants.ces.ncsu.edu/plants/prunus-serotina/) | 60–80 × 30–60 | 21 | Summer, narrow pointed leaves and dark plates suggesting burnt potato chips |
-| [Sassafras](https://michiganflora.net/record/1612) | [*Sassafras albidum*](https://plants.ces.ncsu.edu/plants/sassafras-albidum/) | 30–60 × 25–40 | 12 | Summer, irregular tiers with entire, left/right mitten and three-lobed leaves |
+| Michigan Flora | NC State | Mature H × W (ft) | Preset H (m) | Blade length (in), form | Bark; seasonal cue |
+|---|---|---|---:|---|---|
+| [Serviceberry](https://michiganflora.net/record/2424) | [*Amelanchier laevis*](https://plants.ces.ncsu.edu/plants/amelanchier-laevis/) | 15–25 × 15–20 | 6 | 2–4 oval, serrate; bronze when unfolding | Gray streaks; spring, several stems and drooping white 4 in racemes |
+| [Ninebark](https://michiganflora.net/record/2500) | [*Physocarpus opulifolius*](https://plants.ces.ncsu.edu/plants/physocarpus-opulifolius/) | 5–8 × 4–6 | 2 | ≤4 rounded, 3–5 lobes | Peeling brown canes; early summer domed pink-white corymbs |
+| [American Elderberry](https://michiganflora.net/record/11) | [*Sambucus canadensis*](https://plants.ces.ncsu.edu/plants/sambucus-canadensis/) | 5–12 × 6–12 | 2.6 | 2–6 per leaflet, opposite compound leaves with 5–11 leaflets | Gray-brown canes; early summer flat white cymes 4–10 in across |
+| [Spicebush](https://michiganflora.net/record/1611) | [*Lindera benzoin*](https://plants.ces.ncsu.edu/plants/lindera-benzoin/) | 8–15 × 6–15 | 3 | ≤5 obovate | Gray-brown; early spring yellow clusters before leaves |
+| [Black Chokeberry](https://michiganflora.net/record/2427) | [*Aronia melanocarpa*](https://plants.ces.ncsu.edu/plants/aronia-melanocarpa/) | 3–10 × 3–6 | 1.5 | 1–3 glossy elliptic, finely toothed | Dark brown; late summer black-purple pomes in bunches |
+| [Winterberry](https://michiganflora.net/record/170) | [*Ilex verticillata*](https://plants.ces.ncsu.edu/plants/ilex-verticillata/) | 3–15 × 3–12 | 2.4 | 1.5–4 obovate, toothed | Dark gray; female in winter with persistent red axillary fruit |
+| [Staghorn Sumac](https://michiganflora.net/record/97) | [*Rhus typhina*](https://plants.ces.ncsu.edu/plants/rhus-typhina/) | 8–25 × 8–25 | 4.5 | 16–24 pinnate, 11–31 serrate leaflets | Velvety gray-brown forks; late summer upright hairy red fruit |
+| [American Beech](https://michiganflora.net/record/1372) | [*Fagus grandifolia*](https://plants.ces.ncsu.edu/plants/fagus-grandifolia/) | 60–80 × 40–80 | 22 | 2–5 ovate-oblong, coarsely toothed | Smooth gray; summer foliage (prickly husks later) |
+| [Black Cherry](https://michiganflora.net/record/2527) | [*Prunus serotina*](https://plants.ces.ncsu.edu/plants/prunus-serotina/) | 60–80 × 30–60 | 21 | 3–6 narrow elliptic, fine teeth | Dark curling plates; summer foliage after white racemes |
+| [Sassafras](https://michiganflora.net/record/1612) | [*Sassafras albidum*](https://plants.ces.ncsu.edu/plants/sassafras-albidum/) | 30–60 × 25–40 | 12 | 4–6 entire, mitten or three lobes | Warm furrows; summer tiers (blue-black drupes on female trees) |
+
+Dimensions are reference ranges, not mesh bounds. Large crowns use enlarged representative blades for canopy coverage.
 
 ## Existing presets
 
