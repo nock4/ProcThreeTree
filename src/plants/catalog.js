@@ -1,3 +1,4 @@
+import { woodyTrees, woodyShrubs } from './woody.js'
 import { natureVariants, isScenery } from '../nature/catalog.js'
 import { fernCover, fernRows } from './ferns.js'
 import { cropRows, cropCover } from './crops.js'
@@ -115,7 +116,7 @@ Object.values(plantVariants).forEach(Object.freeze)
 Object.freeze(plantVariants)
 export const cardLayouts = Object.freeze({ flat: 1, cross: 2, star: 3, hash: 4 })
 // Keep release order across plant types so old recipe seeds and thumbnail IDs stay stable.
-const trees = { ...canopyPresets, ...woodlandPresets, ...landscapeTrees, ...regionTrees, ...floraTrees }
+const trees = { ...canopyPresets, ...woodlandPresets, ...landscapeTrees, ...regionTrees, ...floraTrees, ...woodyTrees }
 export const plantKind = Object.fromEntries(
   plantRows.filter(([name]) => !trees[name]).map(([name, , type]) => [name, type.toLowerCase()]),
 )
@@ -142,6 +143,7 @@ export const isCard = (name) => ['grass', 'flower', 'crop', 'fern'].includes(pla
 
 export const shrubs = {
   ...floraShrubs,
+  ...woodyShrubs,
   Salal: shrub(1.04, 0.71, 19, 0.383, '#254931', '#ffe1dd', 'bloom', 'bells', 0.58),
   'Mountain Laurel': shrub(2.35, 0.57, 17, 0.321, '#244e31', '#ffc5d0', 'bloom', 'flat', 0.71),
   Lingonberry: shrub(0.25, 0.8, 23, 0.21, '#356129', '#fff2ee', 'bloom', 'bells', 0.39),
@@ -298,7 +300,7 @@ const entries = plantRows.map(([name], id) => {
         twist: preset.twist ?? 0.66,
         density: 1.15,
         bark: preset.bark ?? '#71624e',
-        barkType: 'fine',
+        barkType: preset.barkType ?? 'fine',
         barkScale: 0.55,
       },
     ]

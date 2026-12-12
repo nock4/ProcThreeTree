@@ -1,10 +1,11 @@
+import { woodyLeaves } from './plants/woody.js'
 import { simple, spray, pinnate } from './plants/profiles.js'
 import { floraLeaves } from './plants/field.js'
 import { presets } from './rules.js'
 
 const fan = (width, fingers, split) => ({ width, fingers, split })
 export const foliageProfiles = {
-  ...floraLeaves,
+  ...floraLeaves, ...woodyLeaves,
   'Wollemi Pine': spray(0.391, 15, 0.09),
   'Bunya Pine': { width: 0.278, scales: true, rows: 14, rise: 0.65 },
   'Cedar of Lebanon': spray(0.354, 8, 0.36, 5),

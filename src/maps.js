@@ -171,6 +171,13 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
           : 0
         const arch = pow(lobes, 0.64)
         switch (form) {
+          case 'mitten': {
+            // One entire leaf, two opposite-handed mittens and a trident.
+            const thumb = variant === 3 || (variant === 1 && side < 0) || (variant === 2 && side > 0)
+            outline = arch * (variant ? 0.57 : 0.82) * (0.72 + 0.48 * f)
+            if (thumb) outline += 0.47 * exp(-68 * (f - 0.54) ** 2) - 0.18 * exp(-145 * (f - 0.7) ** 2)
+            break
+          }
           case 'elm': {
             // Unequal basal lobes and two tooth sizes along each margin.
             const base = 0.054 * (1 + side * (variant % 2 ? 1 : -1))

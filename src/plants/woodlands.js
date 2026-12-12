@@ -1,3 +1,4 @@
+import { woodyCrowns } from './woody.js'
 import { floraCrowns } from './field.js'
 import { regionCrowns } from './regions.js'
 import { landscapeCrowns } from './landscapes.js'
@@ -511,7 +512,7 @@ export const woodlandPresets = Object.fromEntries(entries.map(([name, tree]) => 
 export const woodlandCrowns = {
   ...landscapeCrowns,
   ...regionCrowns,
-  ...floraCrowns,
+  ...floraCrowns, ...woodyCrowns,
   'Wollemi Pine': {
     stem: 1,
     widths: [0.73, 0.97, 1, 0.72, 0.09],

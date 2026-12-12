@@ -88,6 +88,16 @@ export const michiganRows = [
   ['Little Bluestem', 'Schizachyrium scoparium', 'Grass', 'north-america usa canada great-lakes michigan', 'prairie dry sand', 'blue upright perennial'],
   ['Prairie Dropseed', 'Sporobolus heterolepis', 'Grass', 'north-america usa canada great-lakes michigan', 'prairie dry', 'fine arching perennial'],
   ['Pennsylvania Sedge', 'Carex pensylvanica', 'Grass', 'north-america usa canada great-lakes michigan', 'woodland shade dry', 'sedge arching perennial'],
+  ['Serviceberry', 'Amelanchier laevis', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'woodland edge', 'deciduous white flowering vase'],
+  ['Ninebark', 'Physocarpus opulifolius', 'Shrub', 'north-america usa canada great-lakes michigan', 'riparian rocky', 'deciduous arching lobed exfoliating'],
+  ['American Elderberry', 'Sambucus canadensis', 'Shrub', 'north-america usa canada great-lakes michigan', 'wetland meadow', 'deciduous white cymes compound'],
+  ['Spicebush', 'Lindera benzoin', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland shade', 'deciduous aromatic rounded'],
+  ['Black Chokeberry', 'Aronia melanocarpa', 'Shrub', 'north-america usa canada great-lakes michigan', 'bog wetland', 'deciduous black berries'],
+  ['Winterberry', 'Ilex verticillata', 'Shrub', 'north-america usa canada great-lakes michigan', 'swamp wetland', 'deciduous red berries'],
+  ['Staghorn Sumac', 'Rhus typhina', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'roadside dry', 'deciduous compound spreading'],
+  ['American Beech', 'Fagus grandifolia', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'forest shade', 'deciduous smooth grey shade'],
+  ['Black Cherry', 'Prunus serotina', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'forest edge', 'deciduous scaly pyramidal'],
+  ['Sassafras', 'Sassafras albidum', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'woodland dry', 'deciduous lobed aromatic'],
 ]
 
 // prettier-ignore
