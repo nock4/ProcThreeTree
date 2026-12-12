@@ -122,6 +122,11 @@ export function bladeContours(p, rows) {
 }
 
 function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
+  const head =
+    p.shape === 'bloom' &&
+    ['Serviceberry', 'Ninebark', 'American Elderberry', 'Staghorn Sumac', 'Spicebush'].includes(
+      p.species,
+    )
   const berry = p.shape === 'bloom' && !!shrubs[p.species]?.berries
   const fruit = fruitShape(p.shape),
     mixed = fruit || floweringShape(p.shape)
@@ -175,7 +180,10 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
             // One entire leaf, two opposite-handed mittens and a trident.
             const thumb = variant === 3 || (variant === 1 && side < 0) || (variant === 2 && side > 0)
             outline = arch * (variant ? 0.57 : 0.82) * (0.72 + 0.48 * f)
-            if (thumb) outline += 0.47 * exp(-68 * (f - 0.54) ** 2) - 0.18 * exp(-145 * (f - 0.7) ** 2)
+            if (thumb)
+              outline +=
+                (p.species === 'Sassafras' ? 0.61 : 0.47) * exp(-68 * (f - 0.54) ** 2) -
+                (p.species === 'Sassafras' ? 0.29 : 0.18) * exp(-145 * (f - 0.7) ** 2)
             break
           }
           case 'elm': {
@@ -359,6 +367,8 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       const plume = p.shape === 'brush' || p.shape === 'silk'
       const flame = p.shape === 'flame' || p.shape === 'silk'
       const flower = mixed && variant >= 2
+      if (p.species === 'American Beech')
+        vein = rib + 0.87 * exp(-abs(sin((f - 0.19 * x) * PI * 10)) * 11)
       if (form === 'cordate' || (!flower && p.shape === 'redbud')) {
         const a = Math.atan2(signed, (f - 0.24) * 1.27)
         const rad = Math.hypot(signed, (f - 0.24) * 1.27)
@@ -379,7 +389,20 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
           stem || (across < 0.31 * pow(sin(PI * sat(along)), 0.71) && along > 0 && along < 1) ? 1 : 0
         vein = exp(-across * 82) + 0.49 * exp(-abs(sin(21 * along - 9 * across)) * 8)
       }
-      if ((fruit || berry) && flower) {
+      if (head && flower) {
+        // Reduced silhouette for distant racemes, panicles and compound cymes.
+        const flat = p.species === 'American Elderberry',
+          cone = p.species === 'Staghorn Sumac',
+          chain = p.species === 'Serviceberry'
+        const edge = cone
+          ? 0.8 * (1 - f * f)
+          : chain
+            ? 0.48 + 0.25 * sin(f * 31)
+            : 0.94 * Math.sqrt(Math.max(0, 1 - ((f - 0.71) / (flat ? 0.155 : 0.29)) ** 2))
+        alpha =
+          (x < 0.03 && f < 0.77) || (f > 0.13 && x < edge + 0.15 * (speck - 0.5) && edge > 0) ? 1 : 0
+        vein = 0.4 * speck
+      } else if ((fruit || berry) && flower) {
         const dy = (f - 0.54) * 2.19
         const rad = Math.hypot(signed, dy)
         const rim = p.shape === 'apple' ? 0.955 - 0.16 * exp(-x * 8) + 0.075 * sin(f * 6) : 0.932
@@ -537,12 +560,14 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         height[i] += 0.5 * Math.sqrt(1 - d * d)
         rough = 0.44 + 0.07 * grain
       }
+      if (p.species === 'Black Chokeberry' || p.species === 'Black Cherry') rough *= 0.63
       rust = freckles * 0.84
       for (let c = 0; c < 3; c++) {
         let colour = mix(tint[c], tip[c], t)
         if (p.shape === 'bloom' && flower)
           colour = mix(colour, 1, 0.06 + 0.26 * sat(0.5 + sin(v * 8) * 0.5))
         if (p.shape === 'bloom' && flower) {
+          if (head) colour = tip[c] * (0.84 + 0.31 * speck)
           if (berry) colour = tip[c] * (variant === 2 ? 0.85 : 1.12)
           if (profile.bracts && Math.hypot(signed, (f - 0.5) * 1.74) < 0.166)
             colour = [0.76, 0.72, 0.18][c]

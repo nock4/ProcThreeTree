@@ -122,7 +122,7 @@ export const plantKind = Object.fromEntries(
 )
 export const isPatchMesh = (p) =>
   p.detail === 'closeup' && (['flower', 'crop', 'fern'].includes(plantKind[p.species]) || !!cover[p.species]?.tuft)
-export const isTreeMesh = (p) => !p.asset && p.detail === 'closeup' && !plantKind[p.species]
+export const isTreeMesh = (p) => !p.asset && p.detail === 'closeup' && (!plantKind[p.species] || Object.hasOwn(woodyShrubs, p.species))
 export const meshAtlas = (p) => isPatchMesh(p) || isTreeMesh(p)
 export const fruitShape = (s) => s === 'apple' || s === 'citrus'
 export const floweringShape = (s) =>

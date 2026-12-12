@@ -3,6 +3,31 @@ import assert from 'node:assert/strict'
 import { collections } from '../editor/catalog.js'
 import { assetCatalog, rules } from '../src/index.js'
 import { findSpecies } from '../src/catalog.js'
+import { grow } from '../src/grow.js'
+import { foliageProfile } from '../src/foliage.js'
+
+test('Michigan woody attachments, seasonal organs and size survive close-up generation', () => {
+  const seeds = [93107, 89384, 89563, 89742, 89921, 90100, 93113, 93127, 93131, 93133]
+  seeds.forEach((seed, i) => {
+    const species = assetCatalog[655 + i].name
+    const p = rules({ species, detail: 'closeup' })
+    assert.equal(p.seed, seed, species)
+    const { wood, foliage, leaves } = grow(p)
+    foliage.computeBoundingBox()
+    assert.ok(Math.abs(foliage.boundingBox.max.y / p.height - 1) < 0.2, species)
+    assert.equal(foliage.rigLinks.length, leaves * 2, species)
+    for (let k = 0; k < foliage.rigLinks.length; k += 2) {
+      const parent = foliage.rigLinks[k]
+      assert.ok(parent >= 0 && parent < wood.lodGrids.length / 3, species)
+    }
+    const { organCount = 0, organTriangles = 0 } = foliage.userData
+    assert.equal(organTriangles > 0, i < 7, species)
+    assert.equal(organCount === leaves, i === 3 || i === 5, species)
+    if (i === 2 || i === 6) assert.equal(foliageProfile(p).pairs, i === 2 ? 3 : 7)
+    wood.dispose()
+    foliage.dispose()
+  })
+})
 
 test('Michigan library matches the native region across catalog generations', () => {
   const names = findSpecies({ tags: ['michigan'] }).map((s) => s.name)

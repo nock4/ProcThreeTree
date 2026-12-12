@@ -1,3 +1,4 @@
+import { woodyLeaves } from './plants/woody.js'
 const fruitProfiles = {
   'Pear Tree': ['pear', 0.303, 0.423],
   'Avocado Tree': ['avocado', 0.318, 0.448],
@@ -29,6 +30,92 @@ export function treeBloom(
   const form = p.shape
   const start = shift(base, dir, len * 0.2)
   tube(base, start, 0.018 * len, 0.012 * len, green)
+  if (form === 'bloom' && Object.hasOwn(woodyLeaves, p.species)) {
+    // The local axis follows the peduncle in both compact and macro geometry.
+    const elder = p.species === 'American Elderberry',
+      cone = p.species === 'Staghorn Sumac',
+      raceme = p.species === 'Serviceberry',
+      berry = p.species === 'Winterberry' || p.species === 'Black Chokeberry',
+      spice = p.species === 'Spicebush'
+    const count = cone
+      ? 36
+      : raceme
+        ? 10
+        : berry
+          ? p.species === 'Winterberry'
+            ? 3
+            : 8
+          : spice
+            ? 6
+            : elder
+              ? 36
+              : 23
+    const axial = cone || raceme
+    if (axial) tube(start, shift(base, dir, len * 0.98), 0.022 * len, 0.008 * len, green, 4)
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count,
+        angle = i * 2.39996 + phase,
+        radial = around(angle)
+      const node = axial ? shift(base, dir, len * (0.21 + 0.76 * t)) : start
+      const reach = cone
+        ? 0.12 * (1 - t * t)
+        : raceme
+          ? 0.2 * (1 - 0.6 * t)
+          : Math.sqrt(t) * (berry ? 0.36 : 0.5)
+      const rise = spice ? 0.12 : axial ? 0.025 : elder ? 0.72 - 0.045 * t : 0.68 - 0.32 * t
+      const center = shift(shift(node, radial, reach * len), dir, len * rise)
+      const size =
+        len *
+        (cone
+          ? 0.066
+          : berry
+            ? count === 3
+              ? 0.235
+              : 0.145
+            : spice
+              ? 0.167
+              : raceme
+                ? 0.117
+                : elder
+                  ? 0.094
+                  : 0.125)
+      if (cone && !compact) {
+        for (let k = 0; k < 4; k++) {
+          const hair = around(angle + k * 0.6)
+          blade(center, hair, dir, size * 1.47, size * 0.17, size * 0.2, 0, colour, { rows: 2, cols: 2 })
+        }
+      }
+      if (!cone) tube(node, center, 0.004 * len, 0.002 * len, green, 3)
+      const shade = colour.clone().multiplyScalar(0.91 + 0.16 * cos(7 * angle))
+      bead(
+        center,
+        dir,
+        !compact && !berry && !cone ? size * 0.44 : size,
+        size * (!compact && !berry && !cone ? 0.31 : elder ? 0.37 : cone ? 1.36 : 0.86),
+        shade,
+        compact ? 5 : 8,
+        compact ? 3 : 5,
+      )
+      if ((!compact || raceme) && !berry && !cone) {
+        for (let k = 0; k < 5; k++) {
+          const ray = around(angle + (k * 2 * PI) / 5)
+          blade(
+            center,
+            ray,
+            around(angle + (k * 2 * PI) / 5 + PI / 2),
+            size * (raceme ? 1.86 : 1.32),
+            size * (raceme ? 0.29 : 0.48),
+            size * 0.31,
+            0,
+            shade,
+            { rows: 2, cols: 2 },
+          )
+        }
+        bead(shift(center, dir, size * 0.29), dir, size * 0.32, size * 0.26, pollen, 5, 3)
+      }
+    }
+    return
+  }
   if (fruitShape(form)) {
     const apple = form === 'apple'
     const [profile, radius, half] = fruitProfiles[p.species] ?? [form, apple ? 0.41 : 0.39, 0.39]

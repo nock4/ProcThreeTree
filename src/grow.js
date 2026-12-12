@@ -9,6 +9,8 @@ import { detailCanopy } from './canopy.js'
 import { growFlowers } from './plants/flowers.js'
 import { growCards, emptyBark } from './plants/cards.js'
 import { plantKind, shrubs, isCard, isPatchMesh, isTreeMesh } from './plants/catalog.js'
+import { cane } from './plants/woody-shoots.js'
+import { woodyLeaves } from './plants/woody.js'
 import { shrubStem } from './plants/shrub.js'
 import * as T from 'three'
 import { montereyBranch } from './monterey.js'
@@ -477,6 +479,11 @@ export function grow(input = {}) {
     bald = p.species === 'Bald Cypress',
     beech = p.species === 'European Hornbeam' || p.species === 'European Beech'
   const bush = shrubs[p.species]
+  const native = Object.hasOwn(woodyLeaves, p.species)
+  const canes =
+    native &&
+    p.shape === 'bloom' &&
+    (bush || p.species === 'Serviceberry' || p.species === 'Staghorn Sumac')
   const coast = p.species === 'Monterey Cypress' ? radial((p.windAngle * PI) / 180) : null
   let stemHeight = crownForm?.stem ?? 0.97
   if (grandidier) stemHeight = 0.804
@@ -534,7 +541,7 @@ export function grow(input = {}) {
       }
     }
   }
-  for (let a = 0; a < (palm ? 5 : 9); a++) {
+  for (let a = 0; a < (canes ? 0 : palm ? 5 : 9); a++) {
     const d = ((a + 0.16 * r()) * PI * 2) / (palm ? 5 : 9)
     // Spread anchoring roots against the prevailing load on exposed sites.
     const anchor = p.growth ? 1 + 0.52 * p.exposure * max(0, -cos(d)) : 1
@@ -772,7 +779,8 @@ export function grow(input = {}) {
     const b = foliage.count
     const curl = j() * 0.12 + 0.085
     let variant = mixedFlowers || plumes ? (blossom ? 2 + flowerTile : leaves % 2) : leaves % 4
-    if (bloom && !bush) {
+    if (canes) variant = blossom ? 2 : leaves % 2
+    if (bloom && !bush && !canes) {
       const flower = leafRand() < (profile.bloom ?? 0.7)
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) w = 0.52
@@ -1122,6 +1130,10 @@ export function grow(input = {}) {
     }
     const u = (i + 0.5 + r() * 0.32) / p.branches,
       a = i * 2.39996 + offset + r() * 0.44
+    if (canes) {
+      cane(p, trunk, i, a, { at, limb, blade, r, j })
+      continue
+    }
     if (!bush && !palm && p.habit === 'pollarded') {
       const start = at(trunk, 0.75 + 0.239 * u)
       const tip = limb(
@@ -1591,7 +1603,7 @@ export function grow(input = {}) {
   for (const batch of [wood, foliage])
     for (let i = 0; i < batch.count * 3; i += 3) {
       const ao = 0.18 + 0.82 * Math.exp(-vox[index(batch.pos, i)] * 1.28)
-      for (let k = 0; k < 3; k++) batch.tint[i + k] *= ao
+      for (let k = 0; k < 3; k++) batch.tint[i + k] *= native ? 0.48 + 0.52 * ao : ao
     }
   const trunkMesh = wood.geometry()
   trunkMesh.lodGrids = Uint16Array.from(grids)

@@ -1,3 +1,4 @@
+import { woodyLeaves } from './plants/woody.js'
 import { Color, Vector3 } from 'three'
 import { fruitShape } from './plants/catalog.js'
 import { surfaces } from './plants/surfaces.js'
@@ -12,7 +13,7 @@ function template(p, batch) {
   const green = new Color(p.leaf),
     colour = new Color(p.tips)
   const form = p.shape
-  if (fruitShape(form)) {
+  if (fruitShape(form) || (form === 'bloom' && Object.hasOwn(woodyLeaves, p.species))) {
     treeBloom(brush, p, { base, dir, len: 1, green, tint: new Color(0xffffff), phase: 0 }, true)
     return
   }
