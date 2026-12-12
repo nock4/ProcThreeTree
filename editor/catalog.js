@@ -62,6 +62,7 @@ export const collections = {
   pulses: collection(388, 396),
   fruiting: collection(396, 404),
   vegetables: collection(404, 412),
+  michigan: byName(assetCatalog.filter((s) => s.regions.includes('michigan')).map((s) => s.name)),
   flora: collection(280, 380),
   ...Object.fromEntries(palettes.map(([key], i) => [key, collection(280 + 10 * i, 290 + 10 * i)])),
   regions: collection(230, 280),

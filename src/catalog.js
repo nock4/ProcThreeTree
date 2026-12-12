@@ -1,3 +1,4 @@
+import { withMichigan } from './plants/michigan.js'
 import { natureRows, natureVariants, isScenery } from './nature/catalog.js'
 import { foodPlants } from './plants/crops.js'
 import { modelDates } from './model-dates.js'
@@ -813,7 +814,7 @@ const freeze = Object.freeze
 const words = (s) => freeze(s.split(' '))
 function natureRecord(m) {
   const { id, name, latin: botanicalName, type, kind, height } = m
-  const regions = words(m.region),
+  const regions = words(withMichigan(botanicalName, m.region)),
     habitats = words(m.habitat),
     traits = words(m.traits)
   const isTree = kind === 'tree'
@@ -853,7 +854,7 @@ export const speciesCatalog = freeze(
   rows
     .map(([name, botanicalName, type, locations, biomes, features], id) => {
       const { height, shape, barkType } = rules({ species: name })
-      const regions = words(locations),
+      const regions = words(withMichigan(botanicalName, locations)),
         habitats = words(biomes),
         traits = words(foodPlants.has(name) ? features + ' edible' : features)
       const kind = nonTreeKind[name] ?? 'tree'
