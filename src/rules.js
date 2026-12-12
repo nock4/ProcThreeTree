@@ -1,7 +1,13 @@
 import { naturePresets, isNature, natureLimits, natureRecipe } from './nature/catalog.js'
 import { isRock, rockRules, rockLimits } from './rocks/catalog.js'
 import { growthSettings } from './growth-settings.js'
-import { plantPresets, plantKind, plantVariants, cardLayouts } from './plants/catalog.js'
+import {
+  michiganPresets,
+  plantPresets,
+  plantKind,
+  plantVariants,
+  cardLayouts,
+} from './plants/catalog.js'
 // Lengths other than height and radius are relative to a 10 m specimen.
 const base = {
   seed: 334,
@@ -2203,6 +2209,7 @@ export const presets = {
   },
   ...plantPresets,
   ...naturePresets,
+  ...michiganPresets,
 }
 export const limits = {
   frondWidth: [0.4, 1.6],

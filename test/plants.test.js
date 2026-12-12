@@ -23,8 +23,8 @@ test('plant types combine with regions, traits and compatible variants', () => {
   for (const [kind, count] of Object.entries({
     tree: 205,
     shrub: 60,
-    grass: 56,
-    flower: 58,
+    grass: 59,
+    flower: 70,
     crop: 32,
     fern: 16,
   })) {

@@ -2,6 +2,7 @@ import { natureVariants, isScenery } from '../nature/catalog.js'
 import { fernCover, fernRows } from './ferns.js'
 import { cropRows, cropCover } from './crops.js'
 import { shrub } from './profiles.js'
+import { michiganRows, michiganCover } from './michigan.js'
 import { floraTrees, floraRows, floraCover, floraShrubs } from './field.js'
 import { regionTrees, regionRows } from './regions.js'
 import { landscapeRows, landscapeTrees } from './landscapes.js'
@@ -84,6 +85,7 @@ export const plantRows = [
   ...floraRows,
   ...cropRows,
   ...fernRows,
+  ...michiganRows,
 ]
 export const plantVariants = {
   ...Object.fromEntries(Object.entries(natureVariants).filter(([kind]) => !isScenery(kind))),
@@ -188,6 +190,7 @@ export const cover = {
   ...cropCover,
   ...fernCover,
   ...floraCover,
+  ...michiganCover,
   'California Oatgrass': card(0.67, 0.52, '#698247', '#c4a15e', 'rice', 76, 0.013),
   'Bottlebrush Grass': card(1.19, 0.45, '#538043', '#a8b369', 'brush', 54, 0.018),
   'Wavy Hair-grass': card(0.65, 0.68, '#66893e', '#ceaa88', 'mist', 103, 0.007),
@@ -266,41 +269,44 @@ export const cover = {
   'Japanese Trout Lily': card(0.18, 0.76, '#58834a', '#da75d0', 'trout', 6, 0.141, '#49204e'),
   'Red Hot Poker': card(1.09, 0.47, '#426336', '#ff4012', 'torch', 112, 0.068, '#ffda3d'),
 }
-export const plantPresets = Object.fromEntries(
-  plantRows.map(([name], id) => {
-    if (trees[name]) return [name, trees[name]]
-    const preset = shrubs[name] ?? cover[name]
-    const { height, spread, leaf, tips } = preset
-    const common = {
-      ...(fernCover[name] && { frondWidth: 1, frondArch: 1, unfurl: 1 }),
-      seed: 31567 + id * 179,
-      height,
-      spread,
-      leaf,
-      tips,
-      variant: 'natural',
-    }
-    if (shrubs[name]) {
-      const { branches, leafSize, shape, lift } = preset
-      return [
-        name,
-        {
-          ...common,
-          branches,
-          leafSize,
-          shape,
-          lift,
-          radius: height * 0.022,
-          start: preset.start ?? 0.09,
-          forks: preset.forks ?? 6,
-          twist: preset.twist ?? 0.66,
-          density: 1.15,
-          bark: preset.bark ?? '#71624e',
-          barkType: 'fine',
-          barkScale: 0.55,
-        },
-      ]
-    }
-    return [name, { ...common, planes: 'star', shape: 'lance', lean: 0, variation: 0.58, radius: 0.005 }]
-  }),
-)
+const entries = plantRows.map(([name], id) => {
+  if (trees[name]) return [name, trees[name]]
+  const preset = shrubs[name] ?? cover[name]
+  const { height, spread, leaf, tips } = preset
+  const common = {
+    ...(fernCover[name] && { frondWidth: 1, frondArch: 1, unfurl: 1 }),
+    seed: 31567 + id * 179,
+    height,
+    spread,
+    leaf,
+    tips,
+    variant: 'natural',
+  }
+  if (shrubs[name]) {
+    const { branches, leafSize, shape, lift } = preset
+    return [
+      name,
+      {
+        ...common,
+        branches,
+        leafSize,
+        shape,
+        lift,
+        radius: height * 0.022,
+        start: preset.start ?? 0.09,
+        forks: preset.forks ?? 6,
+        twist: preset.twist ?? 0.66,
+        density: 1.15,
+        bark: preset.bark ?? '#71624e',
+        barkType: 'fine',
+        barkScale: 0.55,
+      },
+    ]
+  }
+  return [name, { ...common, planes: 'star', shape: 'lance', lean: 0, variation: 0.58, radius: 0.005 }]
+})
+
+// Preserve preset order across the intervening nature releases.
+const boundary = entries.length - michiganRows.length
+export const plantPresets = Object.fromEntries(entries.slice(0, boundary))
+export const michiganPresets = Object.fromEntries(entries.slice(boundary))

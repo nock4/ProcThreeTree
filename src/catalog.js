@@ -877,7 +877,8 @@ export const speciesCatalog = freeze(
         ]),
       ])
       return freeze({
-        id: id < rockCatalogStart ? id : id + 20,
+        // After the ferns, skip the 212 nature and formation IDs (428–639).
+        id: id < rockCatalogStart ? id : id < 408 ? id + 20 : id + 232,
         name,
         createdAt: modelDates[name]?.[0],
         updatedAt: modelDates[name]?.[1],
@@ -895,7 +896,8 @@ export const speciesCatalog = freeze(
         tags,
       })
     })
-    .concat(added.filter((s) => !isScenery(s.kind))),
+    .concat(added.filter((s) => !isScenery(s.kind)))
+    .sort((a, b) => a.id - b.id),
 )
 export const plantKind = freeze(Object.fromEntries(speciesCatalog.map(({ name, kind }) => [name, kind])))
 const collect = (field) => freeze([...new Set(speciesCatalog.flatMap((item) => item[field]))].sort())

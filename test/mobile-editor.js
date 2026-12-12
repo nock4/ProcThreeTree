@@ -42,7 +42,7 @@ window.addEventListener('load', async () => {
   el('detailView').click()
   el('detailHead').querySelector('[data-key=updated]').click()
   check(
-    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 640,
+    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 655,
     'Mobile date sort',
   )
   el('sortSpecies').value = 'mobile-desc'

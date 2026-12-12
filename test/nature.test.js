@@ -23,7 +23,7 @@ import { plantProject, readProject } from '../editor/projects.js'
 import { objSnapshot } from '../editor/model-export.js'
 
 const hash = (array) => createHash('sha256').update(array).digest('hex')
-const additions = assetCatalog.slice(428)
+const additions = assetCatalog.slice(428, 640)
 test('all nature collections resolve to stable unique species and scene IDs', () => {
   assert.equal(additions.length, 212)
   assert.equal(Object.keys(collections.nature).length, 140)

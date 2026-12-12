@@ -1,0 +1,100 @@
+# Michigan Natives
+
+[Open Michigan Natives](http://localhost:5173/?collection=michigan) in the local studio (`npm run dev`; adjust the port if needed), or choose **Field collections → Michigan Natives**. The collection spans several habitats, not a single planting mix.
+
+## New plants
+
+The linked profiles give mature dimensions, habit and flower colour. Height is the preset scale in metres; spread controls the procedural clump, not a planting distance.
+
+| Plant | Botanical reference | Height (m) |
+| --- | --- | ---: |
+| Common Milkweed | [*Asclepias syriaca*](https://plants.ces.ncsu.edu/plants/asclepias-syriaca/) | 1.24 |
+| Butterfly Milkweed | [*Asclepias tuberosa*](https://plants.ces.ncsu.edu/plants/asclepias-tuberosa/) | 0.55 |
+| Swamp Milkweed | [*Asclepias incarnata*](https://plants.ces.ncsu.edu/plants/asclepias-incarnata/) | 1.32 |
+| New England Aster | [*Symphyotrichum novae-angliae*](https://plants.ces.ncsu.edu/plants/symphyotrichum-novae-angliae/) | 1.33 |
+| Stiff Goldenrod | [*Solidago rigida*](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=f610) | 1.18 |
+| Marsh Blazing Star | [*Liatris spicata*](https://plants.ces.ncsu.edu/plants/liatris-spicata/) | 1.15 |
+| Spotted Joe Pye Weed | [*Eutrochium maculatum*](https://plants.ces.ncsu.edu/plants/eutrochium-maculatum/) | 1.82 |
+| Golden Alexanders | [*Zizia aurea*](https://plants.ces.ncsu.edu/plants/zizia-aurea/) | 0.58 |
+| Wild Lupine | [*Lupinus perennis*](https://plants.ces.ncsu.edu/plants/lupinus-perennis/) | 0.64 |
+| Wild Geranium | [*Geranium maculatum*](https://plants.ces.ncsu.edu/plants/geranium-maculatum/) | 0.43 |
+| Virginia Mountain Mint | [*Pycnanthemum virginianum*](https://plants.ces.ncsu.edu/plants/pycnanthemum-virginianum/) | 0.84 |
+| Great Blue Lobelia | [*Lobelia siphilitica*](https://plants.ces.ncsu.edu/plants/lobelia-siphilitica/) | 0.91 |
+| Little Bluestem | [*Schizachyrium scoparium*](https://plants.ces.ncsu.edu/plants/schizachyrium-scoparium/) | 1.02 |
+| Prairie Dropseed | [*Sporobolus heterolepis*](https://plants.ces.ncsu.edu/plants/sporobolus-heterolepis/) | 0.78 |
+| Pennsylvania Sedge | [*Carex pensylvanica*](https://plants.ces.ncsu.edu/plants/carex-pensylvanica/) | 0.2 |
+
+## Existing presets
+
+These exact scientific names are marked native (`N`) in the [Michigan Flora Online checklist](https://michiganflora.net/api/v1.0/flora_search_sp?n_results=0). The same check applies to the new plants. Broad names that would require guessing a local segregate, such as Royal Fern and Lady Fern, are omitted.
+
+| Plant | Michigan Flora Online |
+| --- | --- |
+| Alpine Timothy | [*Phleum alpinum*](https://michiganflora.net/record/2182) |
+| American Basswood | [*Tilia americana*](https://michiganflora.net/record/1681) |
+| American Cranberry | [*Vaccinium macrocarpon*](https://michiganflora.net/record/1234) |
+| American Elm | [*Ulmus americana*](https://michiganflora.net/record/2748) |
+| American Hophornbeam | [*Ostrya virginiana*](https://michiganflora.net/record/558) |
+| American Sycamore | [*Platanus occidentalis*](https://michiganflora.net/record/1988) |
+| American Tulip Tree | [*Liriodendron tulipifera*](https://michiganflora.net/record/1664) |
+| Big Bluestem | [*Andropogon gerardii*](https://michiganflora.net/record/2006) |
+| Black Crowberry | [*Empetrum nigrum*](https://michiganflora.net/record/1213) |
+| Black Spruce | [*Picea mariana*](https://michiganflora.net/record/1921) |
+| Black Tupelo | [*Nyssa sylvatica*](https://michiganflora.net/record/1731) |
+| Black Walnut | [*Juglans nigra*](https://michiganflora.net/record/1496) |
+| Black-eyed Susan | [*Rudbeckia hirta*](https://michiganflora.net/record/436) |
+| Bottlebrush Grass | [*Elymus hystrix*](https://michiganflora.net/record/2098) |
+| Boxelder | [*Acer negundo*](https://michiganflora.net/record/2649) |
+| Bracken | [*Pteridium aquilinum*](https://michiganflora.net/record/1168) |
+| Broadleaf Cattail | [*Typha latifolia*](https://michiganflora.net/record/2746) |
+| Bur Oak | [*Quercus macrocarpa*](https://michiganflora.net/record/1378) |
+| Buttonbush | [*Cephalanthus occidentalis*](https://michiganflora.net/record/2578) |
+| Canada Wild Rye | [*Elymus canadensis*](https://michiganflora.net/record/2096) |
+| Cardinal Flower | [*Lobelia cardinalis*](https://michiganflora.net/record/703) |
+| Common Duckweed | [*Lemna minor*](https://michiganflora.net/record/174) |
+| Common Yarrow | [*Achillea millefolium*](https://michiganflora.net/record/207) |
+| Cotton Grass | [*Eriophorum angustifolium*](https://michiganflora.net/record/1123) |
+| Cutleaf Anemone | [*Anemone multifida*](https://michiganflora.net/record/2359) |
+| Eastern Cottonwood | [*Populus deltoides*](https://michiganflora.net/record/2613) |
+| Eastern Hemlock | [*Tsuga canadensis*](https://michiganflora.net/record/1927) |
+| Eastern Redbud | [*Cercis canadensis*](https://michiganflora.net/record/1279) |
+| Eastern White Pine | [*Pinus strobus*](https://michiganflora.net/record/1925) |
+| Fireweed | [*Chamaenerion angustifolium*](https://michiganflora.net/record/1744) |
+| Flowering Dogwood | [*Cornus florida*](https://michiganflora.net/record/867) |
+| Great White Trillium | [*Trillium grandiflorum*](https://michiganflora.net/record/2732) |
+| Hart’s Tongue Fern | [*Asplenium scolopendrium*](https://michiganflora.net/record/203) |
+| Highbush Blueberry | [*Vaccinium corymbosum*](https://michiganflora.net/record/1233) |
+| Hornwort | [*Ceratophyllum demersum*](https://michiganflora.net/record/809) |
+| Jack Pine | [*Pinus banksiana*](https://michiganflora.net/record/1922) |
+| Kentucky Coffeetree | [*Gymnocladus dioicus*](https://michiganflora.net/record/1304) |
+| Labrador Tea | [*Rhododendron groenlandicum*](https://michiganflora.net/record/1220) |
+| Leadplant | [*Amorpha canescens*](https://michiganflora.net/record/1267) |
+| Lingonberry | [*Vaccinium vitis-idaea*](https://michiganflora.net/record/1241) |
+| Marsh Marigold | [*Caltha palustris*](https://michiganflora.net/record/2365) |
+| Northern Maidenhair | [*Adiantum pedatum*](https://michiganflora.net/record/6) |
+| Northern Red Oak | [*Quercus rubra*](https://michiganflora.net/record/1383) |
+| Northern Sea Oats | [*Chasmanthium latifolium*](https://michiganflora.net/record/2050) |
+| Ostrich Fern | [*Matteuccia struthiopteris*](https://michiganflora.net/record/531) |
+| Paper Birch | [*Betula papyrifera*](https://michiganflora.net/record/551) |
+| Prairie Coreopsis | [*Coreopsis palmata*](https://michiganflora.net/record/297) |
+| Purple Coneflower | [*Echinacea purpurea*](https://michiganflora.net/record/310) |
+| Quaking Aspen | [*Populus tremuloides*](https://michiganflora.net/record/2617) |
+| Red Maple | [*Acer rubrum*](https://michiganflora.net/record/2654) |
+| Red Osier Dogwood | [*Cornus sericea*](https://michiganflora.net/record/870) |
+| Round-leaved Sundew | [*Drosera rotundifolia*](https://michiganflora.net/record/1178) |
+| Shagbark Hickory | [*Carya ovata*](https://michiganflora.net/record/1494) |
+| Sideoats Grama | [*Bouteloua curtipendula*](https://michiganflora.net/record/2022) |
+| Soft Rush | [*Juncus effusus*](https://michiganflora.net/record/1510) |
+| Stinging Nettle | [*Urtica dioica*](https://michiganflora.net/record/2759) |
+| Sugar Maple | [*Acer saccharum*](https://michiganflora.net/record/2656) |
+| Switchgrass | [*Panicum virgatum*](https://michiganflora.net/record/2176) |
+| Tamarack | [*Larix laricina*](https://michiganflora.net/record/1918) |
+| Tufted Hairgrass | [*Deschampsia cespitosa*](https://michiganflora.net/record/2064) |
+| Water Horsetail | [*Equisetum fluviatile*](https://michiganflora.net/record/1198) |
+| Wavy Hair-grass | [*Avenella flexuosa*](https://michiganflora.net/record/2065) |
+| White Oak | [*Quercus alba*](https://michiganflora.net/record/1373) |
+| Wild Bergamot | [*Monarda fistulosa*](https://michiganflora.net/record/1574) |
+| Wild Columbine | [*Aquilegia canadensis*](https://michiganflora.net/record/2362) |
+| Wild Strawberry | [*Fragaria vesca*](https://michiganflora.net/record/2482) |
+| Wood Millet | [*Milium effusum*](https://michiganflora.net/record/2150) |
+| Woodland Sunflower | [*Helianthus divaricatus*](https://michiganflora.net/record/348) |
