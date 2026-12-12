@@ -69,7 +69,7 @@ const native = new Set([
   'Vaccinium macrocarpon',
   'Vaccinium vitis-idaea',
 ])
-export const withMichigan = (latin, regions) => native.has(latin) ? regions + ' michigan' : regions
+export const withMichigan = (latin, regions) => (native.has(latin) ? regions + ' michigan' : regions)
 
 // prettier-ignore
 export const michiganRows = [
@@ -92,19 +92,19 @@ export const michiganRows = [
 
 // prettier-ignore
 export const michiganCover = {
-  'Common Milkweed': {height: 1.24, spread: .29, leaf: '#658351', tips: '#d599b4', form: 'starGlobe', count: 26, size: .053, core: '#ffe4dc', stems: 3, bladeLength: .20, bladeWidth: .054, stature: .89},
-  'Butterfly Milkweed': {height: .55, spread: .64, leaf: '#47713d', tips: '#ff7110', form: 'umbel', count: 5, size: .088, core: '#ffbb23', stems: 5, bladeLength: .18, bladeWidth: .022, stature: .79},
-  'Swamp Milkweed': {height: 1.32, spread: .47, leaf: '#47763c', tips: '#dc4789', form: 'starGlobe', count: 24, size: .051, core: '#fff0ee', stems: 6, bladeLength: .16, bladeWidth: .018, stature: .88},
-  'New England Aster': {height: 1.33, spread: .51, leaf: '#477036', tips: '#9846cc', form: 'rayBand', count: 32, size: .035, core: '#f9b316', stems: 16, bladeLength: .094, bladeWidth: .012, stature: .91},
-  'Stiff Goldenrod': {height: 1.18, spread: .46, leaf: '#738755', tips: '#ffd20b', form: 'umbel', count: 5, size: .066, core: '#f6a50a', stems: 5, bladeLength: .128, bladeWidth: .034, stature: .83},
-  'Marsh Blazing Star': {height: 1.15, spread: .29, leaf: '#528039', tips: '#bc49bd', form: 'raceme', count: 7, size: .029, core: '#e28cd9', stems: 4, bladeLength: .19, bladeWidth: .008, stature: .62},
-  'Spotted Joe Pye Weed': {height: 1.82, spread: .55, leaf: '#497238', tips: '#c77ca6', form: 'umbel', count: 5, size: .094, core: '#b95481', stems: 5, bladeLength: .156, bladeWidth: .026, stature: .82},
-  'Golden Alexanders': {height: .58, spread: .66, leaf: '#4c8032', tips: '#ffdb0d', form: 'umbel', count: 5, size: .089, core: '#e8a813', stems: 5, bladeLength: .19, bladeWidth: .029, stature: .8},
-  'Wild Lupine': {height: .64, spread: .44, leaf: '#507c47', tips: '#615cce', form: 'spire', count: 3, size: .044, core: '#e4e1ff', stems: 4, bladeLength: .16, bladeWidth: .021, stature: .58},
-  'Wild Geranium': {height: .43, spread: .78, leaf: '#497b37', tips: '#e398d1', form: 'anemone', count: 5, size: .067, core: '#f3daba', stems: 7, bladeLength: .21, bladeWidth: .047, stature: .84},
-  'Virginia Mountain Mint': {height: .84, spread: .47, leaf: '#53824d', tips: '#fffbf2', form: 'umbel', count: 5, size: .049, core: '#b497be', stems: 9, bladeLength: .13, bladeWidth: .009, stature: .86},
-  'Great Blue Lobelia': {height: .91, spread: .39, leaf: '#396f35', tips: '#4450ce', form: 'lip', count: 17, size: .055, core: '#e5eaff', stems: 4, bladeLength: .19, bladeWidth: .033, stature: .61},
-  'Little Bluestem': {height: 1.02, spread: .48, leaf: '#57847a', tips: '#c49980', form: 'paired', count: 83, size: .012},
-  'Prairie Dropseed': {height: .78, spread: .79, leaf: '#739340', tips: '#d3a387', form: 'mist', count: 139, size: .007},
-  'Pennsylvania Sedge': {height: .2, spread: .8, leaf: '#64923e', tips: '#b39458', form: 'hummock', count: 93, size: .019},
+  'Common Milkweed': {height: 1.24, spread: .29, leaf: '#658351', tips: '#d599b4', form: 'starGlobe', count: 26, size: 0.062, core: '#ffe4dc', stems: 3, bladeLength: 0.194, bladeWidth: 0.046, stature: .89, opposite: true},
+  'Butterfly Milkweed': {height: .55, spread: .64, leaf: '#47713d', tips: '#ff7110', form: 'umbel', count: 5, size: 0.047, core: '#ffbb23', stems: 7, bladeLength: 0.22, bladeWidth: 0.027, stature: .79},
+  'Swamp Milkweed': {height: 1.32, spread: .47, leaf: '#47763c', tips: '#dc4789', form: 'starGlobe', count: 24, size: 0.048, core: '#fff0ee', stems: 6, bladeLength: 0.181, bladeWidth: .018, stature: .88, opposite: true},
+  'New England Aster': {height: 1.33, spread: .51, leaf: '#477036', tips: '#9846cc', form: 'rayBand', count: 24, size: 0.047, core: '#f9b316', stems: 12, bladeLength: 0.13, bladeWidth: 0.016, stature: .91},
+  'Stiff Goldenrod': {height: 1.18, spread: .46, leaf: '#738755', tips: '#ffd20b', form: 'umbel', count: 5, size: 0.044, core: '#f6a50a', stems: 6, bladeLength: 0.18, bladeWidth: 0.043, stature: .83},
+  'Marsh Blazing Star': {height: 1.15, spread: .29, leaf: '#528039', tips: '#bc49bd', form: 'raceme', count: 7, size: 0.023, core: '#e28cd9', stems: 4, bladeLength: 0.23, bladeWidth: 0.009, stature: .62, tufted: true},
+  'Spotted Joe Pye Weed': {height: 1.82, spread: .55, leaf: '#497238', tips: '#c77ca6', form: 'umbel', count: 5, size: 0.051, core: '#b95481', stems: 6, bladeLength: 0.17, bladeWidth: 0.031, stature: .82, whorled: true, domed: true},
+  'Golden Alexanders': {height: .58, spread: .66, leaf: '#4c8032', tips: '#ffdb0d', form: 'umbel', count: 5, size: 0.048, core: '#e8a813', stems: 5, bladeLength: .19, bladeWidth: 0.038, stature: .8, divided: true},
+  'Wild Lupine': {height: .64, spread: .44, leaf: '#507c47', tips: '#615cce', form: 'spire', count: 3, size: .044, core: '#e4e1ff', stems: 5, bladeLength: 0.2, bladeWidth: 0.025, stature: .58, divided: true},
+  'Wild Geranium': {height: .43, spread: .78, leaf: '#497b37', tips: '#dea8d8', form: 'anemone', count: 5, size: 0.054, core: '#f3daba', stems: 7, bladeLength: .21, bladeWidth: .047, stature: .84},
+  'Virginia Mountain Mint': {height: .84, spread: .47, leaf: '#53824d', tips: '#fffbf2', form: 'umbel', count: 5, size: 0.026, core: '#b497be', stems: 9, bladeLength: 0.154, bladeWidth: 0.013, stature: .86, opposite: true, domed: true},
+  'Great Blue Lobelia': {height: .91, spread: .39, leaf: '#396f35', tips: '#4450ce', form: 'lip', count: 13, size: .055, core: '#e5eaff', stems: 4, bladeLength: 0.214, bladeWidth: .033, stature: .61},
+  'Little Bluestem': {height: 1.02, spread: 0.59, leaf: '#57847a', tips: '#ba987c', form: 'paired', count: 104, size: .012},
+  'Prairie Dropseed': {height: .78, spread: .79, leaf: '#739340', tips: '#bfa884', form: 'weeping', count: 164, size: 0.009},
+  'Pennsylvania Sedge': {height: .2, spread: .8, leaf: '#64923e', tips: '#b39458', form: 'cascade', count: 136, size: 0.012},
 }

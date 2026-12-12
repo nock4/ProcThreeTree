@@ -21,18 +21,27 @@ const basal = new Set([
 ])
 export const basalLeaves = (form) => basal.has(form)
 export function fieldLeaves({ blade }, stem, { s, leaf, rng, form }, index) {
-  const basal = basalLeaves(form)
+  const basal = !s.opposite && basalLeaves(form)
   const whorl = form === 'whorl'
-  const pairs = form === 'whorlTube' || form === 'lip'
-  const dissected = ['star', 'flannel', 'hat', 'spur', 'anemone'].includes(form)
-  const count = whorl ? 3 : form === 'snowdrop' ? 2 : basal ? 5 : pairs ? 10 : 7
+  const pairs = s.opposite || form === 'whorlTube' || form === 'lip'
+  const dissected = s.divided || ['star', 'flannel', 'hat', 'spur', 'anemone'].includes(form)
+  const count = s.whorled ? 16 : whorl ? 3 : form === 'snowdrop' ? 2 : basal ? 5 : pairs ? 10 : 7
   for (let i = 0; i < count; i++) {
-    const a =
-      index * turn +
-      (whorl ? (2 * PI * i) / 3 : pairs ? PI * i + (PI / 2) * Math.floor(i / 2) : i * turn)
+    const a = s.whorled
+      ? index * turn + (i * PI) / 2 + Math.floor(i / 4) * turn
+      : index * turn +
+        (whorl ? (2 * PI * i) / 3 : pairs ? PI * i + (PI / 2) * Math.floor(i / 2) : i * turn)
     const ray = new Vector3(cos(a), 0, sin(a))
     const point = stem(
-      whorl ? 0.69 : basal ? 0.026 : pairs ? 0.12 + 0.15 * Math.floor(i / 2) : 0.06 + i * 0.109,
+      s.whorled
+        ? 0.15 + 0.19 * Math.floor(i / 4)
+        : whorl
+          ? 0.69
+          : basal
+            ? 0.026
+            : pairs
+              ? 0.12 + 0.15 * Math.floor(i / 2)
+              : 0.06 + i * 0.109,
     )
     const l = s.bladeLength * (0.84 + 0.3 * rng()) * (basal || whorl ? 1 : 1 - 0.045 * i)
     const tint = leaf.clone().multiplyScalar(0.72 + 0.51 * rng())

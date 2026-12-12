@@ -218,7 +218,7 @@ function cluster(brush, base, r, colour, plant) {
   const bract = form === 'bract',
     flat = form === 'umbel',
     lily = form === 'lily'
-  const count = bract ? 5 : flat ? 14 : lily ? 3 : form === 'spire' ? 32 : 20
+  const count = plant.s.tufted ? 48 : bract ? 5 : flat ? 14 : lily ? 3 : form === 'spire' ? 32 : 20
   const height = bract ? 0.22 : flat || lily ? 0 : 0.31
   const axis = radial(rng() * PI * 2)
     .multiplyScalar(0.08 + 0.2 * rng())
@@ -251,10 +251,21 @@ function cluster(brush, base, r, colour, plant) {
       bead(shifted(tip, axis, 0.009), axis, 0.004, 0.003, new Color('#ffe394'))
       continue
     }
+    // A dense cylindrical brush of disk florets rather than an open raceme.
+    if (plant.s.tufted) {
+      const axis = side.clone().addScaledVector(up, 0.65).normalize()
+      const tip = shifted(origin, axis, r)
+      bead(tip, axis, r * 0.65, r, colour)
+      for (let j = -2; j <= 2; j++) {
+        const ray = axis.clone().applyAxisAngle(up, j * 0.28)
+        blade(tip, up, ray, r * 0.82, r * 0.09, r * 0.76, 0, core, { panel: 1, rows: 3, cols: 2 })
+      }
+      continue
+    }
     const offset = flat ? r * 2.35 * Math.sqrt(t) : lily ? 0.068 : 0.041 * (1 - 0.76 * t)
     const joint = shifted(origin, side, offset).addScaledVector(
       axis,
-      flat ? 0.08 - 0.023 * t : lily ? 0.083 + 0.043 * rng() : 0.02,
+      plant.s.domed ? 0.094 - 0.062 * t : flat ? 0.08 - 0.023 * t : lily ? 0.083 + 0.043 * rng() : 0.02,
     )
     const outward = side
       .clone()
