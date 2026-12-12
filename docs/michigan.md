@@ -1,5 +1,19 @@
 # Michigan Natives
 
+## Close-up leaf panels
+
+These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. No reference pixels are embedded.
+
+| NC State profile | Blade, attachment and vein targets |
+|---|---|
+| [Sassafras](https://plants.ces.ncsu.edu/plants/sassafras-albidum/) | Cuneate, entire; 40:30:30 unlobed/mitten/three-lobed; low lateral forks |
+| [Common Milkweed](https://plants.ces.ncsu.edu/plants/asclepias-syriaca/) | Opposite pairs rotated 90°, short petiole, oblong blade, pale midrib and 13 looping lateral pairs |
+| [Wild Geranium](https://plants.ces.ncsu.edu/plants/geranium-maculatum/) | Long petiole, five toothed lobes with radiating veins |
+| [Staghorn Sumac](https://plants.ces.ncsu.edu/plants/rhus-typhina/) | 17 serrate leaflets; selected inspection shoots have separate blades on a tapered rachis |
+| [American Beech](https://plants.ces.ncsu.edu/plants/fagus-grandifolia/) | Short petiole, pointed oval blade, 11 pairs of lateral veins and marginal teeth |
+
+The leaf atlas stays within the existing material and mip chain. Inspect trees with `focus=foliage`; flower inspection still targets blooms.
+
 [Open Michigan Natives](http://localhost:5173/?collection=michigan) in the local studio (`npm run dev`; adjust the port if needed), or choose **Field collections → Michigan Natives**. The collection spans several habitats, not a single planting mix.
 
 ## New plants
