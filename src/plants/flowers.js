@@ -1,3 +1,4 @@
+import { herb } from './herb.js'
 import { fieldHeads, fieldLeaves } from './field-flowers.js'
 import { bluebells, poker, troutLily } from './inflorescences.js'
 import { frame, surfaces } from './surfaces.js'
@@ -430,6 +431,7 @@ function foliage(brush, stem, plant, index) {
 export function growFlowers(p, batch, rng) {
   const s = cover[p.species],
     form = s.form
+  if (s.arrangement || s.tuft) return herb(p, s, batch, rng)
   const brush = surfaces(batch, p)
   const special = fieldHeads[form] ?? { bells: bluebells, torch: poker, trout: troutLily }[form]
   const clustered = !!special || ['bract', 'raceme', 'spire', 'umbel', 'lily'].includes(form)

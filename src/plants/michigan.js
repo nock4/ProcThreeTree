@@ -102,19 +102,19 @@ export const michiganRows = [
 
 // prettier-ignore
 export const michiganCover = {
-  'Common Milkweed': {height: 1.24, spread: .29, leaf: '#658351', tips: '#d599b4', form: 'starGlobe', count: 26, size: 0.062, core: '#ffe4dc', stems: 3, bladeLength: 0.194, bladeWidth: 0.046, stature: .89, opposite: true},
+  'Common Milkweed': {height: 1.24, spread: .29, leaf: '#598063', tips: '#c696a8', form: 'starGlobe', count: 26, size: 0.062, core: '#ffe4dc', stems: 1, bladeLength: 0.194, bladeWidth: 0.046, stature: .89, opposite: true, girth: 0.0065, arrangement: 'opposite', nodes: 13, length: 0.193, width: 0.102, shape: 'oval', head: 'axillary', radius: 0.048, florets: 62},
   'Butterfly Milkweed': {height: .55, spread: .64, leaf: '#47713d', tips: '#ff7110', form: 'umbel', count: 5, size: 0.047, core: '#ffbb23', stems: 7, bladeLength: 0.22, bladeWidth: 0.027, stature: .79},
   'Swamp Milkweed': {height: 1.32, spread: .47, leaf: '#47763c', tips: '#dc4789', form: 'starGlobe', count: 24, size: 0.048, core: '#fff0ee', stems: 6, bladeLength: 0.181, bladeWidth: .018, stature: .88, opposite: true},
-  'New England Aster': {height: 1.33, spread: .51, leaf: '#477036', tips: '#9846cc', form: 'rayBand', count: 24, size: 0.047, core: '#f9b316', stems: 12, bladeLength: 0.13, bladeWidth: 0.016, stature: .91},
-  'Stiff Goldenrod': {height: 1.18, spread: .46, leaf: '#738755', tips: '#ffd20b', form: 'umbel', count: 5, size: 0.044, core: '#f6a50a', stems: 6, bladeLength: 0.18, bladeWidth: 0.043, stature: .83},
+  'New England Aster': {height: 1.33, spread: .51, leaf: '#477036', tips: '#8c5bc2', form: 'rayBand', count: 24, size: 0.047, core: '#f9b316', stems: 6, bladeLength: 0.13, bladeWidth: 0.016, stature: .91, arrangement: 'alternate', nodes: 44, length: 0.078, width: 0.032, shape: 'lance', clasp: true, branching: 'panicle', branches: 8, reach: 0.185, head: 'ray', radius: 0.021},
+  'Stiff Goldenrod': {height: 1.18, spread: .46, leaf: '#748865', tips: '#ffcc16', form: 'umbel', count: 5, size: 0.044, core: '#f6a50a', stems: 3, bladeLength: 0.18, bladeWidth: 0.043, stature: .83, arrangement: 'alternate', nodes: 23, length: 0.094, width: 0.055, shape: 'oval', clasp: true, basal: 9, basalScale: 2.2, head: 'corymb', florets: 89, radius: 0.074},
   'Marsh Blazing Star': {height: 1.15, spread: .29, leaf: '#528039', tips: '#bc49bd', form: 'raceme', count: 7, size: 0.023, core: '#e28cd9', stems: 4, bladeLength: 0.23, bladeWidth: 0.009, stature: .62, tufted: true},
-  'Spotted Joe Pye Weed': {height: 1.82, spread: .55, leaf: '#497238', tips: '#c77ca6', form: 'umbel', count: 5, size: 0.051, core: '#b95481', stems: 6, bladeLength: 0.17, bladeWidth: 0.031, stature: .82, whorled: true, domed: true},
+  'Spotted Joe Pye Weed': {height: 1.82, spread: .55, leaf: '#426735', tips: '#8a5676', form: 'umbel', count: 5, size: 0.051, core: '#b95481', stems: 3, bladeLength: 0.17, bladeWidth: 0.031, stature: .82, whorled: true, domed: true, arrangement: 'whorled', whorl: 5, nodes: 9, length: 0.24, width: 0.09, shape: 'lance', spots: true, girth: 0.011, head: 'fuzz', florets: 215, radius: 0.145},
   'Golden Alexanders': {height: .58, spread: .66, leaf: '#4c8032', tips: '#ffdb0d', form: 'umbel', count: 5, size: 0.048, core: '#e8a813', stems: 5, bladeLength: .19, bladeWidth: 0.038, stature: .8, divided: true},
   'Wild Lupine': {height: .64, spread: .44, leaf: '#507c47', tips: '#615cce', form: 'spire', count: 3, size: .044, core: '#e4e1ff', stems: 5, bladeLength: 0.2, bladeWidth: 0.025, stature: .58, divided: true},
   'Wild Geranium': {height: .43, spread: .78, leaf: '#497b37', tips: '#dea8d8', form: 'anemone', count: 5, size: 0.054, core: '#f3daba', stems: 7, bladeLength: .21, bladeWidth: .047, stature: .84},
-  'Virginia Mountain Mint': {height: .84, spread: .47, leaf: '#53824d', tips: '#fffbf2', form: 'umbel', count: 5, size: 0.026, core: '#b497be', stems: 9, bladeLength: 0.154, bladeWidth: 0.013, stature: .86, opposite: true, domed: true},
+  'Virginia Mountain Mint': {height: .84, spread: .47, leaf: '#53824d', tips: '#fffbf2', form: 'umbel', count: 5, size: 0.026, core: '#884777', stems: 7, bladeLength: 0.154, bladeWidth: 0.013, stature: .86, opposite: true, domed: true, arrangement: 'opposite', nodes: 22, length: 0.06, width: 0.0065, shape: 'linear', branching: 'bushy', branches: 7, reach: 0.127, head: 'frost', radius: 0.015, florets: 21, girth: 0.0018},
   'Great Blue Lobelia': {height: .91, spread: .39, leaf: '#396f35', tips: '#4450ce', form: 'lip', count: 13, size: .055, core: '#e5eaff', stems: 4, bladeLength: 0.214, bladeWidth: .033, stature: .61},
   'Little Bluestem': {height: 1.02, spread: 0.59, leaf: '#57847a', tips: '#ba987c', form: 'paired', count: 104, size: .012},
-  'Prairie Dropseed': {height: .78, spread: .79, leaf: '#739340', tips: '#bfa884', form: 'weeping', count: 164, size: 0.009},
+  'Prairie Dropseed': {height: .78, spread: .79, leaf: '#5d8837', tips: '#bfa884', form: 'weeping', count: 1240, size: 0.009, tuft: 'fountain', width: 0.0014},
   'Pennsylvania Sedge': {height: .2, spread: .8, leaf: '#64923e', tips: '#b39458', form: 'cascade', count: 136, size: 0.012},
 }

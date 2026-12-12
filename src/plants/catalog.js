@@ -121,7 +121,7 @@ export const plantKind = Object.fromEntries(
   plantRows.filter(([name]) => !trees[name]).map(([name, , type]) => [name, type.toLowerCase()]),
 )
 export const isPatchMesh = (p) =>
-  p.detail === 'closeup' && ['flower', 'crop', 'fern'].includes(plantKind[p.species])
+  p.detail === 'closeup' && (['flower', 'crop', 'fern'].includes(plantKind[p.species]) || !!cover[p.species]?.tuft)
 export const isTreeMesh = (p) => !p.asset && p.detail === 'closeup' && !plantKind[p.species]
 export const meshAtlas = (p) => isPatchMesh(p) || isTreeMesh(p)
 export const fruitShape = (s) => s === 'apple' || s === 'citrus'

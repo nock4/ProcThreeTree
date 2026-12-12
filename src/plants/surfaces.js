@@ -82,13 +82,14 @@ export function surfaces(batch, p) {
       rows = 8,
       cols = 4,
       phase = 0,
+      teeth = 0,
       torsion = 0,
     } = {},
   ) {
     const across = dir.clone().cross(axis).normalize()
     for (let j = 0; j <= rows; j++) {
       const t = j / rows
-      const half = width * (0.022 + pow(Math.max(0, sin(PI * t)), shape) * (1 + flare * (t - 0.5)))
+      const half = width * (0.022 + pow(Math.max(0, sin(PI * t)), shape) * (1 + flare * (t - 0.5)) * (1 - teeth * (j % 2)))
       const mid = shifted(base, dir, length * t).addScaledVector(axis, rise * t + arch * 4 * t * (1 - t))
       for (let i = 0; i <= cols; i++) {
         const x = (i / cols) * 2 - 1

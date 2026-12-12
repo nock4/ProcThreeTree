@@ -122,7 +122,7 @@ function specimen(recipe) {
 export function cardGeometry(recipe) {
   return growCards(recipe, new Batch(1), new Batch(16), random(recipe.seed))
 }
-const patchGrowers = { flower: growFlowers, crop: growCrop, fern: growFern }
+const patchGrowers = { grass: growFlowers, flower: growFlowers, crop: growCrop, fern: growFern }
 export function grow(input = {}) {
   const recipe = rules(input)
   if (recipe.asset === 'nature')
