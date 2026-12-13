@@ -350,22 +350,21 @@ export function herb(p, s, batch, rng) {
       const berry = kind === 'strawberry'
       if (i) twig(new Vector3(), base, .0013)
       for (const sign of [-1, 1]) {
-        const angle = a + sign * 1.39
-        const q = berry ? off(point(.55 + .2 * rng()), ray(angle), .054)
-          : off(point(.76 + .19 * rng()), ray(angle), .013)
+        const angle = a + sign * 1.39, q = off(point(.55 + .2 * rng()), ray(angle), .054)
         twig(base, q, .0017)
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
               { serration: .22, flare: .58, rows: 24 })
         } else {
-          const v = ray(angle)
-          blade(off(q, v, -.025), up, v, .098, .057, -.039, .025, leaf,
-            { shape: .33, flare: -.21, ripple: .016, rows: 20, cols: 12 })
+          for (const side of [-1, 1]) {
+            const v = ray(angle + side * .32)
+            blade(off(q, v, -.027), up, v, .091, .051, -.024, .022, leaf,
+              { shape: .54, flare: -.78, ripple: .055 })
+          }
         }
       }
       const q = point(berry ? .79 : .07)
-      if (!berry) bead(q, up, .009, .011, tips, 10, 6)
       twig(base, q, .0012)
       flower(q, axis, berry ? .011 : .009, berry ? 5 : 3)
       return true
@@ -496,15 +495,15 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
-      const heads = button ? 8 + Math.floor(3 * rng()) : 18
+      const heads = button ? 10 : 18
       for (let j = 0; j < heads; j++) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
-        const q = off(base, dir, button ? .008 : .037).addScaledVector(up, button ? .003 : .012)
-        if (!button) twig(base, q, .0018)
+        const q = off(base, dir, button ? .017 : .037).addScaledVector(up, .012)
+        twig(base, q, .0018)
         if (button) {
-          bead(q, up, .0105, .009, shade(tips, .9))
+          bead(q, up, .013, .014, shade(tips, .58))
           for (let k = 0; k < 28; k++)
-            blade(q, up, ray(k * turn), rng() * .012, .0015, .009 + rng() * .008, .002, tips, { panel: 1, rows: 3, cols: 1 })
+            blade(q, up, ray(k * turn), rng() * .022, .002, .013 + rng() * .013, .004, tips, { panel: 1, rows: 3, cols: 1 })
         } else {
           tube(off(q, dir, -.024), q, .005, .012, tips, 8)
           for (let k = 0; k < 5; k++)
