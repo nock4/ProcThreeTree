@@ -40,7 +40,7 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'flat') {
       const axis = ray(rng() * 6.28)
-          .multiplyScalar(0.45)
+          .multiplyScalar(habit ? .38 + rng() : 0.45)
           .add(up)
           .normalize(),
         radial = frame(axis)
@@ -84,7 +84,7 @@ export function herb(p, s, batch, rng) {
           ? 1 - 1.64 * t
           : s.head === 'frost'
             ? 0.55 - 0.3 * t
-            : (s.spots ? 0.44 : s.head === 'cyme' ? 0.51 : 0.16) * (1 - t)
+            : (s.spots ? 0.44 : s.head === 'cyme' ? 0.51 : habit ? .39 : 0.16) * (1 - t)
       const end = off(q, d, r * (pendant ? Math.sqrt(1 - z * z) : Math.sqrt(t))).addScaledVector(
         down,
         r * (z + 0.1 * rng()),
@@ -143,11 +143,21 @@ export function herb(p, s, batch, rng) {
         }
     }
   }
+  // Habit dimensions are fractions of the mature diameter (horizontal)
+  // and of the vegetative stem below the inflorescence (vertical).
+  const habit = s.habit
+  function petiole(q, d, length, basal) {
+    if (!habit || !basal)
+      return off(q, d, length * .96).addScaledVector(up, length * (2.6 + 1.7 * rng()))
+    // Outer blades are lower; inner blades rise through the rosette.
+    const tier = rng()
+    return off(q, d, length * (2.4 - 1.65 * tier)).addScaledVector(up, H * (.06 + .62 * tier))
+  }
   function foliage(point, nodes, angle, scale, basal = false) {
     const n = basal ? 1 : s.arrangement === 'opposite' ? 2 : (s.whorl ?? 1)
     for (let i = 0; i < nodes; i++) {
       const t = i / nodes,
-        q = point(basal ? 0.02 : 0.09 + 0.86 * t)
+        q = point(basal ? 0.02 : habit ? habit.low + (habit.high - habit.low) * t : 0.09 + 0.86 * t)
       for (let j = 0; j < n; j++) {
         const a = angle + i * (n === 2 ? Math.PI / 2 : turn) + (j * 2 * Math.PI) / n,
           d = ray(a)
@@ -162,7 +172,7 @@ export function herb(p, s, batch, rng) {
           c.setRGB(value * (0.94 + 0.06 * value), value, value)
         }
         if (spec?.lobes) {
-          const hub = off(q, d, l * .96).addScaledVector(up, l * (2.6 + 1.7 * rng()))
+          const hub = petiole(q, d, l, basal)
           twig(q, hub, .0014)
           const axis = d.clone().addScaledVector(up, .14)
           folded(batch, spec, off(hub, axis, -.74*l), axis, ray(a+Math.PI/2), 2*l, 1.08*l, c, 0, p.height/H)
@@ -171,7 +181,7 @@ export function herb(p, s, batch, rng) {
         if (s.leaflets || s.shape === 'ternate') {
           const lobed = s.shape === 'lobed',
             n = s.leaflets ?? 3
-          const hub = off(q, d, l * (n === 9 ? 2.12 : 0.96)).addScaledVector(
+          const hub = lobed && habit ? petiole(q, d, l, basal) : off(q, d, l * (n === 9 ? 2.12 : 0.96)).addScaledVector(
             up,
             l * (lobed ? 2.6 + 1.7 * rng() : 0.56),
           )
@@ -250,12 +260,13 @@ export function herb(p, s, batch, rng) {
     if (!side || s.arrangement !== 'basal')
       foliage(
         (t) => point(t * (s.head === 'pea' ? 0.48 : 1 - (s.spike ?? 0))),
-        side ? 8 : s.nodes,
+        side ? (habit?.sideNodes ?? 8) : s.nodes,
         a,
-        side ? 0.82 : 1,
+        side ? (habit?.sideScale ?? 0.82) : 1,
         s.arrangement === 'basal',
       )
     if (!side && s.shape === 'lobed') foliage(t => point(0.38 + t * 0.22), 2, a, 0.58)
+    if (!side && s.basal && (!s.spike || habit)) foliage(point, s.basal, a, s.basalScale ?? 1.7, true)
     if (s.spike) {
       const brush = s.head === 'brush',
         lip = s.head === 'lip',
@@ -312,7 +323,6 @@ export function herb(p, s, batch, rng) {
       }
       return
     }
-    if (!side && s.basal) foliage(point, s.basal, a, s.basalScale ?? 1.7, true)
     if (s.head === 'axillary') return
     const branches = side ? 0 : (s.branches ?? 0)
     for (let j = 0; j < branches; j++) {
@@ -340,10 +350,10 @@ export function herb(p, s, batch, rng) {
       d = ray(a),
       f = Math.sqrt(i / number)
     const spread = H * p.spread * f,
-      base = d.clone().multiplyScalar(spread * (s.tuft ? 0.22 : 0.13))
-    const end = off(base, d, spread * (s.spots ? 0.34 : 0.22)).addScaledVector(
+      base = d.clone().multiplyScalar(spread * (habit?.root ?? (s.tuft ? 0.22 : 0.13)))
+    const end = off(base, d, spread * (habit?.splay ?? (s.spots ? 0.34 : 0.22))).addScaledVector(
       up,
-      H * (0.96 - f * 0.16 * rng()),
+      H * (0.96 - f * (habit?.variation ?? 0.16) * rng()),
     )
     end.x += H * (p.lean + (p.variant === 'windswept' ? 0.18 : 0))
     if (!s.tuft) {
