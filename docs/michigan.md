@@ -1,6 +1,15 @@
 # Michigan Natives
 
-The collection contains 123 taxa: 68 existing natives and 55 local presets now at IDs 993–1047 (formerly 640–694). The 1,048-model library also has upstream versions of four taxa. Use American Beech (Michigan), Sassafras (Michigan), Spicebush and Ninebark for the original local recipes; American Beech, Sassafras, Northern Spicebush and Common Ninebark are upstream models.
+The 123 Michigan taxa use 69 existing presets and 54 of the 55 local recipes at IDs 993–1047 (formerly 640–694). All 1,048 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
+
+| Taxon | Michigan collection | Reason | Alternate ID |
+|---|---|---|---|
+| Fagus grandifolia | American Beech (653, upstream) | Pale smooth trunk and mature stature | 1015 |
+| Sassafras albidum | Sassafras (Michigan) (1017) | Lighter yellow-green foliage | 654 |
+| Lindera benzoin | Spicebush (1011) | Open stems with early yellow bloom before leaf-out | 954 |
+| Physocarpus opulifolius | Ninebark (1009) | Wild green rather than purple cultivar foliage | 958 |
+
+The local recipe notes below still cover alternate 1015.
 
 ## Close-up leaf panels
 

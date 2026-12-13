@@ -44,7 +44,7 @@ const records = [
  [['American Persimmon','Diospyros virginiana','Broadleaf','north-america usa','woodland floodplain temperate','deciduous edible orange'],
  tree(23850,[14,.374,.295,.426,.63,18,8,.31,.65,.28],['oval',.269,1.22,'#406329','#a5c254'],['block','#524b42',1.84,.72,.19]),
  crown(.92,[.97,1,.84,.49,.12],.122,.97),simple(.284,'ovate',8),{organ:'fruit',organDensity:.037,organSize:.55,organColour:'#de8628'}],
- [['American Beech','Fagus grandifolia','Broadleaf','north-america usa canada','woodland temperate forest','deciduous smooth shade'],
+ [['American Beech','Fagus grandifolia','Broadleaf','north-america usa canada michigan','woodland temperate forest','deciduous smooth shade'],
  tree(8423,[23,.65,.18,.489,.59,23,9,.16,.49,.24],['oval',.184,1.42,'#436822','#b3ce5f'],['smooth','#9e998e',.32,1.24,.18]),
  crown(.95,[.78,.93,1,.8,.33],.105,.73),simple(.314,'pointed',12,12),{margin:'serrate',toothDepth:.057,twigSmooth:.77}],
  [['Sassafras','Sassafras albidum','Broadleaf','north-america usa canada','woodland temperate pioneer','deciduous lobed aromatic'],

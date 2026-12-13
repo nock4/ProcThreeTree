@@ -95,7 +95,7 @@ export const michiganRows = [
   ['Black Chokeberry', 'Aronia melanocarpa', 'Shrub', 'north-america usa canada great-lakes michigan', 'bog wetland', 'deciduous black berries'],
   ['Winterberry', 'Ilex verticillata', 'Shrub', 'north-america usa canada great-lakes michigan', 'swamp wetland', 'deciduous red berries'],
   ['Staghorn Sumac', 'Rhus typhina', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'roadside dry', 'deciduous compound spreading'],
-  ['American Beech (Michigan)', 'Fagus grandifolia', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'forest shade', 'deciduous smooth grey shade'],
+  ['American Beech (Michigan)', 'Fagus grandifolia', 'Broadleaf', 'north-america usa canada great-lakes', 'forest shade', 'deciduous smooth grey shade'],
   ['Black Cherry', 'Prunus serotina', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'forest edge', 'deciduous scaly pyramidal'],
   ['Sassafras (Michigan)', 'Sassafras albidum', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'woodland dry', 'deciduous lobed aromatic'],
   ["Showy Goldenrod", 'Solidago speciosa', 'Flower', 'north-america usa canada great-lakes michigan', 'prairie dry', 'yellow fall perennial'],
