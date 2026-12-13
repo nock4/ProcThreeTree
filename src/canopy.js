@@ -17,6 +17,9 @@ const offset = (p, axis, distance) => p.clone().addScaledVector(axis, distance)
 // second material, a second draw, or advancing either of the growth RNGs.
 export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
   const data = { bladeStride: stride }
+  // Score the exposed face from the elevated foliage inspection angle.
+  const inspection = p.leafImages && p.species === 'Sassafras'
+    ? new V(.4, .8, 1).normalize() : view
   const fan = stride !== 9,
     fruit = fruitShape(p.shape),
     mixed = fruit || floweringShape(p.shape)
@@ -46,7 +49,7 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     if (fan) s.fromArray(crown.pos, 3 * (tip + 24)).sub(point(tip - 24))
     else s.fromArray(crown.pos, 3 * (k + 2)).sub(edge.fromArray(crown.pos, 3 * k))
     normal.crossVectors(s, d).normalize()
-    const score = (nativeLeaf(p)?.veins === 'trinerved' && tile === 2 ? p.height : 0) + b.dot(view) + 0.55 * d.dot(view) + d.length() * 0.84 * abs(normal.dot(view))
+    const score = (nativeLeaf(p)?.veins === 'trinerved' && tile === 2 ? p.height : 0) + b.dot(inspection) + 0.55 * d.dot(inspection) + d.length() * 0.84 * abs(normal.dot(inspection))
     if (!best[organ] || score > best[organ].score) best[organ] = { i, score }
     if (!fan) candidates.push(i)
     if (organ) organs.push(i)

@@ -198,7 +198,14 @@ export function herb(p, s, batch, rng) {
           const axis = d.clone().addScaledVector(up, rise/l)
           const side = ray(a+Math.PI/2).applyAxisAngle(axis.clone().normalize(), (rng()-.5)*.42)
           twig(q, off(q,axis,l*.103), .0027)
-          folded(batch,spec,q,axis,side,l,w,c,0,p.height/H)
+          const photo = p.leafImages && spec.veins === 'loop'
+          if (photo) {
+            const warmth = Math.sin(a * 3 + i * 1.73)
+            c.r *= 1 + .13 * warmth
+            c.b *= 1 - .09 * warmth
+            c.multiplyScalar(.68 + .45 * t)
+          }
+          folded(batch,spec,q,axis,side,l,photo ? w * .86 : w,c,0,p.height/H)
         } else blade(q, up, d, l, w, rise, l * 0.11, c, {
           rows: s.spots ? 20 : s.shape === 'linear' ? 4 : 9,
           cols: 2,

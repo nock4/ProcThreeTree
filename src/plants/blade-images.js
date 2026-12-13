@@ -25,11 +25,14 @@ export function bladeImages(p, s, { n, albedo, orm, height }) {
         albedo[b + 3] = id ? 255 : 0
         const relief = id ? (albedo[b + 1] - 115) / 255 : 0
         height[k] = relief * 0.16
-        orm[b] = 255
-        orm[b + 1] = 255 * s.rough
+        const photo = s.veins === 'trinerved' || s.veins === 'loop'
+        // Sheltered petiole end; rough glaucous milkweed vs waxy sassafras.
+        orm[b] = photo && id ? 255 - 69 * (1 - v) ** 2 : 255
+        orm[b + 1] = 255 * (photo ? (s.herb ? 0.89 : 0.46) : s.rough)
         orm[b + 2] = 0
-        // ORM alpha is unused by standard shading. Pale ribs transmit less.
-        orm[b + 3] = id ? 156 - 300 * relief : 255
+        // tree.js adds shadowed backlight from inverse ORM alpha.
+        const opacity = photo ? (s.herb ? 145 : 102) : 156
+        orm[b + 3] = id ? opacity - 300 * relief : 255
       }
     }
   }
