@@ -83,7 +83,7 @@ export function herb(p, s, batch, rng) {
           .addScaledVector(up, 0.55 + rng())
           .normalize(),
         radial = frame(axis)
-      bead(q, axis, r * 0.32, r * 0.17, core)
+      bead(q, axis, r * (p.species === 'Smooth Aster' ? .41 : .32), r * 0.17, core)
       for (let i = 0; i < (p.species === 'Smooth Aster' ? 27 : 54); i++)
         blade(
           q,
@@ -480,7 +480,7 @@ export function herb(p, s, batch, rng) {
       const plume = s.head === 'plume'
       for (let j = 0; j < 24; j++) {
         const t = j / 24, base = point(1 - s.spike * (1 - t))
-        const dir = ray(a + j * turn), reach = plume ? .235 * (1 - .86 * t) : (.057 + .032 * rng()) * (1 - t * t)
+        const dir = ray(a + j * turn), reach = plume ? .235 * (1 - .86 * t) : (.044 + .019 * rng()) * (1 - .68 * t ** 5)
         let last = base
         for (let k = 1; k <= 10; k++) {
           const u = k / 10
