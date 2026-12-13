@@ -155,3 +155,27 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 | Little Bluestem | .61–1.22 | 1.00 × 0.63 | 60×0.19 | upright linear | `#749583` | [CC BY 3.0](<https://commons.wikimedia.org/wiki/File:Schizachyrium_scoparium_-_JBM.jpg>) / [CC0](<https://commons.wikimedia.org/wiki/File:Little_bluestem_prairie_grass_(35769297770).jpg>) |
 | Prairie Dropseed | .60–.92 | 0.78 × 0.84 | 52×0.14 | arching linear | `#7f9a43` | [Public domain](<https://commons.wikimedia.org/wiki/File:Sporobolus_heterolepis_-_Botanischer_Garten_M%C3%BCnchen-Nymphenburg_-_DSC07704.JPG>) / [Public domain](<https://commons.wikimedia.org/wiki/File:Sporobolus_heterolepis_-_Berlin_Botanical_Garden_-_IMG_8612.JPG>) |
 | Pennsylvania Sedge | .025–.205 | 0.19 × 0.29 | 18×0.14 | basal linear | `#759141` | [CC0](<https://commons.wikimedia.org/wiki/File:Carex_pensylvanica_-_Garden_in_the_Wood_-_Massachusetts.jpg>) / [Public domain](<https://commons.wikimedia.org/wiki/File:CarexPensylvanica.jpg>) |
+
+## Prairie and meadow perennials
+
+108 Michigan entries. Links: mature ranges from NC State or Missouri Botanical Garden, then Michigan Flora status. Blade dimensions are representative modelling choices in cm, not specimen measurements. Colours sample the nearest matching pixel to a target swatch in a flowering or fruiting Commons photograph. Spread includes colony growth; the render represents one clump.
+
+[Prairie Blazing Star](https://michiganflora.net/record/399) is A, replaced by *Ratibida pinnata* under Gray-headed Coneflower because Prairie Coneflower names *R. columnifera* here. Michigan Flora calls *V. missurica* the commoner ironweed; native [*V. gigantea*](https://michiganflora.net/record/515) barely enters Michigan.
+
+| Dimensions | Michigan Flora | H × spread (ft) | Blade cm, arrangement | Sample | Stage |
+|---|---|---|---|---|---|
+| [Showy Goldenrod](https://plants.ces.ncsu.edu/plants/solidago-speciosa/) | [*Solidago speciosa*](https://michiganflora.net/record/470) N | 2-7 × 2-3 | 11 × 2.5, alternate | `#f5cd15` | fall bloom |
+| [Canada Goldenrod](https://plants.ces.ncsu.edu/plants/solidago-canadensis/) | [*Solidago canadensis*](https://michiganflora.net/record/454) N | 2-6 × 4-6 | 13 × 2.6, alternate | `#f6df3b` | fall bloom |
+| [Smooth Aster](https://plants.ces.ncsu.edu/plants/symphyotrichum-laeve/) | [*Symphyotrichum laeve*](https://michiganflora.net/record/484) N | 2-4 × 2-4 | 7 × 2.2, alternate | `#a497ee` | fall bloom |
+| [Rough Blazing Star](https://plants.ces.ncsu.edu/plants/liatris-aspera/) | [*Liatris aspera*](https://michiganflora.net/record/396) N | 3-5 × 1-1.5 | 17 × 1, alternate | `#b859b7` | fall bloom |
+| [Gray-headed Coneflower](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=l940) | [*Ratibida pinnata*](https://michiganflora.net/record/434) N | 3-5 × 1.5-2 | 13 × 8, alternate | `#ecc321` | summer bloom |
+| [Missouri Ironweed](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=277486) | [*Vernonia missurica*](https://michiganflora.net/record/516) N | 3-5 × 3-4 | 16 × 4, alternate | `#923795` | summer bloom |
+| [Boneset](https://plants.ces.ncsu.edu/plants/eupatorium-perfoliatum/) | [*Eupatorium perfoliatum*](https://michiganflora.net/record/322) N | 4-6 × 3-4 | 17 × 4, opposite | `#f2f2dc` | summer bloom |
+| [Lance-leaved Coreopsis](https://plants.ces.ncsu.edu/plants/coreopsis-lanceolata/) | [*Coreopsis lanceolata*](https://michiganflora.net/record/296) N | 1-3 × 1-2 | 12 × 2.7, opposite | `#fabf0c` | summer bloom |
+| [Ohio Spiderwort](https://plants.ces.ncsu.edu/plants/tradescantia-ohiensis/) | [*Tradescantia ohiensis*](https://michiganflora.net/record/825) N | 2-3 × 1.5-2.5 | 32 × 2.6, alternate | `#7155d7` | summer bloom |
+| [Culver's Root](https://plants.ces.ncsu.edu/plants/veronicastrum-virginicum/) | [*Veronicastrum virginicum*](https://michiganflora.net/record/1987) N | 4-7 × 2-4 | 15 × 3, whorled | `#f8f3ee` | summer bloom |
+| [Foxglove Beardtongue](https://plants.ces.ncsu.edu/plants/penstemon-digitalis/) | [*Penstemon digitalis*](https://michiganflora.net/record/1957) N | 2-4 × 1.5-2 | 11 × 3.6, opposite | `#f2f5fe` | spring bloom |
+| [Rattlesnake Master](https://plants.ces.ncsu.edu/plants/eryngium-yuccifolium/) | [*Eryngium yuccifolium*](https://michiganflora.net/record/122) N | 4-6 × 3-6 | 48 × 3.2, alternate | `#dae6d0` | summer bloom |
+| [Compass Plant](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=f580) | [*Silphium laciniatum*](https://michiganflora.net/record/446) N | 5-9 × 1.5-3 | 48 × 24, alternate | `#eedb07` | summer bloom |
+| [Prairie Smoke](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=286420) | [*Geum triflorum*](https://michiganflora.net/record/2489) N | .5-1.5 × .5-1 | 12 × 4, basal | `#e6a4ac` | spring seed plumes |
+| [Sweet Black-eyed Susan](https://plants.ces.ncsu.edu/plants/rudbeckia-subtomentosa/) | [*Rudbeckia subtomentosa*](https://michiganflora.net/record/438) N | 3-5 × 1-2 | 16 × 8, alternate | `#f6d126` | summer bloom |

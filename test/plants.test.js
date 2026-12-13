@@ -24,7 +24,7 @@ test('plant types combine with regions, traits and compatible variants', () => {
     tree: 210,
     shrub: 65,
     grass: 59,
-    flower: 70,
+    flower: 85,
     crop: 32,
     fern: 16,
   })) {

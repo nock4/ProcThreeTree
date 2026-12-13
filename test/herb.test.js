@@ -34,3 +34,31 @@ test('Michigan specimens fit their mature height ranges and reproduce from seed'
     assert.equal(grow({ ...recipe, density: 0 }).leaves, 0)
   }
 })
+
+test('prairie additions follow Sassafras and fit mature flowering heights', () => {
+  const ranges = [
+    ["Showy Goldenrod", 0.6096, 2.1336],
+    ["Canada Goldenrod", 0.6096, 1.8288],
+    ["Smooth Aster", 0.6096, 1.2192],
+    ["Rough Blazing Star", 0.9144, 1.5240],
+    ["Gray-headed Coneflower", 0.9144, 1.5240],
+    ["Missouri Ironweed", 0.9144, 1.5240],
+    ["Boneset", 1.2192, 1.8288],
+    ["Lance-leaved Coreopsis", 0.3048, 0.9144],
+    ["Ohio Spiderwort", 0.6096, 0.9144],
+    ["Culver's Root", 1.2192, 2.1336],
+    ["Foxglove Beardtongue", 0.6096, 1.2192],
+    ["Rattlesnake Master", 1.2192, 1.8288],
+    ["Compass Plant", 1.5240, 2.7432],
+    ["Prairie Smoke", 0.1524, 0.4572],
+    ["Sweet Black-eyed Susan", 0.9144, 1.5240],
+  ]
+  ranges.forEach(([species, low, high], i) => {
+    assert.equal(assetCatalog[665 + i].name, species)
+    const { foliage } = grow({ species, detail: specimenDetail(species) })
+    foliage.computeBoundingBox()
+    const h = foliage.boundingBox.max.y
+    assert.ok(h >= low && h <= high, `${species}: ${h}`)
+    foliage.dispose()
+  })
+})
