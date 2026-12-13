@@ -645,17 +645,17 @@ export function herb(p, s, batch, rng) {
       continue
     }
     if (s.tuft === 'panicle') {
-      blade(base, up, d, .16 + .33 * f, s.width / 2, .35 + .59 * rng(), .23,
+      blade(base, up, d, .085 + .25 * f, s.width / 2, .56 + .51 * rng(), .12,
         shade(leaf, .76 + rng() * .56), { shape: .32, flare: -1, cols: 2, rows: 11 })
-      if (i % 10 === 0) {
+      if (i % 13 === 0) {
         twig(base, end, .003)
         for (let k = 1; k <= 3; k++)
-          blade(base.clone().lerp(end, .18 * k), up, ray(a + k * turn), .29, .006, .24, .09, leaf)
-        for (let j = 0; j < 44; j++) {
-          const u = j / 44, q = base.clone().lerp(end, .84 + .16 * u)
-          const v = off(q, ray(j * turn), (.032 + .045 * rng()) * (1 - u)).addScaledVector(up, .08 * (1 - u))
+          blade(base.clone().lerp(end, .18 * k), up, ray(a + k * turn), .24, .008, .31, .08, leaf)
+        for (let j = 0; j < 31; j++) {
+          const u = j / 31, q = base.clone().lerp(end, .84 + .16 * u)
+          const v = off(q, ray(j * turn), (.023 + .058 * rng()) * Math.sqrt(1 - u)).addScaledVector(up, .08 * (1 - u))
           twig(q, v, .0008, tips)
-          for (let k = 0; k < 6; k++) bead(v.clone().lerp(q, k / 8), up, .003, .009, tips, 5, 3)
+          for (let k = 0; k < 4; k++) bead(v.clone().lerp(q, k / 6), up, .0027, .008, tips, 5, 3)
         }
       }
       continue
@@ -665,10 +665,10 @@ export function herb(p, s, batch, rng) {
         base,
         up,
         d,
-        spread * (p.arching ? .31 + .29 * rng() : .15 + .17 * rng()),
+        spread * (p.arching ? .19 + .22 * rng() : .15 + .17 * rng()),
         s.width * (p.arching ? .41 : .5),
-        H * (p.arching ? .78 - .53 * f + .15 * rng() : .83 - .68 * f * rng()),
-        H * (p.arching ? .09 + .15 * f : .24),
+        H * (p.arching ? .83 - .36 * f + .13 * rng() : .83 - .68 * f * rng()),
+        H * (p.arching ? .055 + .085 * f : .24),
         shade(leaf, 0.65 + 0.7 * rng()),
         { rows: 8, cols: 1, shape: 0.35, flare: -1.1 },
       )

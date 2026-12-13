@@ -47,8 +47,8 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     }
     if (species === 'Little Bluestem') {
       recipe.arching = true
-      recipe.leaf = ['#537f70', '#63856a', '#889052', '#a56843'][Math.floor(rng() * 4)]
-      recipe.density = .48 + .4 * rng()
+      recipe.leaf = ['#547c71', '#5d8379', '#627f76', '#60857a'][Math.floor(rng() * 4)]
+      recipe.density = .84 + .22 * rng()
     }
     // Break up the near-uniform separation of mature forest canopies.
     const jitter = () => spacing * .28 * (rng() - .5)
