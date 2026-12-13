@@ -155,10 +155,15 @@ test('worker transfers exactly match direct construction, including bare wood', 
     built.dispose()
   }
 })
-test('cache invalidation covers every recipe field', () => {
+test('each recipe field invalidates its generated parts or updates the material directly', () => {
   const spec = rules()
   for (const key of Object.keys(spec)) {
     const changed = parts.filter((p) => partKey(p, spec) !== partKey(p, { ...spec, [key]: 'altered' }))
+    if (key === 'leafOpacity') {
+      // syncRecipe sets opacity directly on the material, including shared LODs.
+      assert.deepEqual(changed, [])
+      continue
+    }
     assert.ok(changed.length, key)
     if (key === 'height' || key === 'density') assert.deepEqual(changed, ['geometry'])
     if (key === 'ridges') assert.deepEqual(changed, ['bark'])
@@ -180,7 +185,7 @@ test('four leaf silhouettes stay inside their quadrants and vary with profile', 
 })
 
 test('all collections preserve branch placement when foliage is removed', () => {
-  assert.equal(Object.keys(presets).length, 616)
+  assert.equal(Object.keys(presets).length, 969)
   assert.equal(Object.keys(globalCollection).length, 10)
   assert.equal(Object.keys(latestCollection).length, 10)
   assert.equal(Object.keys(forestCollection).length, 20)
@@ -234,7 +239,7 @@ test('bark scale preserves leaf positions, closes the UV seam and reuses materia
   tree.dispose()
 })
 
-test('all seven bark finishes produce distinct seeded PBR surfaces', () => {
+test('all 25 bark finishes produce distinct seeded PBR surfaces', () => {
   const hashes = new Set()
   for (const barkType of options.barkType) {
     const recipe = { barkType, resolution: 128 }

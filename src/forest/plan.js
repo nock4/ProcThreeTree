@@ -2,6 +2,7 @@ import { footprints } from '../nature/footprints.js'
 import { growthSettings } from '../growth-settings.js'
 import { cardLayouts } from '../plants/catalog.js'
 import { findSpecies, findAssets, assetVariants, variantRecipe, assetCatalog } from '../catalog.js'
+import { resolveSpecies } from '../plants/kutch.js'
 import { random, rules } from '../rules.js'
 
 export const forestDefaults = Object.freeze({
@@ -57,7 +58,7 @@ const choose = (items, rng) => items[Math.floor(rng() * items.length)]
 // Match every required tag first. Within a broad query favour species with
 // shared habitats and regions, keeping the result independent of UI ordering.
 function palette(query, names, limit, rng, variant) {
-  const allowed = names && new Set(names)
+  const allowed = names && new Set(Array.from(names, resolveSpecies))
   // Preserve the distribution of existing plant-only scenes unless a
   // list of assets or a geology filter explicitly requests rocks.
   const plants = names || query?.anyTags ? [] : findSpecies(query)
@@ -109,8 +110,17 @@ export function trailDistance(site, x, z) {
 }
 
 function makeSite(species, config, rng) {
-  const widths = species.map(({ name }) => {
+  const widths = species.map(({ name, kind, tags }) => {
     const p = rules({ species: name })
+    // Prostrate shrubs extend laterally from long, low canes. Their
+    // measured crown diameter is about three times the usual spacing.
+    if (
+      kind === 'shrub' &&
+      (config.variant === 'prostrate' ||
+        (tags.includes('prostrate') &&
+          ['', 'natural', 'sparse', 'spreading', 'compact'].includes(config.variant)))
+    )
+      return p.height * p.spread * 3.45
     // Low carpets and fallen logs can span many times their height.
     if (p.asset === 'nature')
       return (
@@ -125,6 +135,7 @@ function makeSite(species, config, rng) {
   return {
     radius,
     spacing,
+    plantHeight: Math.max(...species.map((item) => item.height)),
     rockOnly: species.every((item) => item.kind === 'rock'),
     phase: rng() * Math.PI * 2,
     amplitude: radius * 0.19 * config.relief,
@@ -232,11 +243,10 @@ function populate(points, groups, config, site, rng, species) {
     const value = 1 + variation * (0.2 * signed(rng) + 0.12 * wave)
     const { x, z } = point
     const rotation = rng()
-    // Neighbouring coastal cypresses share a prevailing wind.
-    const yaw =
-      species[group.species].name === 'Monterey Cypress'
-        ? variation * (rotation - 0.5) * 0.48
-        : Math.PI * 2 * rotation + variation * wave * 0.42
+    // Neighbouring windswept trees share a prevailing wind.
+    const yaw = species[group.species].tags.includes('windswept')
+      ? variation * (rotation - 0.5) * 0.48
+      : Math.PI * 2 * rotation + variation * wave * 0.42
     return {
       group: group.id,
       model: group.species * variants + sibling,

@@ -8,6 +8,21 @@ window.addEventListener('load', async () => {
   }
   while (!el('busy').hidden) await new Promise(requestAnimationFrame)
   check(innerWidth <= 880 && el('showTrees').offsetWidth, 'Missing mobile controls')
+  el('export').click()
+  el('exportSettings').click()
+  check(
+    el('preferences').open && el('preferences').scrollWidth <= el('preferences').clientWidth,
+    'Foliage settings overflow',
+  )
+  el('cancelPreferences').click()
+  el('theme').click()
+  const themes = el('themePicker').getBoundingClientRect()
+  check(
+    themes.width > 0 && themes.left >= 0 && themes.right <= innerWidth && themes.bottom <= innerHeight,
+    'Theme picker outside viewport',
+  )
+  el('themeGrid').querySelector('[data-choice="midnight"]').click()
+  check(document.documentElement.dataset.theme === 'midnight', 'Touch theme choice')
   const scale = el('viewScale')
   check(
     scale.offsetWidth > 0 &&
@@ -42,12 +57,20 @@ window.addEventListener('load', async () => {
   el('detailView').click()
   el('detailHead').querySelector('[data-key=updated]').click()
   check(
-    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 655,
+    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 1048,
     'Mobile date sort',
   )
   el('sortSpecies').value = 'mobile-desc'
   el('sortSpecies').onchange()
-  check(el('trees').firstChild.innerText.includes('Norfolk Island Pine'), 'Mobile sort')
+  const mobileCounts = Array.from(el('trees').querySelectorAll('.mobile'), (cell) =>
+    Number(cell.textContent.replace(/\D/g, '')),
+  )
+  check(
+    mobileCounts.length === 1048 &&
+      mobileCounts[0] > mobileCounts.at(-1) &&
+      mobileCounts.every((n, i) => n > 0 && (!i || n <= mobileCounts[i - 1])),
+    'Mobile sort',
+  )
   check(el('trees').scrollWidth <= el('trees').clientWidth, 'Horizontal overflow')
   const drawer = el('library')
   const w = drawer.offsetWidth
@@ -62,8 +85,18 @@ window.addEventListener('load', async () => {
   el('plantKind').value = 'flower'
   el('plantKind').onchange()
   check(el('trees').children.length === 58, 'Mobile filter')
-  el('category').value = 'landscapes'
-  el('category').onchange()
+  el('category').closest('.choiceFace').click()
+  const popup = el('choicePopup')
+  const bounds = popup.getBoundingClientRect()
+  check(
+    popup.open && bounds.left >= 0 && bounds.right <= innerWidth && bounds.bottom <= innerHeight,
+    'Search picker overflow',
+  )
+  const input = popup.querySelector('input')
+  input.value = 'landscapes'
+  input.dispatchEvent(new Event('input'))
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  check(!popup.open && el('category').value === 'landscapes', 'Searchable category choice')
   check(
     el('trees').children.length === 6 && el('trees').scrollWidth <= el('trees').clientWidth,
     'Mobile landscapes',

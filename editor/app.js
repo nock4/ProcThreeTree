@@ -1,3 +1,15 @@
+import { sources } from '../src/studies/sources.js'
+import { studyButton, reviewStudy } from './studies.js'
+import { leafDocument } from './leaf-files.js'
+import { customLeaves } from './custom-leaves.js'
+import { grassDesigner } from './grass.js'
+import { groundControls, groundSettings } from '../src/ground.js'
+import { shaderBundle } from './shader-export.js'
+import { connectStudio } from './tools.js'
+import { setupPickers } from './picker.js'
+import { treeGroups } from '../src/plants/tree-records.js'
+import { materialDesigner } from './designer.js'
+import { organShape } from '../src/designer.js'
 import { inspectAtlas } from './atlas-inspector.js'
 import { impostorPanel, systemNames } from './impostors.js'
 import { impostorSettings, impostorDefaults } from '../src/impostor-settings.js'
@@ -7,16 +19,33 @@ import { natureCollections } from './catalog.js'
 import { comparison } from './compare.js'
 import { palettes } from '../src/plants/field.js'
 import { regions } from '../src/plants/regions.js'
+import { resolveSpecies } from '../src/plants/kutch.js'
 import { referenceFrame, relativePose, restorePose } from './framing.js'
 import './theme.css'
+import { setupThemes } from './themes.js'
 import { modelEffects } from './effects.js'
 import { setupLibrary } from './library.js'
 import { setupWorkspace } from './workspace.js'
+import { presetOpacity, setupPreferences } from './preferences.js'
+import './preferences.css'
 import { specimenDetail as defaultDetail } from './detail.js'
-import { defaults, linkedProject, maxProjectSize, plantProject, readProject } from './projects.js'
+import {
+  projectURL,
+  defaults,
+  linkedProject,
+  maxProjectSize,
+  plantProject,
+  readProject,
+} from './projects.js'
 import { projectsPanel } from './recovery.js'
 import { growthPanel, growthFromURL } from './growth.js'
-import { isPatchMesh, isTreeMesh, fruitShape, floweringShape } from '../src/plants/catalog.js'
+import {
+  hasPatchMesh,
+  isPatchMesh,
+  isTreeMesh,
+  fruitShape,
+  floweringShape,
+} from '../src/plants/catalog.js'
 import { forestController } from './forest/controller.js'
 import { section, slider, choice, cardOptions } from './controls.js'
 import '@fontsource/ibm-plex-mono/latin-400.css'
@@ -48,8 +77,23 @@ import { skyNames, groundNames } from './trace/renderer.js'
 import { generator } from './generate.js'
 import { catalog, collections } from './catalog.js'
 import { studioLights, frame, floor, axes } from './studio.js'
+import { foliagePass } from './foliage-pass.js'
 import { svg } from './icons.js'
-import { glb, obj, lodBundle, textures, atlasFiles, canvasFrom, download, png } from './export.js'
+import {
+  glb,
+  obj,
+  objMesh,
+  meshFile,
+  meshFormats,
+  lodBundle,
+  textures,
+  atlasFiles,
+  canvasFrom,
+  download,
+  png,
+} from './export.js'
+import { enginePack, ptt } from './engine-pack.js'
+import { connectEngine } from './bridge.js'
 import { rigPanel } from './rig-panel.js'
 import { robloxPanel } from './roblox-panel.js'
 
@@ -57,28 +101,8 @@ const $ = (id) => document.getElementById(id)
 // The offline edition is a single file. Keep Home on that file even if renamed.
 if (location.protocol === 'file:') $('home').href = location.href.split(/[?#]/)[0]
 document.body.innerHTML = document.body.innerHTML.replace(/@([A-Z]\w*)/g, (_, name) => svg(name))
-function setTheme(dark) {
-  document.documentElement.classList.toggle('dark', dark)
-  $('theme').setAttribute('aria-pressed', String(dark))
-  $('theme').title = dark ? 'Use light theme' : 'Use dark theme'
-  $('theme').innerHTML = svg(dark ? 'Sun' : 'Moon')
-}
-let preferredTheme
-try {
-  preferredTheme = localStorage.getItem('tree-theme')
-} catch {}
-setTheme(
-  (new URLSearchParams(location.search).get('theme') ??
-    preferredTheme ??
-    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark',
-)
-$('theme').onclick = () => {
-  const dark = !document.documentElement.classList.contains('dark')
-  setTheme(dark)
-  try {
-    localStorage.setItem('tree-theme', dark ? 'dark' : 'light')
-  } catch {}
-}
+const themes = setupThemes()
+setupPickers()
 const host = $('viewport'),
   main = document.querySelector('main')
 let toastTimer
@@ -129,6 +153,7 @@ $('samples').onclick = () => path.pause()
 $('trace').onclick = async () => {
   if (await ready()) traceMode()
 }
+const windSettings = { strength: 0.78, flutter: 1, flutterHz: 0, speed: 1, direction: 0 }
 let tree,
   atlas,
   quad,
@@ -155,7 +180,8 @@ const settings = () => ({ ...lod, ...bake })
 const atlasSettings = () => ({ ...bake, system: lod.system })
 const generate = generator()
 let pairSpan = 0
-const pair = comparison(renderer, camera, controls, scene, ground, () => {
+const drawMesh = foliagePass(renderer)
+const pair = comparison(renderer, camera, controls, scene, ground, drawMesh, () => {
   dirty = true
 })
 function exitComparison() {
@@ -207,34 +233,40 @@ function stats() {
   if (!tree) return
   const entry = (icon, value, name) =>
     `<span>${svg(icon)}<strong>${value.toLocaleString('en-US')}</strong> ${name}</span>`
-  const level = chain?.currentLevel ?? preview?.level ?? (quad ? lod.count : 0)
-  const isAtlas = !!quad || !!chain?.plan.levels[level].impostor
+  const waiting = atlasView && !atlas && lod.system !== 'none'
+  const direct = atlasView === 'impostor'
+  const level = chain?.currentLevel ?? preview?.level ?? (direct ? lod.count : 0)
+  const isAtlas = direct || !!chain?.plan.levels[level].impostor
   const shown = chain?.children[level] ?? preview ?? tree
   for (const btn of document.querySelectorAll('[data-level]'))
     btn.setAttribute(
       'aria-pressed',
-      String(+btn.dataset.level === level && (!!preview || !!chain || !!quad || lod.profile === 'full')),
+      String(+btn.dataset.level === level && (!!preview || !!chain || direct || lod.profile === 'full')),
     )
-  $('follow')?.setAttribute('aria-pressed', String(!!chain))
-  $('stats').innerHTML =
-    entry('Triangle', isAtlas ? 2 : shown.stats.triangles, 'tris') +
-    (isAtlas
-      ? entry('Layers2', atlas.views, 'views') + entry('HardDrive', mb(atlas.bytes), '')
-      : recipe.asset === 'rock'
-        ? entry('Boxes', 1, 'draw call')
-        : entry(
-            'Leaf',
-            shown.stats.leaves,
-            isPatchMesh(recipe) && !preview && level === 0 && lod.profile === 'full'
-              ? assetKind[recipe.species] === 'fern'
-                ? 'fronds'
-                : 'stems'
-              : recipe.planes
-                ? 'planes'
-                : recipe.asset === 'nature'
-                  ? 'surfaces'
-                  : 'leaves',
-          ) + entry('Boxes', shown.children.filter((c) => c.visible).length, 'draw calls'))
+  $('follow')?.setAttribute('aria-pressed', String(atlasView === 'follow'))
+  if (waiting) {
+    const method = systemNames.find(([key]) => key === lod.system)[1]
+    $('stats').textContent = (captureError ? 'Capture failed · ' : 'Baking · ') + method
+  } else
+    $('stats').innerHTML =
+      entry('Triangle', isAtlas ? 2 : shown.stats.triangles, 'tris') +
+      (isAtlas
+        ? entry('Layers2', atlas.views, 'views') + entry('HardDrive', mb(atlas.bytes), '')
+        : recipe.asset === 'rock'
+          ? entry('Boxes', 1, 'draw call')
+          : entry(
+              'Leaf',
+              shown.stats.leaves,
+              isPatchMesh(recipe) && !preview && level === 0 && lod.profile === 'full'
+                ? assetKind[recipe.species] === 'fern'
+                  ? 'fronds'
+                  : 'stems'
+                : recipe.planes
+                  ? 'planes'
+                  : recipe.asset === 'nature'
+                    ? 'surfaces'
+                    : 'leaves',
+            ) + entry('Boxes', shown.children.filter((c) => c.visible).length, 'draw calls'))
 
   if (path.active)
     $('stats').innerHTML =
@@ -265,27 +297,37 @@ function stats() {
   $('wire').disabled = isAtlas || path.active
   $('wind').disabled = isAtlas || path.active || isRigid(recipe)
 }
-// The chosen view survives a bake. Keep its old textures on screen until
-// the newest capture is ready, but never return stale data to an export.
-let atlasView, baking, bakeTimer
-let stale = false,
-  viewRequest = 0
+// Selection lives independently of the GPU resources. A failed or superseded
+// capture must never leave the old method mounted or available to exports.
+let atlasView, baking, bakeTimer, captureError, followLevel
+let viewRequest = 0
 function stopBake() {
   clearTimeout(bakeTimer)
   baking?.controller.abort()
   baking = null
   $('bill').setAttribute('aria-busy', 'false')
-  if ($('toast').textContent.startsWith('Baking')) $('toast').hidden = true
+  if ($('toast').textContent.startsWith('Baking') || $('toast').textContent === captureError)
+    $('toast').hidden = true
+  captureError = null
 }
 function discardAtlas() {
   atlas?.dispose()
   atlas = null
-  stale = false
+  delete $('bill').dataset.capture
+}
+function clearCapture() {
+  if (chain) followLevel = chain.plan.levels[chain.currentLevel].impostor ? Infinity : chain.currentLevel
+  if (quad || chain) clearPreview()
+  discardAtlas()
+  if (!atlasView) return
+  tree.visible = atlasView === 'follow' && followLevel !== Infinity
+  renderer.shadowMap.needsUpdate = true
+  dirty = true
+  stats()
 }
 function recapture(done = true) {
   stopBake()
-  if (!quad && !chain) discardAtlas()
-  else stale = true
+  clearCapture()
   if (!atlasView) return
   $('bill').setAttribute('aria-busy', 'true')
   bakeTimer = setTimeout(ensureAtlas, done ? 120 : 350)
@@ -322,7 +364,8 @@ function meshMode(drop = false, keepTrace = false) {
   atlasView = null
   stopBake()
   clearPreview()
-  if (drop || stale) discardAtlas()
+  followLevel = undefined
+  if (drop) discardAtlas()
   if (!tree) return
   ground.shadow.visible = true
   renderer.shadowMap.needsUpdate = true
@@ -350,8 +393,9 @@ function clearPreview() {
 }
 function mountPreview() {
   // Preserve the previous side of the LOD hysteresis band during a refresh.
-  const level = chain?.currentLevel
-  const wasImpostor = chain?.plan.levels[level].impostor
+  const level = chain?.currentLevel ?? followLevel
+  const wasImpostor = level === Infinity || chain?.plan.levels[level].impostor
+  followLevel = undefined
   clearPreview()
   if (barkView || plantFocus) resetView()
   if (atlasView === 'follow') {
@@ -371,8 +415,15 @@ function mountPreview() {
 }
 function ensureAtlas() {
   clearTimeout(bakeTimer)
-  if (atlas && !stale) return atlas
+  if (atlas) return atlas
   if (!baking) {
+    if (atlasView && !chain && !quad) {
+      tree.visible = atlasView === 'follow' && followLevel !== Infinity
+      captureError = null
+      renderer.shadowMap.needsUpdate = true
+      dirty = true
+      stats()
+    }
     const controller = new AbortController()
     baking = { controller, promise: captureAtlas(controller.signal) }
   }
@@ -385,10 +436,7 @@ async function captureAtlas(signal) {
     if (signal.aborted) return null
     const options = atlasSettings()
     const info = atlasInfo(options)
-    const budget = 256 * 1048576
-    const maxPeakBytes = budget - (atlas?.bytes ?? 0)
-    if (info.peakBytes > maxPeakBytes && info.peakBytes <= budget && info.bytes <= 128 * 1048576)
-      throw Error('Preview and bake exceed 256 MiB. Select Mesh to free the preview, then bake again.')
+    const maxPeakBytes = 256 * 1048576
     notify('Baking ' + info.views + ' views…', true)
     await nextPaint()
     if (signal.aborted) return null
@@ -404,16 +452,18 @@ async function captureAtlas(signal) {
       result.dispose()
       return null
     }
-    const previous = atlas
     result.settings = { ...bake }
     atlas = result
-    stale = false
+    $('bill').dataset.capture = result.system
     if (atlasView) mountPreview()
-    previous?.dispose()
     $('toast').hidden = true
     return atlas
   } catch (e) {
-    if (!signal.aborted) notify(e.message)
+    if (!signal.aborted) {
+      captureError = e.message
+      if (atlasView) clearCapture()
+      notify(e.message, !!atlasView)
+    }
     return null
   } finally {
     if (!signal.aborted) {
@@ -426,11 +476,11 @@ async function selectPreview(mode, force = false) {
   const request = ++viewRequest
   if (!(await ready()) || request !== viewRequest || (mode === 'impostor' && lod.system === 'none'))
     return
-  if (!force && mode === atlasView && quad && !stale) return
+  if (!force && mode === atlasView && quad) return
   if (!atlasView) meshMode()
   atlasView = mode
   if (force) recapture()
-  if (lod.system === 'none' || (atlas && !stale)) mountPreview()
+  if (lod.system === 'none' || atlas) mountPreview()
   else await ensureAtlas()
 }
 function billboard() {
@@ -480,7 +530,13 @@ function focusBark() {
 }
 function focusName(key) {
   if (key === 'frond') return 'Frond'
-  return key === 'leaf' ? 'Foliage' : key === 'organ' && fruitShape(recipe.shape) ? 'Fruit' : 'Bloom'
+  return key === 'leaf'
+    ? 'Foliage'
+    : recipe.organ === 'cone'
+      ? 'Cone'
+      : key === 'organ' && fruitShape(organShape(recipe))
+        ? 'Fruit'
+        : 'Bloom'
 }
 function plantButtons() {
   for (const key of ['bloom', 'leaf', 'organ', 'frond']) {
@@ -674,7 +730,8 @@ function rebuild(fit = false) {
         tree = result.tree
         scene.add(tree)
       }
-      $('rig').disabled = isRigid(tree.recipe)
+      $('shaderWind').disabled = $('rig').disabled = isRigid(tree.recipe)
+      $('leafTransforms').disabled = !tree.children[1].geometry.leafFrames?.length
       $('rig').title = $('rig').disabled ? 'Choose a tree or flexible plant for a skeleton' : ''
       if (path.active || (!previousHeight && params.get('view') === 'path')) path.prepare(tree)
       if (tab === 'scene') inspector()
@@ -774,7 +831,12 @@ function step(from, to) {
 }
 $('undo').onclick = () => step(undo, redo)
 $('redo').onclick = () => step(redo, undo)
-$('reset').onclick = () => apply({ species: recipe.species, detail: specimenDetail(recipe.species) })
+$('reset').onclick = () =>
+  apply({
+    species: recipe.species,
+    ...presetOpacity(recipe.species),
+    detail: specimenDetail(recipe.species),
+  })
 $('mesh').onclick = () => {
   meshMode()
   showMesh()
@@ -902,15 +964,27 @@ $('favourites').onclick = () => {
 }
 const library = setupLibrary(list, params.get('sort'), params.get('library'))
 setupWorkspace(main, library)
+setupPreferences(notify)
+function speciesLabel({ name, alias }) {
+  if (
+    alias &&
+    ($('category').value === 'kutch' ||
+      activeTags.has('kutch') ||
+      $('search').value.toLowerCase().includes(alias.toLowerCase()) ||
+      params.get('species') === alias)
+  )
+    return alias
+  return name
+}
 function list() {
-  $('name').textContent = recipe.species
+  const currentSpecies = assetCatalog.find((s) => s.name === recipe.species)
+  $('name').textContent = speciesLabel(currentSpecies)
   $('latin').textContent = catalog[recipe.species][0]
   $('star').classList.toggle('selected', favourites.has(recipe.species))
   $('star').setAttribute('aria-pressed', String(favourites.has(recipe.species)))
 
   $('seed').value = recipe.seed
   const box = $('trees')
-  const currentSpecies = assetCatalog.find((s) => s.name === recipe.species)
   const visibleTags = [
     ...new Set([
       currentSpecies.kind,
@@ -952,19 +1026,21 @@ function list() {
   for (const item of matchedSpecies()) {
     const { name, botanicalName: latin, id: i, tags, height } = item
     const btn = document.createElement('button')
-    btn.title = name + ' · ' + height + ' m\n' + tags.map(titleCase).join(' · ')
+    const label = speciesLabel(item)
+    btn.title = label + ' · ' + height + ' m\n' + tags.map(titleCase).join(' · ')
     const selected = woods.active
       ? woods.forest?.plan.models.some((m) => m.species === name)
       : recipe.species === name
     btn.className = 'tree' + (selected ? ' selected' : '')
     if (woods.active) btn.title += '\nOpen individual asset'
     const url = new URL(`./images/${i}.webp`, import.meta.url).href
-    btn.innerHTML = `<img draggable="false" alt="" src="${url}"><span>${name}<em>${latin}</em></span>${svg('Check')}`
+    btn.innerHTML = `<img draggable="false" alt="" src="${url}"><span>${label}<em>${latin}</em></span>${svg('Check')}`
     btn.setAttribute('aria-pressed', String(!!selected))
-    library.decorate(btn, item)
+    library.decorate(btn, item, label)
     btn.onclick = () => {
       apply({
         species: name,
+        ...presetOpacity(name),
         ...(item.isTree && recipe.growth && { growth: recipe.growth }),
         ...variantRecipe(item, $('plantVariant').value),
         ...(isCard(name) && { planes: recipe.planes ?? initialPlanes }),
@@ -999,6 +1075,7 @@ function field(
   unit = '',
   source = recipe,
   bounds = plantLimits(recipe.species, key),
+  fallback,
 ) {
   const editing = source === recipe
   slider(
@@ -1032,6 +1109,8 @@ function field(
     },
     editing ? record : null,
     editing ? flush : null,
+    fallback,
+    key === 'leafOpacity' ? 100 : 1,
   )
 }
 function tint(parent, title, key) {
@@ -1106,7 +1185,7 @@ const reducedProfiles = [
 ]
 function refreshPlan() {
   if (atlasView) {
-    if (chain && !stale) mountPreview()
+    if (chain) mountPreview()
     return
   }
   const level = preview?.level
@@ -1300,6 +1379,69 @@ function scenePanel(root) {
       '<p>Trace the full mesh with indirect light, leaf cutouts and soft shadows.</p><button class="primary" id="enablePath">Start path tracing</button>',
     )
     $('enablePath').onclick = traceMode
+    if (!isRigid(recipe)) {
+      const windBox = section(root, 'Shader wind', 'Wind')
+      const hint = document.createElement('p')
+      hint.textContent =
+        'Adjust to preview wind on the mesh. Export Shader wind for the GLB and Three.js code.'
+      windBox.append(hint)
+      const rate = document.createElement('p')
+      function refreshRate() {
+        const { speed, flutterHz } = windSettings
+        const hz = (x) => ((x * speed) / (Math.PI * 2)).toFixed(2)
+        const primary = flutterHz ? (flutterHz * speed).toFixed(2) : hz(8) + '–' + hz(15)
+        rate.textContent =
+          'Sway ' +
+          hz(1.72) +
+          ' / ' +
+          hz(2.45) +
+          ' Hz · Primary flutter ' +
+          primary +
+          ' Hz at this speed. '
+        const link = document.createElement('a')
+        link.href = sources.wind[1]
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        link.style.color = 'var(--accent)'
+        link.textContent = 'One young cherry in a wind tunnel measured 6 ± 1 Hz in leaf torsion.'
+        rate.append(link, ' Use 0 for the original frequency variation. The shader approximates motion.')
+        if (recipe.species === 'Sitka Spruce') {
+          const spruce = link.cloneNode(false)
+          spruce.href = sources.spruce[1]
+          spruce.textContent = ' Sitka spruce sway in one field study ranged from 0.13 to 0.41 Hz.'
+          rate.append(spruce)
+        }
+      }
+      for (const [key, label, max, step] of [
+        ['strength', 'Strength', 2, 0.01],
+        ['speed', 'Speed', 3, 0.01],
+        ['direction', 'Direction', 360, 1],
+        ['flutter', 'Leaf flutter', 2, 0.01],
+        ['flutterHz', 'Flutter rate', 12, 0.1],
+      ]) {
+        slider(
+          windBox,
+          label,
+          key,
+          step,
+          key === 'direction' ? '°' : key === 'flutterHz' ? 'Hz' : '',
+          windSettings,
+          [0, max],
+          (value) => {
+            if (!!atlasView) {
+              meshMode()
+              showMesh()
+            }
+            windSettings[key] = value
+            refreshRate()
+            if (!wind) $('wind').click()
+            dirty = true
+          },
+        )
+      }
+      refreshRate()
+      windBox.append(rate)
+    }
     return
   }
   const skies = skyNames.map((name, i) => [i, name])
@@ -1412,6 +1554,22 @@ function inspector() {
   if (tab === 'scene') return scenePanel(root)
   const kind = assetKind[recipe.species] ?? 'tree'
   const card = isCard(recipe.species)
+  if (kind === 'grass' && (tab === 'shape' || tab === 'mat')) {
+    const launch = document.createElement('button')
+    launch.className = 'grassLaunch'
+    launch.innerHTML = svg('Leaf') + ' Design grass tile'
+    launch.onclick = () =>
+      openGrass({
+        preset: 'meadow',
+        green: recipe.leaf,
+        tips: recipe.tips,
+        seed: recipe.seed,
+        height: Math.min(1.2, recipe.height),
+        variation: recipe.variation,
+        quality: matchMedia('(pointer:coarse)').matches ? 'mobile' : 'balanced',
+      })
+    root.append(launch)
+  }
   if (tab === 'shape') {
     const habit = document.createElement('div')
     habit.id = 'habit'
@@ -1457,8 +1615,8 @@ function inspector() {
       lod.profile === 'full' ? recipe.detail : lod.profile,
       [
         ...reducedProfiles,
-        ['balanced', ['flower', 'crop', 'fern'].includes(kind) ? 'Balanced · cards' : 'Balanced'],
-        ['closeup', ['flower', 'crop', 'fern', 'tree'].includes(kind) ? 'Close-up · 3D' : 'Close-up'],
+        ['balanced', hasPatchMesh(recipe.species) ? 'Balanced · cards' : 'Balanced'],
+        ['closeup', hasPatchMesh(recipe.species) || kind === 'tree' ? 'Close-up · 3D' : 'Close-up'],
       ],
       selectDetail,
     )
@@ -1474,6 +1632,20 @@ function inspector() {
       },
     )
     root.append(habit)
+    if (!recipe.asset && !recipe.planes) {
+      const custom = document.createElement('button')
+      custom.id = 'customLeaves'
+      custom.setAttribute('aria-haspopup', 'dialog')
+      custom.innerHTML = svg('Leaf') + 'Custom leaves <span>Draw or import</span>'
+      custom.onclick = openLeaves
+      root.append(custom)
+    }
+    root.append(
+      studyButton(recipe.species, async () => {
+        if (!(await ready()) || document.querySelector('dialog[open]')) return
+        reviewStudy(tree, notify)
+      }),
+    )
     if (recipe.asset === 'nature') {
       const shape = section(root, 'Dimensions and form', 'Leaf')
       field(shape, 'Height', 'height', 0.001, 'm')
@@ -1497,7 +1669,9 @@ function inspector() {
     if (kind === 'tree')
       inspection(
         habit,
-        floweringShape(recipe.shape) || fruitShape(recipe.shape) ? ['leaf', 'organ'] : ['leaf'],
+        floweringShape(organShape(recipe)) || fruitShape(organShape(recipe)) || recipe.organ === 'cone'
+          ? ['leaf', 'organ']
+          : ['leaf'],
       )
     if (card) {
       const patch = section(
@@ -1560,6 +1734,7 @@ function inspector() {
     field(branch, 'Irregularity', 'irregularity')
     const leaves = section(root, 'Foliage', 'Leaf')
     field(leaves, 'Density', 'density')
+    if (recipe.leafOpacity != null) field(leaves, 'Leaf opacity', 'leafOpacity', 1, '%')
     field(leaves, 'Leaf scale', 'leafSize', 0.01)
     field(leaves, 'Droop', 'droop')
   } else if (tab === 'mat') {
@@ -1594,7 +1769,9 @@ function inspector() {
           : kind === 'crop' && isPatchMesh(recipe)
             ? 'Crop and LOD cards'
             : isPatchMesh(recipe)
-              ? 'Petals and LOD cards'
+              ? kind === 'grass'
+                ? 'Blades and LOD cards'
+                : 'Petals and LOD cards'
               : 'Cutout atlas',
         'Leaf',
       )
@@ -1637,56 +1814,22 @@ function inspector() {
       forkView = true
       focusBark()
     }
-    const optionList = (key) => options[key].map((v) => [v, v[0].toUpperCase() + v.slice(1)])
-    const change = (key) => (v) => {
-      record()
-      recipe[key] = v
-      if (key === 'shape' || key === 'barkType') inspector()
-      rebuild()
-    }
-    choice(wood, 'Surface', recipe.barkType, optionList('barkType'), change('barkType'))
-    tint(wood, 'Base colour', 'bark')
-    field(wood, 'Bark scale', 'barkScale', 0.01, '×')
-    field(wood, 'Weathering', 'weathering')
-    field(wood, 'Lichen', 'lichen')
-    if (recipe.barkType !== 'ringed') field(wood, 'Branch scars', 'scars')
-    field(wood, 'Bark relief', 'ridges')
-    field(wood, 'Roughness', 'roughness')
-    choice(
-      wood,
-      'Bark map size',
-      recipe.barkResolution,
-      options.barkResolution.map((v) => [v, v ? v + ' × ' + v : 'Auto']),
-      change('barkResolution'),
-    )
-    const foliage = section(root, 'Foliage', 'Leaf')
-    foliage.insertAdjacentHTML('beforeend', '<div class="tiles" data-kind="leaf"></div>')
-    choice(foliage, 'Profile', recipe.shape, optionList('shape'), change('shape'))
-    tint(foliage, 'Leaf colour', 'leaf')
-    field(foliage, 'Blemishes', 'spots')
-    tint(
-      foliage,
-      [
-        'flame',
-        'bloom',
-        'redbud',
-        'raceme',
-        'magnolia',
-        'floss',
-        'brush',
-        'silk',
-        'wattle',
-        'firebush',
-        'rhododendron',
-      ].includes(recipe.shape)
-        ? 'Flower colour'
-        : ['apple', 'citrus'].includes(recipe.shape)
-          ? 'Fruit colour'
-          : 'New growth',
-      'tips',
-    )
-    field(foliage, 'Vein strength', 'veins')
-    field(foliage, 'Colour variation', 'variation')
+    materialDesigner(root, wood, recipe, {
+      field,
+      tint,
+      commit: (patch) => {
+        const scroll = root.scrollTop
+        const open = [...root.querySelectorAll('details')].map((el) => el.open)
+        record()
+        Object.assign(recipe, patch)
+        inspector()
+        root.querySelectorAll('details').forEach((el, i) => {
+          if (i < open.length) el.open = open[i]
+        })
+        root.scrollTop = scroll
+        rebuild()
+      },
+    })
     const textures = section(root, 'Textures', 'Images')
     choice(
       textures,
@@ -1796,6 +1939,7 @@ function toggle(id, fn) {
 toggle('wind', (on) => {
   if (on && plantFocus) resetView()
   wind = on
+  renderer.shadowMap.needsUpdate = true
   if (!on && tree) (woods.forest ?? tree).updateWind(0, 0)
 })
 toggle('spin', (on) => (controls.autoRotate = on))
@@ -1808,6 +1952,9 @@ $('full').onclick = () => {
   main.classList.toggle('clean')
   if (!woods.active && fitOnResize)
     requestAnimationFrame(barkView ? focusBark : plantFocus ? focusPlant : () => resetView())
+}
+$('exportMisc').ontoggle = () => {
+  if ($('exportMisc').open) $('exportMisc').scrollIntoView({ block: 'nearest' })
 }
 for (const [id, menu] of [
   ['export', 'exportMenu'],
@@ -1836,7 +1983,13 @@ for (const [id, menu] of [
     if (side) {
       main.classList.remove('clean')
       target.classList.toggle('open')
-    } else target.hidden = !target.hidden
+    } else {
+      target.hidden = !target.hidden
+      if (id === 'export' && !target.hidden) {
+        $('exportMisc').open = false
+        target.scrollTop = 0
+      }
+    }
   }
   document.addEventListener('pointerdown', (e) => {
     if (!target.contains(e.target) && !btn.contains(e.target)) close()
@@ -1870,7 +2023,19 @@ for (const [name, dir] of [
   }
   $('viewMenu').append(btn)
 }
+const grassEditor = grassDesigner()
+function openGrass(input = {}) {
+  return grassEditor.open(
+    input,
+    woods.active && woods.scene ? (settings) => woods.setGround(settings) : null,
+  )
+}
+$('projectGrass').onclick = $('grassTiles').onclick = () => {
+  $('projects').close()
+  openGrass()
+}
 const woods = forestController({
+  openGrass,
   camera,
   controls,
   renderer,
@@ -1944,12 +2109,28 @@ $('rig').onclick = async () => {
   exportRig(tree, lod, filename())
 }
 const exportRoblox = robloxPanel(notify)
+async function openLeaves() {
+  if (!(await ready()) || document.querySelector('dialog[open]') || woods.active) return
+  if (!tree.children[1].geometry.leafFrames?.length) return notify('Choose a tree or shrub with foliage')
+  timeline?.pause()
+  customLeaves(tree, settings(), filename())
+}
 $('roblox').onclick = async () => {
   $('exportMenu').hidden = true
   if (!(await ready()) || document.body.inert || woods.active) return
   exportRoblox(tree, lod.profile, filename())
 }
-for (const action of ['glb', 'gltf', 'obj', 'bundle', 'atlas', 'maps', 'snap'])
+const modelFormats = ['glb', 'shaderWind', 'gltf', 'obj', 'objFile', 'ptt', ...meshFormats]
+for (const action of [
+  ...modelFormats,
+  'leafTransforms',
+  'engine',
+  'nanite',
+  'bundle',
+  'atlas',
+  'maps',
+  'snap',
+])
   $(action).onclick = async () => {
     $('exportMenu').hidden = true
     if (!(await ready()) || document.body.inert || (woods.active && (action !== 'snap' || !woods.scene)))
@@ -1961,12 +2142,31 @@ for (const action of ['glb', 'gltf', 'obj', 'bundle', 'atlas', 'maps', 'snap'])
     document.body.inert = true
     try {
       const name = filename()
-      if (['glb', 'gltf', 'obj'].includes(action)) {
+      if (action === 'engine') download(enginePack(tree, settings(), windSettings), name + '.treegen')
+      else if (action === 'leafTransforms')
+        download(JSON.stringify(leafDocument(tree, settings())), name + '-leaves.json')
+      else if (action === 'nanite') {
+        download(
+          enginePack(tree, { ...settings(), nanite: true }, windSettings),
+          name + '-nanite.treegen',
+        )
+        notify('Import with the TreeGen plugin in Unreal to build the Nanite asset.')
+      } else if (modelFormats.includes(action)) {
         const collision = createTreeColliders(tree, lod.collision)
         const base = planTreeLODs(tree, lod).levels[0]
         const model = base.factor === 1 ? tree : createMeshLOD(tree, base.factor)
         try {
           if (action === 'obj') download(await obj(model, collision), name + '-obj.zip')
+          else if (action === 'objFile') download(objMesh(model), name + '.obj')
+          else if (action === 'ptt')
+            download(
+              ptt(model, lod.profile === 'full' ? (tree.recipe.detail ?? 'balanced') : lod.profile),
+              name + '.ptt',
+            )
+          else if (meshFormats.includes(action))
+            download(await meshFile(model, action), name + '.' + action)
+          else if (action === 'shaderWind')
+            download(await shaderBundle(model, windSettings), name + '-shader-wind.zip')
           else download(await glb(model, action === 'glb', collision), name + '.' + action)
         } finally {
           if (model !== tree) model.dispose()
@@ -1987,7 +2187,7 @@ for (const action of ['glb', 'gltf', 'obj', 'bundle', 'atlas', 'maps', 'snap'])
       else {
         if (atlasView && lod.system !== 'none' && !(await ensureAtlas())) return
         if (path.active) path.snapshot()
-        else if (woods.active) woods.render()
+        else if (woods.active) woods.render(t * 0.001, wind ? windSettings.strength : 0)
         else if (pair.active) pair.render(tree, light, reference, pairSpan)
         else {
           if (effects.active) {
@@ -2005,7 +2205,7 @@ for (const action of ['glb', 'gltf', 'obj', 'bundle', 'atlas', 'maps', 'snap'])
     }
   }
 document.addEventListener('keydown', (e) => {
-  if ($('projects').open || $('zoom').open || $('robloxDialog').open || $('rigDialog').open) return
+  if (document.querySelector('dialog[open]')) return
   if ((e.ctrlKey || e.metaKey) && ['s', 'o'].includes(e.key.toLowerCase())) {
     e.preventDefault()
     $(e.key.toLowerCase() === 's' ? 'save' : 'open').click()
@@ -2065,6 +2265,8 @@ controls.addEventListener('start', () => {
   $('perspective').querySelector('span').textContent = 'Perspective'
 })
 for (const [key, label] of Object.entries(natureKinds)) $('plantKind').append(new Option(label, key))
+for (const [key, [label, , count]] of Object.entries(treeGroups))
+  $('treeOptions').append(new Option(label + ' · ' + count, key))
 for (const [key, { label, names }] of Object.entries(newGroups))
   $('newOptions').append(new Option(label + ' · ' + names.length, key))
 for (const [key, { label, names }] of Object.entries(natureCollections).sort((a, b) =>
@@ -2073,7 +2275,7 @@ for (const [key, { label, names }] of Object.entries(natureCollections).sort((a,
   $('natureOptions').append(new Option(label + ' · ' + names.length, key))
 for (const [key, label] of palettes) $('fieldOptions').append(new Option(label, key))
 for (const [key, label] of regions) $('regionOptions').append(new Option(label, key))
-const selected = params.get('species')
+const selected = resolveSpecies(params.get('species'))
 const collectionKey = params.get('collection')
 if (Object.hasOwn(collections, collectionKey)) $('category').value = collectionKey
 for (const value of (params.get('tags') || '').split(',')) {
@@ -2090,10 +2292,15 @@ if (['mobile', 'game'].includes(params.get('profile'))) lod.profile = params.get
 const initial = matchedSpecies()
 const preferred = selected || (collectionKey === 'global' ? 'Ginkgo' : null)
 const initialItem = initial.find((item) => item.name === preferred) ?? initial[0]
+const requestedSeed = params.get('seed')
 recipe = rules({
   species: initialItem?.name,
+  ...presetOpacity(initialItem?.name),
   growth: growthFromURL(params),
   ...variantRecipe(initialItem, $('plantVariant').value),
+  ...(params.get('view') !== 'forest' && /^\d{1,6}$/.test(requestedSeed)
+    ? { seed: Number(requestedSeed) }
+    : {}),
   planes: initialPlanes,
   detail: options.detail.includes(params.get('detail'))
     ? params.get('detail')
@@ -2121,8 +2328,8 @@ if (assetKind[recipe.species] === 'tree' && lod.profile === 'full' && !startOnBa
   const focus = params.get('focus')
   if (
     focus === 'foliage' ||
-    (focus === 'bloom' && floweringShape(recipe.shape)) ||
-    (focus === 'fruit' && fruitShape(recipe.shape))
+    (focus === 'bloom' && floweringShape(organShape(recipe))) ||
+    (focus === 'fruit' && fruitShape(organShape(recipe)))
   ) {
     recipe.detail = 'closeup'
     plantFocus = focus === 'foliage' ? 'leaf' : 'organ'
@@ -2141,6 +2348,7 @@ history()
 // Restrict the viewport for one draw only. Exports, impostor capture and
 // path tracing always see the entire specimen and its original buffers.
 function renderSpecimen() {
+  const model = quad ?? chain?.children[chain.currentLevel] ?? preview ?? tree
   const [wood, crown] = tree.children
   const g = crown.geometry
   const range =
@@ -2151,13 +2359,13 @@ function renderSpecimen() {
     !preview &&
     !quad &&
     g.userData[plantFocus + 'Range']
-  if (!range) return renderer.render(scene, camera)
+  if (!range) return drawMesh(scene, camera, model)
   const { start, count } = g.drawRange,
     visible = wood.visible
   try {
     wood.visible = false
     g.setDrawRange(...range)
-    renderer.render(scene, camera)
+    drawMesh(scene, camera, model)
   } finally {
     g.setDrawRange(start, count)
     wood.visible = visible
@@ -2169,7 +2377,8 @@ function render(t) {
   else if (woods.active) woods.update(t)
   if (tree && wind && !quad) {
     const target = woods.forest ?? tree
-    target.updateWind(t * 0.001, 0.78)
+    target.updateWind(t * 0.001, windSettings.strength, windSettings)
+    if (!woods.active) renderer.shadowMap.needsUpdate = true
     dirty = true
   }
   effects.tick(
@@ -2186,7 +2395,7 @@ function render(t) {
       stats()
     }
     if (path.active) path.invalidate()
-    if (woods.active) woods.render()
+    if (woods.active) woods.render(t * 0.001, wind ? windSettings.strength : 0)
     else if (pair.active) pair.render(tree, light, reference, pairSpan)
     else if (path.active) renderSpecimen()
     else
@@ -2206,9 +2415,11 @@ function render(t) {
   requestAnimationFrame(render)
 }
 render(0)
+if (params.get('view') === 'grass' && !location.hash) openGrass()
 if (params.get('view') === 'effects' && !location.hash) $('effects').click()
 if (params.get('view') === 'rig' && !location.hash) $('rig').click()
 if (params.get('view') === 'roblox' && !location.hash) $('roblox').click()
+if (params.get('view') === 'leaves' && !location.hash) openLeaves()
 async function openLinkedProject() {
   try {
     const project = linkedProject(location.hash)
@@ -2221,3 +2432,198 @@ async function openLinkedProject() {
 }
 openLinkedProject()
 window.addEventListener('hashchange', openLinkedProject)
+
+function studioState() {
+  const grass = grassEditor.state()
+  return {
+    grass,
+    view: grass
+      ? 'grass'
+      : woods.active
+        ? 'forest'
+        : path.active
+          ? 'path'
+          : pair.active
+            ? 'compare'
+            : atlasView || 'mesh',
+    impostor: settings(),
+    forest: woods.active ? woods.project()?.config : null,
+    model: { ...recipe },
+    variants: assetVariants[assetKind[recipe.species]],
+    wind: { enabled: wind, ...windSettings },
+    busy: !$('busy').hidden || !!baking,
+    theme: themes.state().selected,
+  }
+}
+async function modelAction({ signal }, run) {
+  if (document.querySelector('dialog[open]') || woods.active || pair.active || path.active)
+    throw Error('Return to the individual model editor first')
+  if (!(await ready())) throw Error('Model changed. Retry after generation finishes')
+  signal?.throwIfAborted()
+  await run()
+  return studioState()
+}
+async function changeRecipe(next) {
+  const expected = rules(next)
+  apply(expected)
+  const job = current
+  await job
+  if (
+    job !== current ||
+    !Object.keys(expected).every((k) => JSON.stringify(expected[k]) === JSON.stringify(recipe[k]))
+  )
+    throw Error('Model build failed or was superseded')
+}
+connectStudio({
+  themes,
+  state: studioState,
+  select: ({ name }, seed, opts) =>
+    modelAction(opts, () =>
+      changeRecipe({
+        species: name,
+        ...presetOpacity(name),
+        detail: specimenDetail(name),
+        ...(seed !== undefined && { seed }),
+      }),
+    ),
+  edit: ({ variant, ...settings }, opts) =>
+    modelAction(opts, () => {
+      const item = assetCatalog.find((x) => x.name === recipe.species)
+      if (variant !== undefined && !item.variants.includes(variant))
+        throw RangeError('Unknown variant for this model')
+      const patch = { ...settings, ...variantRecipe(item, variant) }
+      const next = rules({ ...recipe, ...patch })
+      if (!Object.keys(patch).length) throw Error('Specify at least one model change')
+      for (const key of Object.keys(patch))
+        if (key !== 'growth' && String(next[key]).toLowerCase() !== String(patch[key]).toLowerCase())
+          throw RangeError('Unsupported value for ' + key)
+      return changeRecipe(next)
+    }),
+  project: () => {
+    if (grassEditor.state()) return { ground: grassEditor.state().settings }
+    const project = snapshot()
+    if (!project) throw Error('Wait for the forest to finish building')
+    return { project, url: projectURL(project) }
+  },
+  forest: async ({ kind, search, preset = 'mobile', ...config }, { signal }) => {
+    if (document.querySelector('dialog[open]') || woods.active) throw Error('Return to mesh view first')
+    const species = kind || search ? findAssets({ kind, search }).map((x) => x.name) : [recipe.species]
+    const file = readProject({
+      kind: 'treegen-forest',
+      version: 1,
+      tags: [],
+      plantKind: kind,
+      species,
+      config,
+      preset,
+    })
+    signal?.throwIfAborted()
+    await enterForest(file)
+    return { building: woods.active, matching: species.length, config: file.config }
+  },
+  lod: (patch, opts) =>
+    modelAction(opts, () => {
+      const next = readProject(
+        plantProject(recipe, { ...settings(), ...patch, thresholds: undefined }),
+      ).lod
+      record()
+      loadSettings(next)
+      meshMode()
+      showMesh()
+      history()
+      inspector()
+      projects.remember()
+    }),
+  history: ({ action }, opts) =>
+    modelAction(opts, async () => {
+      if ($(action).disabled) throw Error('Nothing to ' + action)
+      $(action).click()
+      await current
+    }),
+  exportModel: (format) => {
+    if (format === 'tileGLB' || format === 'tileMaps') {
+      if (!grassEditor.state()) throw Error('Open a grass tile first')
+      document.querySelector(format === 'tileGLB' ? '.grassModel' : '.grassPack').focus()
+      return { format, awaitingUser: true }
+    }
+    if (document.querySelector('dialog[open]') || !$('busy').hidden || baking)
+      throw Error('Wait until the editor is ready')
+    const target = $(format)
+    if (
+      (woods.active && !['forestBuffers', 'snap'].includes(format)) ||
+      (!woods.active && format === 'forestBuffers') ||
+      target.disabled
+    )
+      throw Error('Export unavailable in this view')
+    if ($('exportMenu').hidden) $('export').click()
+    if (target.closest('#exportMisc')) $('exportMisc').open = true
+    target.focus()
+    target.scrollIntoView({ block: 'nearest' })
+    notify('Select ' + target.textContent.trim() + ' in Export to continue.')
+    return { format, awaitingUser: true }
+  },
+  impostor: (patch, opts) =>
+    modelAction(opts, async () => {
+      const next = readProject(plantProject(recipe, { ...settings(), ...patch })).lod
+      const info = atlasInfo(next)
+      if (info.peakBytes > 256 * 1048576) throw RangeError('Reduce grid, tile size or supersampling')
+      record()
+      stopBake()
+      clearCapture()
+      loadSettings(next)
+      history()
+      inspector()
+      await billboard()
+      if (!quad) throw Error(captureError || 'Capture was cancelled')
+      projects.remember()
+      return studioState()
+    }),
+  preview: (view, opts) => {
+    if (view === 'mesh' && grassEditor.state()) $('grassStudio').close()
+    if (view === 'mesh' && (woods.active || path.active || pair.active)) {
+      $('mesh').click()
+      return studioState()
+    }
+    return modelAction(opts, async () => {
+      if (view === 'mesh') {
+        meshMode()
+        showMesh()
+      } else {
+        if (lod.system === 'none') throw Error('Choose an impostor method first')
+        await billboard()
+        if (!quad) throw Error('Impostor capture failed or cancelled')
+      }
+    })
+  },
+  wind: ({ enabled = true, ...settings }, opts) =>
+    modelAction(opts, () => {
+      if (isRigid(recipe)) throw Error('Select a flexible model first')
+      if (!!atlasView && enabled) {
+        meshMode()
+        showMesh()
+      }
+      Object.assign(windSettings, settings)
+      if (wind !== enabled) $('wind').click()
+      if (tab === 'scene') inspector()
+    }),
+  groundControls,
+  grass: ({ applyToForest = false, ...input }) => {
+    if (!applyToForest) return openGrass(input)
+    if (!woods.active || !woods.scene || !$('busy').hidden) throw Error('Generate a forest first')
+    const settings = groundSettings({
+      ...(!input.preset ? (grassEditor.state()?.settings ?? woods.project()?.ground) : {}),
+      ...input,
+    })
+    woods.setGround(settings)
+    if (grassEditor.state()) $('grassStudio').close()
+    return { applied: true, settings }
+  },
+})
+
+connectEngine(async (nanite) => {
+  if (!(await ready()) || woods.active || grassEditor.state() || document.body.inert)
+    throw Error('Open a single model and wait for generation to finish')
+  return enginePack(tree, { ...settings(), nanite }, windSettings)
+})
+if (params.get('view') === 'webmcp' && !location.hash) $('openTools').click()
+if (params.get('view') === 'settings' && !location.hash) $('openSettings').click()

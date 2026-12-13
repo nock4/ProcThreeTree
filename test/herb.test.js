@@ -23,7 +23,7 @@ test('Michigan specimens fit their mature height ranges and reproduce from seed'
     [13, 0.6, 0.92],
   ]
   for (const [offset, min, max] of ranges) {
-    const species = assetCatalog[640 + offset].name
+    const species = assetCatalog[993 + offset].name
     const recipe = { species, detail: specimenDetail(species) }
     assert.equal(recipe.detail, 'closeup')
     const { foliage } = grow(recipe)
@@ -54,7 +54,7 @@ test('prairie additions follow Sassafras and fit mature flowering heights', () =
     ["Sweet Black-eyed Susan", 0.9144, 1.5240],
   ]
   ranges.forEach(([species, low, high], i) => {
-    assert.equal(assetCatalog[665 + i].name, species)
+    assert.equal(assetCatalog[1018 + i].name, species)
     const { foliage } = grow({ species, detail: specimenDetail(species) })
     foliage.computeBoundingBox()
     const h = foliage.boundingBox.max.y
@@ -82,7 +82,7 @@ test('Michigan wetland and woodland specimens retain their taxon, order and matu
     ['Christmas Fern', 'Polystichum acrostichoides', 0.3048, 0.9144],
   ]
   ranges.forEach(([species, latin, low, high], i) => {
-    const entry = assetCatalog[680 + i]
+    const entry = assetCatalog[1033 + i]
     assert.equal(entry.name, species)
     assert.equal(entry.botanicalName, latin)
     assert.ok(entry.regions.includes('michigan'))

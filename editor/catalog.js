@@ -1,7 +1,9 @@
+import { treeGroups } from '../src/plants/tree-records.js'
 import { natureGroups, newGroups } from '../src/nature/catalog.js'
 import { formations } from '../src/rocks/catalog.js'
 import { palettes } from '../src/plants/field.js'
 import { regions } from '../src/plants/regions.js'
+import { studyReference } from '../src/studies/index.js'
 import { assetCatalog } from '../src/catalog.js'
 
 // Keep existing gallery URLs usable after the new releases.
@@ -42,7 +44,37 @@ export const natureCollections = {
 export const newCollections = Object.fromEntries(
   Object.entries(newGroups).map(([key, group]) => [key, byName(group.names)]),
 )
+const matches = assetCatalog.map(({ name }) => [name, studyReference(name).match])
+const matched = (...types) =>
+  byName(matches.filter(([, type]) => types.includes(type)).map(([name]) => name))
+const regional = (region, habitat) =>
+  byName(
+    assetCatalog
+      .filter((s) => s.regions.includes(region) && (!habitat || s.habitats.includes(habitat)))
+      .map((s) => s.name),
+  )
 export const collections = {
+  kutch: regional('kutch'),
+  colombia: regional('colombia'),
+  'colombia-forest': regional('colombia', 'mountain-forest'),
+  'colombia-paramo': regional('colombia', 'paramo'),
+  studyTaxa: matched('taxon'),
+  studyContext: matched('managed', 'size', 'context'),
+  studyGaps: matched('none'),
+  bushes: collection(935, 975),
+  aussieScrub: collection(935, 943),
+  hedgeGarden: collection(943, 951),
+  woodlandBushes: collection(951, 959),
+  dryScrub: collection(959, 967),
+  trailing: collection(967, 975),
+  specimens: collection(640, 664),
+  arboretum: collection(640, 935),
+  ...Object.fromEntries(
+    Object.entries(treeGroups).map(([key, [, offset, count]]) => [
+      key,
+      collection(664 + offset, 664 + offset + count),
+    ]),
+  ),
   expansion: collection(568, 640),
   ...newCollections,
   originals: collection(0, 16),
@@ -52,7 +84,7 @@ export const collections = {
   firstFlowers: collection(121, 131),
   nature: collection(428, 568),
   ...Object.fromEntries(Object.entries(natureCollections).map(([k, { names }]) => [k, byName(names)])),
-  ferns: { ...collection(412, 428), ...collection(692, 695) },
+  ferns: { ...collection(412, 428), ...collection(1045, 1048) },
   featherFerns: collection(412, 416),
   colourFerns: collection(416, 420),
   dividedFerns: collection(420, 424),

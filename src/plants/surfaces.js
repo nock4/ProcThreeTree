@@ -47,6 +47,9 @@ export function surfaces(batch, p) {
       for (let i = 0; i <= sides; i++) {
         const theta = (2 * PI * i) / sides
         let lobe = apple ? 1 - 0.089 * z + 0.026 * cos(5 * theta) * z * z : 1
+        if (fruit === 'ribbed') lobe = 1 + 0.14 * cos(8 * theta) - 0.11 * z * z
+        if (fruit === 'cone') lobe = 1 - 0.29 * z + 0.061 * cos(theta * 6 + 14 * a)
+        if (fruit === 'persimmon') lobe = 1 + 0.042 * cos(4 * theta) - 0.09 * z
         if (fruit === 'pear') lobe = 1 + 0.36 * z - 0.109 * cos(z * 4)
         if (fruit === 'pear' || fruit === 'avocado') lobe *= 1 + 0.19 * z
         if (fruit === 'lemon') lobe = 1 - 0.115 * z * z + 0.032 * cos(9 * theta)
@@ -77,6 +80,8 @@ export function surfaces(batch, p) {
     {
       panel = 0,
       notch = 0,
+      teeth = 0,
+      serration = 0,
       shape = 0.72,
       fold = 0.18,
       flare = 0,
@@ -84,14 +89,15 @@ export function surfaces(batch, p) {
       rows = 8,
       cols = 4,
       phase = 0,
-      teeth = 0,
       torsion = 0,
     } = {},
   ) {
     const across = dir.clone().cross(axis).normalize()
     for (let j = 0; j <= rows; j++) {
       const t = j / rows
-      const half = width * (0.022 + pow(Math.max(0, sin(PI * t)), shape) * (1 + flare * (t - 0.5)) * (1 - teeth * (j % 2)))
+      const edge = serration ? 1 - serration * (j % 2) : teeth ? 1 - 0.16 * (1 - ((teeth * t) % 1)) : 1
+      const half =
+        width * (0.022 + pow(Math.max(0, sin(PI * t)), shape) * (1 + flare * (t - 0.5))) * edge
       const mid = shifted(base, dir, length * t).addScaledVector(axis, rise * t + arch * 4 * t * (1 - t))
       for (let i = 0; i <= cols; i++) {
         const x = (i / cols) * 2 - 1

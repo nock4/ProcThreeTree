@@ -22,7 +22,7 @@ test('fern collections and seeded understorey filters preserve older asset IDs',
   const names = ferns.map((s) => s.name)
   assert.deepEqual(
     ferns.map((f) => f.id),
-    [...Array.from({ length: 16 }, (_, i) => 412 + i), 692, 693, 694],
+    [...Array.from({ length: 16 }, (_, i) => 412 + i), 1045, 1046, 1047],
   )
   assert.deepEqual(Object.keys(collections.ferns), names)
   assert.deepEqual(

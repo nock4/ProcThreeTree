@@ -29,12 +29,16 @@
         <div class="popover" id="workspaceMenu" hidden>
           <button id="toggleLibrary">@PanelLeft Asset library @Check</button>
           <button id="toggleInspector">@PanelRight Inspector @Check</button>
+          <button id="openSettings" aria-haspopup="dialog">@Settings Settings</button>
           <hr />
+          <button id="openTools" aria-haspopup="dialog">@Waypoints WebMCP tools</button>
+          <button id="grassTiles" aria-haspopup="dialog">@Leaf Grass tiles &amp; ground</button>
           <button id="compareMeshes">@ArrowLeftRight Compare assets</button>
           <button id="compareLayout">@TableProperties Compare statistics</button>
           <button id="swapLayout">@ArrowLeftRight Swap sides</button>
           <button id="focusLayout">@Maximize Focus viewport <em>H</em></button>
           <button id="resetLayout">@RotateCcw Reset layout</button>
+          <a class="tutorialLink" href="https://samg-coder.github.io/ProcThreeTree/docs/" target="_blank" rel="noopener">Tutorials &amp; downloads <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div class="segment" id="mode">
@@ -42,7 +46,7 @@
         ><button id="trace">@Sun Path trace</button><button id="bill">@Layers2 Impostor</button>
       </div>
       <div class="actions">
-        <button id="theme" aria-label="Dark theme">@Moon</button>
+        <button id="theme" aria-label="Editor theme" aria-expanded="false" aria-controls="themePicker" popovertarget="themePicker">@Palette</button>
         <a
           id="github"
           href="https://github.com/SamG-Coder/ProcThreeTree"
@@ -69,18 +73,69 @@
         ><button id="export" class="primary">@Download Export @ChevronDown</button>
       </div>
       <div id="exportMenu" class="popover" hidden>
+        <a class="tutorialLink" href="https://samg-coder.github.io/ProcThreeTree/docs/#engines" target="_blank" rel="noopener">Engine plugins &amp; tutorials <span aria-hidden="true">↗</span></a>
+        <button id="exportSettings" aria-haspopup="dialog">@Settings Foliage settings</button>
         <button id="forestBuffers">@Boxes Forest meshlets <em>ZIP</em></button
         ><button id="bundle">@Layers2 LOD bundle <em>ZIP</em></button
+        ><button id="objFile">@Box Wavefront mesh <em>.obj</em></button
+        ><button id="obj">@Box Model + materials <em>OBJ ZIP</em></button
+        ><button id="engine" title="Mesh LODs, materials, wind and collision for Unity, Unreal and Godot">@Boxes Engine plugins <em>.treegen</em></button
+        ><button id="nanite" title="Full mesh with wind and collision. Import in Unreal with the TreeGen plugin to build a Nanite Static Mesh.">@Layers2 Unreal Nanite <em>.treegen</em></button
+        ><button id="fbx">@Box Autodesk FBX <em>.fbx</em></button
         ><button id="glb">@Box 3D model <em>GLB</em></button
         ><button id="gltf">@Box 3D model <em>glTF</em></button
+        ><button id="shaderWind">@Wind Shader wind <em>GLB + JS</em></button
         ><button id="rig" aria-haspopup="dialog">@Waypoints Skeletal mesh <em>GLB / glTF</em></button
-        ><button id="obj">@Box Model + materials <em>OBJ ZIP</em></button
         ><button id="roblox" aria-haspopup="dialog">@Boxes Roblox Studio <em>GLB / RBXMX</em></button
         ><button id="maps">@Images PBR textures <em>ZIP</em></button
         ><button id="atlas">@Layers2 Impostor atlas <em>ZIP</em></button
         ><button id="snap">@Camera Viewport <em>PNG</em></button>
+        <details id="exportMisc">
+          <summary>@Boxes Misc @ChevronDown</summary>
+          <button id="leafTransforms" title="Tree-local leaf transforms and IDs across mesh LODs">@Leaf Leaf transforms <em>JSON</em></button>
+          <button id="ptt">@TreePalm BlenderCLI <em>.ptt</em></button>
+          <button id="usdz">@Box USD package <em>.usdz</em></button>
+          <button id="ply">@Box Vertex colours <em>.ply</em></button>
+          <button id="stl">@Box Triangle mesh <em>.stl</em></button>
+        </details>
       </div>
     </header>
+    <div id="themePicker" popover="auto" role="group" aria-labelledby="themeTitle">
+      <div class="themeHead">
+        <strong id="themeTitle">Editor theme</strong>
+        <button popovertarget="themePicker" popovertargetaction="hide" aria-label="Close themes">@X</button>
+      </div>
+      <button data-choice="system">@Monitor Follow system <small id="systemTheme"></small>@Check</button>
+      <div id="themeGrid"></div>
+    </div>
+    <dialog id="preferences" aria-labelledby="preferencesTitle">
+      <form id="preferencesForm">
+        <div class="preferencesHead">
+          <h2 id="preferencesTitle">@Settings Settings</h2>
+          <button id="cancelPreferences" type="button" aria-label="Close settings">@X</button>
+        </div>
+        <fieldset>
+          <legend>Default leaf opacity</legend>
+          <p>Used when you select or reset a tree. Saved recipes keep their own values.</p>
+          <label for="pineOpacity">Pines <output id="pineMode" for="pineOpacity"></output>
+            <input id="pineOpacity" type="number" min="0" max="100" required inputmode="numeric" />%
+          </label>
+          <label for="treeOpacity">Other trees <output id="treeMode" for="treeOpacity"></output>
+            <input id="treeOpacity" type="number" min="0" max="100" required inputmode="numeric" />%
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Game engine exports</legend>
+          <label><input id="forceCutout" type="checkbox" />Always export leaves at 100% (MASK)</label>
+          <p>Applies to GLB, glTF and engine plugins. Leaves at 100% use alpha cutout for depth and shadows. Lower values use BLEND in glTF.</p>
+        </fieldset>
+        <p id="preferencesStatus" role="status">Settings are saved in this browser.</p>
+        <div class="preferencesActions">
+          <button id="restorePreferences" type="button">@RotateCcw Restore defaults</button>
+          <button type="submit" class="primary">@Check Save settings</button>
+        </div>
+      </form>
+    </dialog>
     <main>
       <aside id="library">
         <h2 class="panelBar">@GripVertical Asset library <small id="count">…</small></h2>
@@ -102,7 +157,7 @@
             <select id="plantKind" aria-label="Asset type">
               <option value="">All assets</option>
               <option value="tree">Trees</option>
-              <option value="shrub">Shrubs</option>
+              <option value="shrub">Bushes &amp; shrubs</option>
               <option value="grass">Grasses</option>
               <option value="flower">Wildflowers</option>
               <option value="fern">Ferns</option>
@@ -119,8 +174,25 @@
             <label class="picker">
               <select id="category" aria-label="Filter by category or collection">
                 <option value="">All categories</option>
+                <optgroup label="Field references">
+                  <option value="studyTaxa">Exact taxon</option>
+                  <option value="studyContext">Other references</option>
+                  <option value="studyGaps">No reference yet</option>
+                </optgroup>
+                <optgroup label="Bushes and shrubs">
+                  <option value="bushes">New bushes · 40</option>
+                  <option value="aussieScrub">Australian scrub · 8</option>
+                  <option value="hedgeGarden">Garden and hedge · 8</option>
+                  <option value="woodlandBushes">Woodland margins · 8</option>
+                  <option value="dryScrub">Arid scrub · 8</option>
+                  <option value="trailing">Dwarf and trailing · 8</option>
+                </optgroup>
+                <optgroup id="treeOptions" label="Tree collections">
+                  <option value="arboretum">All new trees · 295</option>
+                  <option value="specimens">Bark and leaf studies · 24</option>
+                </optgroup>
                 <optgroup id="newOptions" label="New collections">
-                  <option value="expansion">All new models · 72</option>
+                  <option value="expansion">Nature expansion · 72</option>
                 </optgroup>
                 <optgroup id="natureOptions" label="Nature collections">
                   <option value="nature">All nature collections · 140</option>
@@ -167,7 +239,12 @@
                 <optgroup label="Field collections" id="fieldOptions">
                   <option value="michigan">Michigan Natives</option>
                 </optgroup>
-                <optgroup label="Regional palettes" id="regionOptions"></optgroup>
+                <optgroup label="Regional palettes" id="regionOptions">
+                  <option value="colombia-forest">Colombian mountain forest · 3</option>
+                  <option value="colombia-paramo">Colombian páramo · 3</option>
+                  <option value="colombia">Colombia · 52</option>
+                  <option value="kutch">Kutch · 13</option>
+                </optgroup>
                 <optgroup label="Landscape palettes">
                   <option value="riverbank">Rocky riverbank</option>
                   <option value="prairieMix">North American prairie</option>
@@ -379,7 +456,17 @@
       <h3>Recent designs</h3>
       <p id="localNote"></p>
       <div id="recents"></div>
-      <div class="help"><a href="https://github.com/SamG-Coder/ProcThreeTree/blob/main/docs/studio.md" target="_blank" rel="noopener">Editor guide</a>TreeGen Studio vTREEGEN_VERSION_TOKEN</div>
+      <div id="studioExtras"><button id="projectGrass">@Leaf Grass tiles</button><button id="projectTools">@Waypoints WebMCP</button></div>
+      <div class="help"><a href="https://samg-coder.github.io/ProcThreeTree/docs/" target="_blank" rel="noopener">Tutorials &amp; downloads</a>TreeGen Studio vTREEGEN_VERSION_TOKEN</div>
+    </dialog>
+    <dialog id="browserTools" aria-labelledby="toolTitle">
+      <div class="row"><h2 id="toolTitle">@Waypoints WebMCP tools</h2><button id="closeTools" aria-label="Close WebMCP tools">@X</button></div>
+      <label class="toolStatus"><input type="checkbox" id="webmcp" disabled />Enable WebMCP <small id="webmcpStatus" role="status"></small></label>
+      <p>Compatible browser agents can work in this tab. Ask one to find a coastal bush, grow it with seed 42 and preview wind. You choose when to download an export.</p>
+      <p id="localTools"></p>
+      <input type="search" id="toolFilter" aria-label="Find a tool" placeholder="Find a tool or parameter…" />
+      <div id="toolList"></div>
+      <a href="https://github.com/SamG-Coder/ProcThreeTree/blob/main/docs/webmcp.md" target="_blank" rel="noopener">Integration guide</a>
     </dialog>
     <dialog id="rigDialog" aria-labelledby="rigTitle">
       <div>

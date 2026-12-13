@@ -1,11 +1,27 @@
 import { woodyLeaves } from './plants/woody.js'
+import { broadleaves } from './plants/broadleaves.js'
+import { bushLeaves } from './plants/bushes.js'
+import { colombiaLeaves } from './plants/colombia.js'
+import { kutchLeaves } from './plants/kutch.js'
+import { arboretumLeaves } from './plants/arboretum.js'
+import { specimenLeaves } from './plants/specimens.js'
+import { profileKeys } from './designer.js'
 import { simple, spray, pinnate } from './plants/profiles.js'
 import { floraLeaves } from './plants/field.js'
 import { presets } from './rules.js'
+import { branchletProfile } from './branchlet.js'
+import { pineProfile } from './pine.js'
+import { spruceProfile } from './spruce.js'
 
 const fan = (width, fingers, split) => ({ width, fingers, split })
 export const foliageProfiles = {
-  ...floraLeaves, ...woodyLeaves,
+  ...kutchLeaves,
+  ...colombiaLeaves,
+  ...floraLeaves,
+  ...bushLeaves,
+  ...specimenLeaves,
+  ...arboretumLeaves,
+  ...woodyLeaves,
   'Wollemi Pine': spray(0.391, 15, 0.09),
   'Bunya Pine': { width: 0.278, scales: true, rows: 14, rise: 0.65 },
   'Cedar of Lebanon': spray(0.354, 8, 0.36, 5),
@@ -212,17 +228,165 @@ export const foliageProfiles = {
   'Traveller’s Tree': { width: 0.18 },
   'Quiver Tree': { width: 0.119 },
 }
-const custom = {}
-export function foliageProfile({ species, shape }) {
-  return (presets[species]?.shape ?? 'oak') === shape ? (foliageProfiles[species] ?? custom) : custom
+// Use a complete reference for a user-selected family. Species sources
+// keep their own geometry and finer botanical choices in both detail levels.
+const familySources = {
+  oak: 'English Oak',
+  maple: 'Japanese Maple',
+  oval: 'American Elm',
+  pine: 'Scots Pine',
+  needle: 'Norway Spruce',
+  lance: 'Tasmanian Blue Gum',
+  compound: 'Black Walnut',
+  scale: 'Hinoki Cypress',
+  palmate: 'Horse Chestnut',
+  pleated: 'Bismarck Palm',
+  fern: 'Silver Tree Fern',
+  round: 'Quaking Aspen',
+  star: 'Sweetgum',
+  fan: 'Ginkgo',
+  frond: 'Coconut Palm',
+  bloom: 'Cherry Bloom',
+  sword: "Dragon's Blood Tree",
+  flame: 'Royal Poinciana',
+  redbud: 'Eastern Redbud',
+  magnolia: 'Southern Magnolia',
+  floss: 'Silk Floss Tree',
+  raceme: 'Golden Chain Tree',
+  brush: 'Pōhutukawa',
+  silk: 'Persian Silk Tree',
+  tulip: 'American Tulip Tree',
+  wattle: 'Golden Wattle',
+  firebush: 'Chilean Firebush',
+  succulent: 'Quiver Tree',
+  paddle: 'Traveller’s Tree',
+  seagrape: 'Sea Grape',
+  rhododendron: 'Himalayan Rhododendron',
+  apple: 'Apple Tree',
+  citrus: 'Sweet Orange',
+}
+// Fractions of atlas length reserved for the petiole. Keep native outlines
+// on explicit donor leaves, without changing the generic shape fallback.
+const petioles = {
+  'Silver Birch': 0.136,
+  'River Birch': 0.121,
+  'Paper Birch': 0.104,
+  'Mountain Birch': 0.094,
+  'Himalayan Birch': 0.117,
+  'Quaking Aspen': 0.234,
+  Ginkgo: 0.116,
+}
+export function foliageProfile(p) {
+  const { species, shape } = p
+  const donor =
+    p.leafSource && p.leafSource !== 'native'
+      ? p.leafSource
+      : (presets[species]?.shape ?? 'oak') === shape
+        ? species
+        : familySources[shape]
+  const profile = { ...foliageProfiles[donor] }
+  const native = donor === species || p.leafSource === donor
+  if (native && broadleaves[donor] && (!p.leafForm || p.leafForm === 'native')) {
+    Object.assign(profile, broadleaves[donor].blade)
+    profile.blade = donor
+    if (p.margin === 'entire') profile.tooth = 0
+  }
+  if (native && petioles[donor] && (!p.leafForm || p.leafForm === 'native')) {
+    profile.blade = donor
+    profile.petiole = petioles[donor]
+  }
+  if (native && ['needle', 'pine', 'scale'].includes(shape)) {
+    const shoot = branchletProfile(donor, presets[donor])
+    if (shoot) profile.branchlet = shoot
+  }
+  if (shape === 'needle' && native) {
+    const shoot = spruceProfile(donor)
+    if (shoot) profile.spruce = { ...shoot, scale: shoot.length / presets[donor].leafSize }
+  }
+  if (shape === 'needle' || shape === 'pine') {
+    if (native || shape === 'pine') {
+      const pine = pineProfile(donor, presets[donor])
+      if (pine) profile.pine = pine
+    }
+    profile.pairs ??= shape === 'pine' ? 7 : 14
+    profile.rise ??= 0.37
+  }
+  if (shape === 'compound') {
+    profile.pairs ??= 6
+    profile.terminal ??= true
+  }
+  for (const [key, prop] of Object.entries(profileKeys)) {
+    if (p[key] !== undefined && p[key] !== null) profile[prop] = p[key]
+  }
+  if (p.leafForm && p.leafForm !== 'native') profile.form = p.leafForm
+  if (p.terminalLeaf && p.terminalLeaf !== 'native') profile.terminal = p.terminalLeaf === 'present'
+  if (p.margin === 'entire') {
+    profile.teeth = 0
+    profile.tooth = 0
+  }
+  const maturity =
+    (p.leafAge ?? 1) * (profile.juvenile ? (p.development ?? (p.habit === 'sapling' ? 0.15 : 1)) : 1)
+  if (maturity < 1) {
+    profile.youth = 1 - maturity
+    if (profile.width) profile.width *= 1 - profile.youth * (profile.juvenile ? 0.68 : 0.24)
+    if (profile.juvenile) {
+      profile.form = 'strap'
+      profile.teeth = 14
+    }
+  }
+  return profile
 }
 
 const { abs, cos, exp, max, min, PI, pow, round, sin } = Math
 const clamp = (x) => max(0, min(1, x))
 
+// A compound leaf has a central rachis. A bipinnate leaf repeats that
+// structure on every side branch. Work in row coordinates to keep each
+// vein attached when the number of pairs changes.
+function broadleafSpray(profile, x, v, side, variant, out) {
+  const { pairs, terminal = true, pinnae = 0, stagger = 0, tooth = 0, butterfly } = profile
+  const start = pairs === 1 ? 0.334 : 0.117
+  const end = pairs === 1 ? start : terminal ? 0.671 : 0.799
+  const pitch = pairs === 1 ? 0.45 : (end - start) / (pairs - 1)
+  const rise = profile.rise ?? 0.145
+  const along =
+    (v - start - rise * x - 0.023 * x * x - 0.011 * x * sin(12 * v + variant + 2.4 * side)) / pitch -
+    stagger * side * 0.5
+  const i = min(pairs - 1, max(0, round(along)))
+  const age = i / max(1, pairs - 1)
+  const reach = (0.936 - 0.257 * age * age) * (0.976 + 0.024 * sin(4.8 * i + variant + side))
+  const t = x / reach
+  const d = abs(along - i)
+  const axis = x < 0.024 && v > 0.003 && v < end + (terminal ? 0.15 : 0.023 + pitch * stagger * 0.5)
+  const apex = clamp((v - end - 0.014) / (0.975 - end - 0.014))
+  const edge = 1 - tooth * (1 - ((8 * t + 0.22 * variant) % 1))
+  const terminalWidth = (pairs === 1 ? 0.309 : 0.176) * pow(sin(PI * apex), 0.64) * (0.87 + 0.24 * apex)
+  const tip = terminal && x < terminalWidth * (1 - tooth * (1 - ((8 * apex) % 1)))
+  let lateral = false,
+    vein = 0
+  if (t < 1 && d < 0.69) {
+    if (pinnae) {
+      // Narrow axes and separated leaflets replace a continuous sawtooth edge.
+      const cell = t * (pinnae + 0.42) - 0.72 * d - 0.27
+      const distance = abs(cell - round(cell))
+      const fraction = d / (0.451 - 0.167 * t * t)
+      const w = (0.35 + 0.042 * sin(4 * cell + i + variant)) * pow(sin(PI * clamp(fraction)), 0.53)
+      lateral = d < 0.048 || (cell > -0.48 && cell < pinnae - 0.5 && fraction < 1 && distance < w)
+      vein = 0.71 * exp(-d * 26) + 0.52 * exp(-distance * 19)
+    } else {
+      const width = (butterfly ? 0.62 : 0.427) * pow(sin(PI * t), butterfly ? 0.37 : 0.68)
+      lateral = d < width * edge
+      vein = 0.91 * exp(-d * 31) + 0.37 * exp(-abs(sin(22 * t - 6 * d + 0.3 * side)) * 9)
+    }
+  }
+  out.alpha = axis || tip || lateral
+  out.vein = axis || tip ? exp(-x * 54) + 0.32 * exp(-abs(sin(23 * apex - 13 * x)) * 9) : vein
+}
+
 // The paired leaflet and needle functions operate in card space. Test the
 // closest row on the central rachis, then resolve the veins within it.
 export function leaflet(profile, x, v, side, variant, out) {
+  if (profile.blade && profile.pairs) return broadleafSpray(profile, x, v, side, variant, out)
   const { pairs = 6, pinnae = 0, terminal = true } = profile
   const last = terminal ? 0.69 : 0.745
   const start = pairs === 1 ? 0.37 : 0.13

@@ -1,6 +1,8 @@
+export { foliageProfile, foliageProfiles } from './foliage.js'
 export { simulateGrowth } from './growth.js'
 export { growthDefaults, growthLimits, growthSettings } from './growth-settings.js'
 export { grow } from './grow.js'
+export { getLeafTransforms, createLeafInstances } from './leaf-transforms.js'
 export { generateMaps } from './maps.js'
 export { rules, presets, limits, options, plantLimits } from './rules.js'
 export * from './tree.js'
@@ -18,3 +20,14 @@ export { createTreeColliders } from './colliders.js'
 export { rockPresets, rockLimits, rockVariants, isRock } from './rocks/catalog.js'
 export { createTreeRig } from './rig.js'
 export { createWindClip, createSkinnedInstances } from './skin-motion.js'
+export { createToolRegistry } from './webmcp.js'
+export { attachTreeWind } from './wind.js'
+export {
+  grassPresets,
+  groundSettings,
+  groundSample,
+  generateGroundMaps,
+  soils as groundSoils,
+} from './ground.js'
+export { createGrassTile } from './grass.js'
+export { studyReference, compareStudy } from './studies/index.js'

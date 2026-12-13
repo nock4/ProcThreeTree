@@ -6,6 +6,25 @@
 
 [Generate a skeleton, load a skinned GLB and push individual branches](skinning.md). The Three.js WebGL2 batch shares geometry and skins each instance on the GPU. Pass an instance index and world-space contact point from your game to bend one plant.
 
+## Bark and leaf recipes
+
+```js
+import { createTree, options, rules, foliageProfile } from 'threejs-tree-gen'
+
+const recipe = rules({
+  species: 'Manna Gum', barkType: 'ribbon', barkTransition: 0.3,
+  peelAmount: 0.7, peelLift: 1.1, roughness: 0.88,
+  leafSource: 'Japanese Maple', leafLobes: 7, lobeDepth: 0.78,
+  arrangement: 'opposite', leafRoughness: 0.46, organ: 'none'
+})
+const tree = createTree(recipe)
+console.log(options.barkType, options.leafSource, foliageProfile(recipe))
+```
+
+Build a fresh recipe from the species and source when changing donors. Explicit blade parameters override the source. A null dimension such as `leafLobes` inherits its profile value. The inspector resets blade overrides when you pick a new source. See [the control ranges and options](../src/designer.js).
+
+For trees and shrubs, `roughness` controls bark and `leafRoughness` controls leaves. Full 2.4 recipes without a leaf setting inherit the previous roughness mapping. The live foliage shader applies `underside`, `undersideMix` and `transmission`. Recreate these effects in your target shader if you need them after export.
+
 ## Simulate growth
 
 Pass an optional `growth` object to `createTree`, `createTreeByTag` or `createForest`. [Tree growth](growth.md#threejs) covers the input ranges, annual history and the difference between the saved recipe and evaluated dimensions.
@@ -34,10 +53,10 @@ scene.add(tree)
 
 | Export | Use |
 | --- | --- |
-| `assetCatalog`, `findAssets(query)` | All 640 presets, including ISO timestamps `createdAt` and `updatedAt`. Sort by `created`, `created-desc`, `updated` or `updated-desc`. |
+| `assetCatalog`, `findAssets(query)` | All 993 presets, including ISO timestamps `createdAt` and `updatedAt`. Sort by `created`, `created-desc`, `updated` or `updated-desc`. |
 | `sceneryCatalog` | 54 scenery records, including wood, fungi, landscaping, lichens, shoreline and reef models. Use `findAssets` to include these in searches. |
 | `rockCatalog`, `findRocks(query)`, `createRock(input)` | [Rock metadata, filters and generation](rocks.md). |
-| `speciesCatalog` | All 561 plant records with name, botanical name, kind, isTree, variants, type, regions, habitats, traits, preset height in metres, leaf shape, bark type and tags. |
+| `speciesCatalog` | All 914 plant records with name, botanical name, kind, isTree, variants, type, regions, habitats, traits, preset height in metres, leaf shape, bark type and tags. |
 | `speciesTags`, `tagGroups` | All available tag strings and their groups for a custom selector. |
 | `findSpecies(query)` | Filter and sort metadata without generating any geometry or maps. A single string or an array is shorthand for required tags. |
 | `createTreeByTag(query, options)` | Build one tree. The seed selects a species and sets the tree seed. The default selection seed is zero. |
@@ -271,8 +290,11 @@ Use Chromium on PATH or set the `CHROME` environment variable to its executable.
 | `npm run build` then `npm run test:trace` | WebGL2 path tracing, sky and ground changes, HDR import, pause, PNG and species switching |
 | `npm run build` then `npm run test:editor` | Desktop workspace, mobile drawers, library sorting, rapid edits, exports and impostor baking |
 | `npm run build` then `npm run test:forest` | Forest filters, model reuse, meshlet ZIP, recipe loading, theme and Mobile preview |
-| `npm run build` then `npm run test:exports` | Round-trip mesh exports and whole-plant geometry |
-| `npm run build` then `npm run release:pack` | Package smoke test, offline ZIP and SHA-256 checksums in `dist/site/` |
+| `npm run build` then `npm run test:exports` | Round-trip mesh exports and whole-plant geometry. Run `test:formats` or one of `test:models-1`, `test:models-2` and `test:models-3` to repeat a single browser job. |
+| `npm run build` then `npm run test:bridge` | Four local editor channels, Studio downloads and binary transfers |
+| `npm run build` then `npm run guide:shots` | Capture the current Shape, LOD and Export screens with Chrome in `docs/screens` |
+| `npm run build` then `npm run release:pack` | Package smoke test, plugin kits, sample oak, offline guide and SHA-256 checksums in `dist/site/` |
+| `npm run test:guide` after packaging | Check the published guide layout, navigation, images, comparisons and API examples in Chromium |
 
 For GitHub Pages, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The [workflow](../.github/workflows/pages.yml) runs the unit and editor checks on pull requests and pushes to `main`. The workflow publishes a successful build on `main`. To redeploy, select **Actions → TreeGen Studio → Run workflow** on `main`. The site includes a self-contained editor, offline ZIP, module archive and checksums. After deployment the workflow downloads the public files and checks their SHA-256 hashes against the build. Browser test images stay out of the deployment.
 

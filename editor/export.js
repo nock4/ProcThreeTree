@@ -1,9 +1,15 @@
 import { mapNames, unpackAtlasMap } from './atlas-maps.js'
-import { visibleGeometry, objSnapshot, skinGeometry } from './model-export.js'
+import { gltfGeometry, objSnapshot, skinGeometry, visibleGeometry } from './model-export.js'
 import { plantProject } from './projects.js'
+import { exportCutout } from './preferences.js'
+import { setLeafOpacity } from '../src/leaf-opacity.js'
 import { createTreeColliders, createMeshLOD, planTreeLODs } from '../src/index.js'
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js'
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js'
+import { FBXExporter } from '@comfyorg/fbx-exporter-three'
+import { PLYExporter } from 'three/addons/exporters/PLYExporter.js'
+import { STLExporter } from 'three/addons/exporters/STLExporter.js'
+import { USDZExporter } from 'three/addons/exporters/USDZExporter.js'
 import * as T from 'three'
 import { zipSync, strToU8 } from 'fflate'
 
@@ -39,7 +45,7 @@ export function download(data, file) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
-export async function glb(tree, binary = true, collision = null, animations = []) {
+function exportGroup(tree, collision, canvasTextures = true, cutout = false) {
   // Use ordinary canvas textures for the exporter's channel repacking.
   // A scene keeps skinned meshes and their root bone as siblings.
   const group = tree.skeleton ? new T.Scene() : new T.Group()
@@ -52,8 +58,10 @@ export async function glb(tree, binary = true, collision = null, animations = []
   // All pieces of a split mesh share the same textures in the GLB.
   const converted = new Map()
   function convert(material) {
+    if (!canvasTextures) return material
     if (converted.has(material)) return converted.get(material)
     const mat = material.clone()
+    if (cutout && mat.name === 'leaf') setLeafOpacity(mat, 1)
     for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) {
       const src = mat[k],
         map = new T.CanvasTexture(
@@ -73,14 +81,51 @@ export async function glb(tree, binary = true, collision = null, animations = []
     if (!mesh.isMesh || !mesh.geometry.index.count) continue
     const mat = convert(mesh.material)
     // Standard glTF doesn't execute our bark shader or use the joint attribute.
-    const geometry = mesh.isSkinnedMesh ? skinGeometry(mesh.geometry) : visibleGeometry(mesh.geometry)
+    const geometry = mesh.isSkinnedMesh ? skinGeometry(mesh.geometry) : gltfGeometry(mesh.geometry)
     const copy = mesh.isSkinnedMesh ? new T.SkinnedMesh(geometry, mat) : new T.Mesh(geometry, mat)
     if (mesh.isSkinnedMesh) copy.bind(tree.skeleton, mesh.bindMatrix)
     copy.name = tree.recipe.asset === 'rock' && mesh.name === 'bark' ? 'stone' : mesh.name
     group.add(copy)
   }
+  return group
+}
+export async function glb(tree, binary = true, collision = null, animations = []) {
+  const group = exportGroup(tree, collision, true, exportCutout())
   const data = await new GLTFExporter().parseAsync(group, { binary, animations })
   return binary ? data : JSON.stringify(data)
+}
+
+// Custom foliage stays instanced in the GLB. Convert only the original
+// bark textures, keeping the caller's unit leaf and material untouched.
+export async function customLeafGLB(source, leaves) {
+  const group = exportGroup({ name: source.name, recipe: source.recipe, children: [source.children[0]] })
+  const copy = leaves.clone()
+  copy.count = leaves.leafIds.length
+  group.add(copy)
+  try {
+    return await new GLTFExporter().parseAsync(group, { binary: true })
+  } finally {
+    copy.dispose()
+  }
+}
+
+export const meshFormats = ['fbx', 'usdz', 'stl', 'ply']
+export async function meshFile(tree, format) {
+  const group = exportGroup(tree, null, format === 'usdz')
+  group.updateMatrixWorld(true)
+  switch (format) {
+    case 'fbx':
+      // FBX base unit is a centimetre. One source unit is a metre.
+      return new FBXExporter().parseSync(group, { unitScale: 100 })
+    case 'usdz':
+      return new USDZExporter().parseAsync(group, { maxTextureSize: 4096 })
+    case 'ply':
+      return new PLYExporter().parse(group, null, { binary: true, littleEndian: true })
+    case 'stl':
+      return new STLExporter().parse(group, { binary: true }).buffer
+    default:
+      throw Error('Unsupported model format')
+  }
 }
 async function textureEntries(tree, separateOpacity = false) {
   const files = { 'recipe.json': strToU8(JSON.stringify(plantProject(tree.recipe), null, 2)) }
@@ -184,17 +229,23 @@ async function objMaterials(tree) {
 Kd 1 1 1
 map_Kd ${part}-albedo.png
 norm ${part}-normal.png
-${part === 'leaf' ? 'map_d leaf-opacity.png' : ''}
+${part === 'leaf' ? 'd ' + (tree.recipe.leafOpacity ?? 1) + '\nmap_d leaf-opacity.png' : ''}
 `,
       )
       .join('\n'),
   )
   return files
 }
-function objMesh(tree) {
+export function objMesh(tree, materials = false) {
   const group = new T.Group()
-  for (const mesh of tree.children) if (mesh.geometry.index.count) group.add(mesh.clone(false))
-  return strToU8('mtllib tree.mtl\n' + new OBJExporter().parse(group))
+  for (const mesh of tree.children) {
+    if (!mesh.geometry.index.count) continue
+    // Preserve vertex tints in the single file. Only the archive bakes tint islands.
+    const copy = new T.Mesh(visibleGeometry(mesh.geometry), materials ? mesh.material : null)
+    copy.name = mesh.name
+    group.add(copy)
+  }
+  return strToU8((materials ? 'mtllib tree.mtl\n' : '') + new OBJExporter().parse(group))
 }
 function collisionFiles(collision) {
   return collision ? { 'collision.json': strToU8(JSON.stringify(collision, null, 2)) } : {}
@@ -202,7 +253,7 @@ function collisionFiles(collision) {
 export async function obj(model, collision = null) {
   const tree = objSnapshot(model)
   return zipSync(
-    { ...collisionFiles(collision), ...(await objMaterials(tree)), 'tree.obj': objMesh(tree) },
+    { ...collisionFiles(collision), ...(await objMaterials(tree)), 'tree.obj': objMesh(tree, true) },
     { level: 1 },
   )
 }
@@ -230,7 +281,7 @@ export async function lodBundle(renderer, tree, atlas, options = {}, progress = 
       level.file = 'LOD' + level.level + '.' + format
       files[level.file] =
         format === 'obj'
-          ? objMesh(model)
+          ? objMesh(model, true)
           : format === 'glb'
             ? new Uint8Array(await glb(model, true, collision))
             : strToU8(await glb(model, false, collision))

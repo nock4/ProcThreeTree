@@ -1,21 +1,64 @@
+import { sortLeafDraw } from './leaf-opacity.js'
+import { leafWind } from './leaf-wind.js'
+import { reducedLeafWriter } from './leaf-transforms.js'
 import * as T from 'three'
 import { isPatchMesh, cardLayouts } from './plants/catalog.js'
 import { cardGeometry } from './grow.js'
 import { createImpostor, impostorSystems } from './impostor.js'
 
+// A reduced twig can lose its arch, or disappear altogether on Mobile.
+// Keep sprays and sparse shrub flowers attached to the surviving fork.
+function shootAnchors(wood, crown) {
+  const paths = []
+  const p = wood.attributes.position
+  const a = new T.Vector3(),
+    b = new T.Vector3(),
+    point = new T.Vector3()
+  function ring(out, path, row) {
+    const { start, rows, cols, h } = path
+    const base = start + Math.round((row * rows) / h) * (cols + 1)
+    out.setScalar(0)
+    for (let k = 0; k < cols; k++) out.add(point.fromBufferAttribute(p, base + k))
+    return out.divideScalar(cols)
+  }
+  function at(i) {
+    let id = crown.rigLinks[2 * i],
+      t = crown.rigLinks[2 * i + 1]
+    if (!paths[id]) {
+      t = wood.rigLinks[id * 3 + 1]
+      id = wood.rigLinks[id * 3]
+    }
+    const path = paths[id]
+    if (!path) return
+    const row = t * path.h
+    return ring(a, path, Math.floor(row)).lerp(ring(b, path, Math.ceil(row)), row - Math.floor(row))
+  }
+  return { paths, at }
+}
+
 // Walk the growth grids twice. The planning pass counts exact triangles without
 // allocating geometry. The second pass copies just the retained vertices.
-function grids(tree, factor, emit) {
+function grids(tree, factor, emit, emitLeaf) {
   let triangles = 0,
     vertices = 0,
     leaves = 0
-  function grid(start, rows, cols, h, w, scale = 1) {
-    emit?.(start, rows, cols, h, w, scale)
+  function grid(start, rows, cols, h, w, scale = 1, support) {
+    emit?.(start, rows, cols, h, w, scale, support)
     vertices += (h + 1) * (w + 1)
     triangles += 2 * h * w
   }
   const wood = tree.children[0].geometry.lodGrids
+  const crown = tree.children[1].geometry
+  const anchors =
+    emit && (crown.userData?.coniferShoots || crown.userData?.anchorShoots) && crown.rigLinks
+      ? shootAnchors(tree.children[0].geometry, crown)
+      : null
   const step = Math.sqrt(factor)
+  const distant = factor < 0.03
+  // Two segments turn the crooked Polylepis forks into straight poles.
+  const forkRows = tree.recipe.species === 'Polylepis' ? 6 : distant ? 2 : 3
+  const minRows = [distant ? 5 : 9, forkRows]
+  const minSides = distant ? [5, 3] : [8, 5]
   let start = 0
   for (let i = 0; i < wood.length; i += 3) {
     const rows = wood[i],
@@ -23,14 +66,12 @@ function grids(tree, factor, emit) {
       level = wood[i + 2]
     // Fine shoots disappear first. Preserve the main branch skeleton and
     // continue walking the original grid offsets even for omitted twigs.
-    const distant = factor < 0.03
     if (!distant || level < 3) {
-      const minRows = distant ? [5, 2] : [9, 3]
-      const minSides = distant ? [5, 3] : [8, 5]
       // The six rock charts share edges even where a row meets a column.
       const stone = tree.recipe.asset === 'rock'
       const h = Math.min(rows, Math.max(stone ? 2 : (minRows[level] ?? 1), Math.round(rows * step)))
       const w = stone ? h : Math.min(cols, Math.max(minSides[level] ?? 3, Math.round(cols * step)))
+      if (anchors) anchors.paths[i / 3] = { start, rows, cols, h }
       grid(start, rows, cols, h, w)
     }
     start += (rows + 1) * (cols + 1)
@@ -66,12 +107,14 @@ function grids(tree, factor, emit) {
     for (let i = 0; i < keep; i++) grid(i * 4, 1, 1, 1, 1)
     leaves = keep
   } else if (total) {
-    const crown = tree.children[1].geometry
     const stride = crown.userData.bladeStride ?? crown.attributes.position.count / total
     const cols = stride === 294 ? 48 : stride === 873 ? 96 : 2
     const rows = stride / (cols + 1) - 1
     const fan = cols > 2
-    const keep = fan ? 1 : Math.min(1, factor ** 0.65 * 1.3)
+    // A thin palm leaflet occupies a single rank along the frond. Keeping
+    // more pairs avoids compensating with oversized, isolated blades.
+    const paired = crown.userData.pairedLeaflets
+    const keep = fan ? 1 : Math.min(1, paired ? factor ** 0.27 * 1.65 : factor ** 0.65 * 1.3)
     const h = Math.max(1, Math.round(rows * step))
     const w = fan ? Math.max(6, Math.round(cols * step)) : factor > 0.35 ? 2 : 1
     // Compensate projected area as sprays are thinned. Limit enlargement
@@ -79,8 +122,11 @@ function grids(tree, factor, emit) {
     const scale = Math.min(2.52, keep ** -0.43)
     for (let i = 0; i < total; i++) {
       // Nested subsets preserve both seed layout and atlas quadrant choices.
-      if ((i * 0.61803398875) % 1 >= keep) continue
-      grid(i * stride, rows, cols, h, w, scale)
+      const sample = paired ? Math.floor(i / 2) : i
+      if ((sample * 0.61803398875) % 1 >= keep) continue
+      const support = anchors?.at(i)
+      grid(i * stride, rows, cols, h, w, scale, support)
+      emitLeaf?.(i, scale, support)
       leaves++
     }
   }
@@ -112,7 +158,7 @@ function writer(source, counts, stone = false) {
   g.setIndex(new T.BufferAttribute(idx, 1))
   let cursor = 0,
     vertex = 0
-  function write(start, rows, cols, h, w, scale) {
+  function write(start, rows, cols, h, w, scale, support) {
     const anchor = (start + 1) * 3
     for (let y = 0; y <= h; y++) {
       const row = start + (stone ? gridIndex(y, rows, h) : Math.round((y * rows) / h)) * (cols + 1)
@@ -123,10 +169,11 @@ function writer(source, counts, stone = false) {
           const [input, output, n] = attr[j]
           for (let k = 0; k < n; k++) output[id * n + k] = input[pick * n + k]
         }
-        if (scale !== 1)
+        if (scale !== 1 || support)
           for (let k = 0; k < 3; k++) {
             const base = src[anchor + k]
             pos[id * 3 + k] = base + (pos[id * 3 + k] - base) * scale
+            if (support) pos[id * 3 + k] += (support.getComponent(k) - base) * (1 - (0.35 * y) / h)
           }
         if (x && y) {
           const a = id - w - 2
@@ -152,8 +199,11 @@ export function createMeshLOD(tree, factor) {
   // Detailed petals are not a regular card grid. Reconstruct the patch
   // from its seed and use the cutouts in the same material.
   const cards = isPatchMesh(tree.recipe) ? cardGeometry(tree.recipe) : null
+  if (cards) leafWind(cards.foliage, cards.leaves, tree.recipe)
   const leaf = writer(cards?.foliage ?? tree.children[1].geometry, counts.leaf)
-  grids(tree, factor, (...args) => (bark.full() ? leaf : bark).write(...args))
+  const frames = tree.children[1].geometry.leafFrames
+  const emitLeaf = frames && reducedLeafWriter(frames, leaf.g, counts.stats.leaves)
+  grids(tree, factor, (...args) => (bark.full() ? leaf : bark).write(...args), emitLeaf)
   cards?.foliage.dispose()
   cards?.wood.dispose()
   const group = new T.Group()
@@ -165,6 +215,9 @@ export function createMeshLOD(tree, factor) {
   for (const [i, { g }] of [bark, leaf].entries()) {
     const copy = tree.children[i].clone(false)
     copy.geometry = g
+    if (i === 1) sortLeafDraw(copy)
+    copy.customDepthMaterial = tree.children[i].customDepthMaterial
+    copy.customDistanceMaterial = tree.children[i].customDistanceMaterial
     group.add(copy)
   }
   group.dispose = () => {

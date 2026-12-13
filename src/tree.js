@@ -1,4 +1,8 @@
 import { nativeLeaf } from './plants/native-leaves.js'
+import { setLeafOpacity, sortLeafDraw, leafShadow } from './leaf-opacity.js'
+import { leafWind } from './leaf-wind.js'
+import { windUniforms, windShader, windShadows } from './wind.js'
+import { leafMapKeys, barkMapKeys } from './designer.js'
 import { isRigid } from './nature/catalog.js'
 import { conditionMaterial } from './conditions.js'
 import { isRock } from './rocks/catalog.js'
@@ -15,7 +19,7 @@ import { generateMaps } from './maps.js'
 const leafLight = T.ShaderChunk.lights_fragment_begin.replace(
   /(getDirectionalLightInfo\([\s\S]*?)(RE_Direct\()/,
   `$1
-  reflectedLight.directDiffuse += directLight.color * mix(diffuseColor.rgb,sqrt(max(vec3(0.),diffuseColor.rgb)),.33)
+  reflectedLight.directDiffuse += leafTransmission * directLight.color * mix(diffuseColor.rgb,sqrt(max(vec3(0.),diffuseColor.rgb)),.33)
     * (.098 * max(0.,-dot(geometryNormal,directLight.direction))
       + .024 * pow(max(0.,-dot(geometryViewDir,directLight.direction)),4.));
   $2`,
@@ -31,14 +35,19 @@ export class ThreeJSTreeGen extends T.Group {
     this.name = p.species
     const { wood, foliage, leaves } = prepared.geometry ?? grow(this.recipe)
     this.stats = { leaves, triangles: (wood.index.count + foliage.index.count) / 3 }
-    const time = { value: 0 },
-      strength = { value: 0 }
-    this.updateWind = (seconds, amount = 0.5) => {
-      time.value = seconds
-      strength.value = isRigid(p)
-        ? 0
-        : amount * (p.asset === 'nature' ? Math.min(1, p.height * 0.55) : 1)
+    leafWind(foliage, leaves, p)
+    const wind = windUniforms()
+    const height = {
+      get value() {
+        return p.height
+      },
     }
+    this.updateWind = (seconds, amount = 0.5, options) =>
+      wind.update(
+        seconds,
+        isRigid(p) ? 0 : amount * (p.asset === 'nature' ? Math.min(1, p.height * 0.55) : 1),
+        options,
+      )
     this.maps = {}
     this.rebuildGeometry = (next) => {
       const spec = rules({ ...this.recipe, ...next })
@@ -53,6 +62,9 @@ export class ThreeJSTreeGen extends T.Group {
       if (
         [
           ...(meshAtlas(spec) !== meshAtlas(this.recipe) ? ['detail'] : []),
+          ...leafMapKeys,
+          'leafImages',
+          ...barkMapKeys,
           'seed',
           ...(conditionMaterial(effective) !== effective || conditionMaterial(p) !== p ? ['habit'] : []),
           'species',
@@ -78,6 +90,7 @@ export class ThreeJSTreeGen extends T.Group {
       )
         throw Error('Material changes require a new tree')
       const result = grow(spec)
+      leafWind(result.foliage, result.leaves, effective)
       for (const mesh of this.children) {
         mesh.geometry.dispose()
         mesh.geometry = mesh.name === 'bark' ? result.wood : result.foliage
@@ -115,32 +128,47 @@ export class ThreeJSTreeGen extends T.Group {
             `#include <color_fragment>
              if (!gl_FrontFacing && (${panel})) diffuseColor.rgb = diffuseColor.rgb * vec3(1.27,1.19,1.32) + vec3(.026,.029,.015);`)
         }
-        shader.uniforms.treeHeight = {
-          get value() {
-            return p.height
-          },
-        }
-        shader.uniforms.treeTime = time
-        shader.uniforms.sway = strength
-        shader.vertexShader =
-          'uniform float treeHeight, treeTime, sway;\n' +
-          shader.vertexShader.replace(
-            '#include <begin_vertex>',
-            `
-     #include <begin_vertex>
-     float weight=clamp(position.y/treeHeight,0.,1.)*min(1.,treeHeight*.55);
-     transformed.x+=sway*weight*weight*(.15*sin(treeTime*1.72+position.z*.6)+.067*sin(treeTime*2.45+position.y));
-     ${isLeaf ? 'transformed.y+=sway*weight*.038*sin(position.z*3.+position.x*4.+treeTime*4.);' : ''}`,
-          )
         if (!isLeaf) {
           if (!p.asset) applyBarkShader(shader, p)
-        } else
-          shader.fragmentShader = shader.fragmentShader.replace(
-            '#include <lights_fragment_begin>',
-            p.leafImages
-              ? leafLight.replace('.098 *', '(.098 + .16 * (1. - texture2D(roughnessMap, vMapUv).a)) *')
-              : leafLight,
-          )
+        } else {
+          shader.uniforms.leafTransmission = {
+            get value() {
+              return p.transmission ?? 1
+            },
+          }
+          shader.uniforms.undersideMix = {
+            get value() {
+              return p.undersideMix ?? 0
+            },
+          }
+          const under = new T.Color()
+          shader.uniforms.underColour = {
+            get value() {
+              return under.set(p.underside ?? '#ffffff')
+            },
+          }
+          shader.fragmentShader =
+            'uniform float leafTransmission, undersideMix; uniform vec3 underColour;\n' +
+            shader.fragmentShader
+              .replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+           if(!gl_FrontFacing && undersideMix>0.) {
+             float brightness=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+             diffuseColor.rgb=mix(diffuseColor.rgb,underColour*sqrt(max(0.,brightness)),undersideMix);
+           }`,
+              )
+              .replace('#include <lights_fragment_begin>', p.leafImages
+                ? leafLight.replace('.098 *', '(.098 + .16 * (1. - texture2D(roughnessMap, vMapUv).a)) *')
+                : leafLight)
+              .replace(
+                '#include <alphatest_fragment>',
+                `#include <alphatest_fragment>
+                #ifdef USE_ALPHATEST
+                  diffuseColor.a = opacity;
+                #endif`,
+              )
+        }
       }
       material.customProgramCacheKey = () => (p.asset === 'rock' ? 'stone' : (p.asset ?? '') + kind + (p.leafImages ? 'image' : '') + (isLeaf && nativeLeaf(p) ? (nativeLeaf(p).herb ? 'herb' : 'twig') : ''))
       if (p.asset === 'rock' && !isLeaf) material.name = 'stone'
@@ -149,6 +177,18 @@ export class ThreeJSTreeGen extends T.Group {
       mesh.castShadow = true
       mesh.receiveShadow = true
       mesh.visible = geo.index.count > 0
+      if (p.asset !== 'rock') {
+        if (isLeaf) {
+          setLeafOpacity(material, p.leafOpacity)
+          sortLeafDraw(mesh)
+        }
+        const install = (mat) => {
+          if (isLeaf && mat !== material) leafShadow(mat, p)
+          windShader(mat, wind, height, isLeaf ? 'wind' : '')
+        }
+        install(material)
+        windShadows(mesh, install)
+      }
       this.add(mesh)
     }
     this.bounds = prepared.geometry?.bounds ?? new T.Box3().setFromObject(this, true)
@@ -163,11 +203,14 @@ export class ThreeJSTreeGen extends T.Group {
       Object.assign(target, source)
     }
     this.name = recipe.species
+    if (recipe.asset !== 'rock') setLeafOpacity(this.children[1].material, effective.leafOpacity)
   }
   dispose() {
     for (const mesh of this.children) {
       mesh.geometry.dispose()
       mesh.material.dispose()
+      mesh.customDepthMaterial?.dispose()
+      mesh.customDistanceMaterial?.dispose()
     }
     for (const maps of Object.values(this.maps)) for (const map of Object.values(maps)) map.dispose()
   }

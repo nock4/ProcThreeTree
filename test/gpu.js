@@ -22,7 +22,12 @@ const bundle = (
     entryPoints: [entry],
     bundle: true,
     write: false,
-    define: { 'process.env.THUMBS': JSON.stringify(process.env.THUMBS || '') },
+    define: {
+      'process.env.THUMBS': JSON.stringify(process.env.THUMBS || ''),
+      'process.env.EXPORT_SHARD': JSON.stringify(
+        process.argv.find((arg) => arg.startsWith('--shard='))?.slice(8) ?? '1/1',
+      ),
+    },
   })
 ).outputFiles
 const server = createServer(async (req, res) => {
@@ -48,23 +53,27 @@ const server = createServer(async (req, res) => {
         () =>
           '<head><script>' +
           readFileSync(
-            process.argv.includes('--rig')
-              ? 'test/rig-editor.js'
-              : process.argv.includes('--roblox')
-                ? 'test/roblox-editor.js'
-                : process.argv.includes('--effects')
-                  ? 'test/effects-editor.js'
-                  : process.argv.includes('--impostors')
-                    ? 'test/impostor-editor.js'
-                    : process.argv.includes('--mobile')
-                      ? 'test/mobile-editor.js'
-                      : process.argv.includes('--forest')
-                        ? 'test/forest-editor.js'
-                        : process.argv.includes('--growth')
-                          ? 'test/growth-editor.js'
-                          : process.argv.includes('--preview')
-                            ? 'test/path-editor.js'
-                            : 'test/editor.js',
+            process.argv.includes('--studies')
+              ? 'test/studies-editor.js'
+              : process.argv.includes('--tools')
+                ? 'test/tools-editor.js'
+                : process.argv.includes('--rig')
+                  ? 'test/rig-editor.js'
+                  : process.argv.includes('--roblox')
+                    ? 'test/roblox-editor.js'
+                    : process.argv.includes('--effects')
+                      ? 'test/effects-editor.js'
+                      : process.argv.includes('--impostors')
+                        ? 'test/impostor-editor.js'
+                        : process.argv.includes('--mobile')
+                          ? 'test/mobile-editor.js'
+                          : process.argv.includes('--forest')
+                            ? 'test/forest-editor.js'
+                            : process.argv.includes('--growth')
+                              ? 'test/growth-editor.js'
+                              : process.argv.includes('--preview')
+                                ? 'test/path-editor.js'
+                                : 'test/editor.js',
             'utf8',
           ) +
           '</script>',
@@ -92,17 +101,19 @@ const args = [
   '--user-data-dir=' + folder,
   'http://127.0.0.1:' + server.address().port,
 ]
+if (process.argv.includes('--tools')) args.unshift('--enable-blink-features=WebMCP')
 if (process.env.CI_NO_SANDBOX) args.unshift('--no-sandbox')
 const proc = spawn(process.env.CHROME || 'chromium', args, { stdio: ['ignore', 'ignore', 'pipe'] })
 let stderr = '',
   finished = false
 proc.stderr.on('data', (s) => (stderr = (stderr + s).slice(-1600)))
 // Allow time for the CPU-rendered forest and the full set of effect and export comparisons.
-const timeoutMs = process.argv.includes('--whole-plants')
-  ? 480000
-  : process.argv.includes('--forest') || process.argv.includes('--effects')
-    ? 300000
-    : 150000
+const timeoutMs =
+  process.argv.includes('--whole-plants') || process.argv.includes('--studies')
+    ? 480000
+    : process.argv.includes('--forest') || process.argv.includes('--effects')
+      ? 300000
+      : 150000
 const timer = setTimeout(() => {
   console.error('WebGL fixture timed out after ' + timeoutMs / 1000 + ' seconds', process.argv.slice(2))
   done(1)

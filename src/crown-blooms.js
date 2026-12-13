@@ -13,7 +13,7 @@ function template(p, batch) {
   const green = new Color(p.leaf),
     colour = new Color(p.tips)
   const form = p.shape
-  if (fruitShape(form) || (form === 'bloom' && Object.hasOwn(woodyLeaves, p.species))) {
+  if (fruitShape(form) || form === 'cone' || (form === 'bloom' && Object.hasOwn(woodyLeaves, p.species))) {
     treeBloom(brush, p, { base, dir, len: 1, green, tint: new Color(0xffffff), phase: 0 }, true)
     return
   }

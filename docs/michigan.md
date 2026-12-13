@@ -1,5 +1,7 @@
 # Michigan Natives
 
+The collection contains 123 taxa: 68 existing natives and 55 local presets now at IDs 993–1047 (formerly 640–694). The 1,048-model library also has upstream versions of four taxa. Use American Beech (Michigan), Sassafras (Michigan), Spicebush and Ninebark for the original local recipes; American Beech, Sassafras, Northern Spicebush and Common Ninebark are upstream models.
+
 ## Close-up leaf panels
 
 These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. The default remains procedural. In this fork, try `createTree({ species: 'Sassafras', detail: 'closeup', leafImages: true, resolution: 1024 })` to use experimental [image blades](michigan-textures.md) on these five species. Sassafras, Common Milkweed and sumac are photo-derived; beech and geranium retain generated scan-style images. The alpha contour cuts the folded grid, and green-channel detail drives normals and a directional transmission mask in ORM alpha. The atlas is synchronous and self-contained; the indexed data adds to bundle size even when disabled. Recreate the tree to toggle. Balanced detail and unselected compound cards retain procedural shading. The table describes the procedural baseline, not measured image features.

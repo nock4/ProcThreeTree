@@ -199,7 +199,7 @@ export function herb(p, s, batch, rng) {
             const u = k / (s.divided + 1)
             for (const sign of [-1, 1])
               blade(q.clone().lerp(tip, u), up, ray(a + sign * 1.1), w * Math.sin(2.9 * u),
-                l * .7 / s.divided, w * .2, w * .14, c, { teeth: .26, rows: 8, cols: 2 })
+                l * .7 / s.divided, w * .2, w * .14, c, { serration: .26, rows: 8, cols: 2 })
           }
           continue
         }
@@ -238,7 +238,7 @@ export function herb(p, s, batch, rng) {
             blade(stalk, up, dir, l, w, l * 0.13, l * 0.12, c, {
               shape: lobed ? 0.37 : 0.63,
               flare: 0.49,
-              teeth: lobed ? 0.41 : n === 3 ? 0.24 : 0,
+              serration: lobed ? 0.41 : n === 3 ? 0.24 : 0,
               rows: 10,
               cols: 2,
             })
@@ -269,7 +269,7 @@ export function herb(p, s, batch, rng) {
         } else if (s.arch || s.head === 'globe') {
           const angle = .16 + rng() * 1.17
           blade(q, up, d, l * Math.cos(angle), w, l * Math.sin(angle), l * (s.arch ? .34 : .13), c,
-            { rows: 12, cols: 2, teeth: s.arch ? 0 : .21, torsion: rng() })
+            { rows: 12, cols: 2, serration: s.arch ? 0 : .21, torsion: rng() })
         } else blade(q, up, d, l, w, rise, l * 0.11, c, {
           rows: s.spots ? 20 : s.shape === 'linear' ? 4 : 9,
           cols: 2,
@@ -277,7 +277,7 @@ export function herb(p, s, batch, rng) {
           flare: s.clasp ? -0.65 : 0,
           ripple: 0.12,
           torsion: (rng() - 0.5) * 1.45,
-          teeth: s.spots ? 0.22 : 0,
+          serration: s.spots ? 0.22 : 0,
         })
         if (!spec && (s.shape === 'oval' || s.spots))
           blade(q, up, d, 0.96 * l, 0.00095, rise * 0.96 + 0.004, l * 0.107, shade(c, 1.75), {
@@ -307,7 +307,7 @@ export function herb(p, s, batch, rng) {
     function lobes(q, angle, n, r, w, drop) {
       for (let k = 0; k < n; k++)
         blade(q, up, ray(angle + k * 6.283 / n), r * (.88 + .2 * rng()), w, drop,
-          .24 * r, shade(leaf, .84 + rng() * .32), { teeth: .12, shape: .48, ripple: .09, rows: 14 })
+          .24 * r, shade(leaf, .84 + rng() * .32), { serration: .12, shape: .48, ripple: .09, rows: 14 })
     }
     if (kind === 'mayapple' || kind === 'jack') {
       const jack = kind === 'jack', fork = point(jack ? .16 : .68)
@@ -350,7 +350,7 @@ export function herb(p, s, batch, rng) {
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
-              { teeth: .22, flare: .58, rows: 24 })
+              { serration: .22, flare: .58, rows: 24 })
         } else {
           for (const side of [-1, 1]) {
             const v = ray(angle + side * .32)
@@ -524,7 +524,7 @@ export function herb(p, s, batch, rng) {
           bead(q, up, w * 0.42, w * 0.55, brush ? shade(tips, 0.46) : leaf, 5, 3)
           continue
         }
-        if (lip) blade(base, up, dir, w * 1.41, w * 0.32, -0.008, 0.003, leaf, { teeth: 0.12 })
+        if (lip) blade(base, up, dir, w * 1.41, w * 0.32, -0.008, 0.003, leaf, { serration: 0.12 })
         if (brush) {
           bead(q, up, w * 0.32, w * 0.34, tips, 5, 3)
           for (let j = 0; j < 24; j++)
@@ -672,8 +672,5 @@ export function herb(p, s, batch, rng) {
       }
     }
   }
-  const foliageMesh = batch.geometry()
-  foliageMesh.computeVertexNormals()
-  foliageMesh.userData.bloomFocus = focus
-  return { foliage: foliageMesh, leaves: number }
+  return { count: number, bloomFocus: focus }
 }

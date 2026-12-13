@@ -1,9 +1,13 @@
 import { woodyTrees, woodyShrubs } from './woody.js'
+import { michiganRows, michiganCover } from './michigan.js'
+import { bushRows, bushes } from './bushes.js'
+import { meadowGrasses } from './meadow.js'
+import { colombiaTrees, colombiaGrass, colombiaRows } from './colombia.js'
+import { kutchRows, kutchTrees, kutchShrubs, kutchGrasses } from './kutch.js'
 import { natureVariants, isScenery } from '../nature/catalog.js'
 import { fernCover, fernRows } from './ferns.js'
 import { cropRows, cropCover } from './crops.js'
 import { shrub } from './profiles.js'
-import { michiganRows, michiganCover } from './michigan.js'
 import { floraTrees, floraRows, floraCover, floraShrubs } from './field.js'
 import { regionTrees, regionRows } from './regions.js'
 import { landscapeRows, landscapeTrees } from './landscapes.js'
@@ -86,7 +90,6 @@ export const plantRows = [
   ...floraRows,
   ...cropRows,
   ...fernRows,
-  ...michiganRows,
 ]
 export const plantVariants = {
   ...Object.fromEntries(Object.entries(natureVariants).filter(([kind]) => !isScenery(kind))),
@@ -106,7 +109,19 @@ export const plantVariants = {
     'pruned',
     'uprooted',
   ],
-  shrub: ['natural', 'compact', 'spreading', 'sparse', 'hedge'],
+  shrub: [
+    'natural',
+    'compact',
+    'spreading',
+    'sparse',
+    'hedge',
+    'fountain',
+    'columnar',
+    'vase',
+    'prostrate',
+    'layered',
+    'cushion',
+  ],
   grass: ['natural', 'short', 'lush', 'dry', 'seeded', 'windswept'],
   fern: ['natural', 'unfurling', 'lush', 'sparse', 'dry'],
   crop: ['natural', 'young', 'ripe', 'dry', 'sparse'],
@@ -116,12 +131,26 @@ Object.values(plantVariants).forEach(Object.freeze)
 Object.freeze(plantVariants)
 export const cardLayouts = Object.freeze({ flat: 1, cross: 2, star: 3, hash: 4 })
 // Keep release order across plant types so old recipe seeds and thumbnail IDs stay stable.
-const trees = { ...canopyPresets, ...woodlandPresets, ...landscapeTrees, ...regionTrees, ...floraTrees, ...woodyTrees }
+const trees = {
+  ...canopyPresets,
+  ...woodlandPresets,
+  ...landscapeTrees,
+  ...regionTrees,
+  ...floraTrees,
+  ...woodyTrees,
+  ...kutchTrees,
+  ...colombiaTrees,
+}
+const allPlants = plantRows.concat(bushRows, kutchRows, colombiaRows, michiganRows)
 export const plantKind = Object.fromEntries(
-  plantRows.filter(([name]) => !trees[name]).map(([name, , type]) => [name, type.toLowerCase()]),
+  allPlants.filter(([name]) => !trees[name]).map(([name, , type]) => [name, type.toLowerCase()]),
 )
-export const isPatchMesh = (p) =>
-  p.detail === 'closeup' && (['flower', 'crop', 'fern'].includes(plantKind[p.species]) || !!cover[p.species]?.tuft)
+export const hasPatchMesh = (name) =>
+  ['flower', 'crop', 'fern'].includes(plantKind[name]) ||
+  !!michiganCover[name]?.tuft ||
+  Object.hasOwn(colombiaGrass, name) ||
+  Object.hasOwn(meadowGrasses, name)
+export const isPatchMesh = (p) => p.detail === 'closeup' && hasPatchMesh(p.species)
 export const isTreeMesh = (p) => !p.asset && p.detail === 'closeup' && (!plantKind[p.species] || Object.hasOwn(woodyShrubs, p.species))
 export const meshAtlas = (p) => isPatchMesh(p) || isTreeMesh(p)
 export const fruitShape = (s) => s === 'apple' || s === 'citrus'
@@ -142,8 +171,10 @@ export const floweringShape = (s) =>
 export const isCard = (name) => ['grass', 'flower', 'crop', 'fern'].includes(plantKind[name])
 
 export const shrubs = {
-  ...floraShrubs,
   ...woodyShrubs,
+  ...kutchShrubs,
+  ...floraShrubs,
+  ...bushes,
   Salal: shrub(1.04, 0.71, 19, 0.383, '#254931', '#ffe1dd', 'bloom', 'bells', 0.58),
   'Mountain Laurel': shrub(2.35, 0.57, 17, 0.321, '#244e31', '#ffc5d0', 'bloom', 'flat', 0.71),
   Lingonberry: shrub(0.25, 0.8, 23, 0.21, '#356129', '#fff2ee', 'bloom', 'bells', 0.39),
@@ -189,10 +220,12 @@ function card(height, spread, leaf, tips, form, count, size, core) {
   return { height, spread, leaf, tips, form, count, size, core }
 }
 export const cover = {
+  ...michiganCover,
+  ...kutchGrasses,
+  ...colombiaGrass,
   ...cropCover,
   ...fernCover,
   ...floraCover,
-  ...michiganCover,
   'California Oatgrass': card(0.67, 0.52, '#698247', '#c4a15e', 'rice', 76, 0.013),
   'Bottlebrush Grass': card(1.19, 0.45, '#538043', '#a8b369', 'brush', 54, 0.018),
   'Wavy Hair-grass': card(0.65, 0.68, '#66893e', '#ceaa88', 'mist', 103, 0.007),
@@ -228,14 +261,7 @@ export const cover = {
   'Barberton Daisy': card(0.48, 0.6, '#436d32', '#ed4321', 'gerbera', 42, 0.103, '#542409'),
   'Japanese Wood Poppy': card(0.33, 0.69, '#48753d', '#ffcc11', 'woodPoppy', 4, 0.102, '#f19314'),
   'Floating Water Primrose': card(0.22, 0.8, '#3b7433', '#ffe22b', 'primrose', 5, 0.089, '#e59d10'),
-  'Blue Fescue': card(0.36, 0.74, '#76989d', '#d4cd97', 'fine', 116, 0.009),
-  'Mexican Feather Grass': card(0.78, 0.62, '#94a048', '#f3dda3', 'silk', 112, 0.007),
-  'Kangaroo Grass': card(1.14, 0.56, '#869143', '#af5a2e', 'forked', 66, 0.016),
-  'Fountain Grass': card(0.95, 0.7, '#618533', '#e1be95', 'brush', 95, 0.014),
-  'Chinese Silver Grass': card(1.85, 0.51, '#467532', '#f4e2c9', 'fan', 63, 0.021),
-  'Pink Muhly': card(0.92, 0.67, '#507438', '#e780ac', 'cloud', 90, 0.009),
-  'Marram Grass': card(0.84, 0.57, '#929653', '#eee4ae', 'spike', 92, 0.012),
-  Cheatgrass: card(0.52, 0.51, '#a19247', '#cc8d46', 'drooping', 67, 0.011),
+  ...meadowGrasses,
   'Oxeye Daisy': card(0.58, 0.51, '#588131', '#fffdf5', 'daisy', 19, 0.066, '#efae19'),
   'Common Poppy': card(0.62, 0.54, '#607236', '#fe331e', 'cup', 4, 0.081, '#26172b'),
   'Black-eyed Susan': card(0.72, 0.56, '#496932', '#ffba09', 'daisy', 13, 0.081, '#40201a'),
@@ -271,13 +297,13 @@ export const cover = {
   'Japanese Trout Lily': card(0.18, 0.76, '#58834a', '#da75d0', 'trout', 6, 0.141, '#49204e'),
   'Red Hot Poker': card(1.09, 0.47, '#426336', '#ff4012', 'torch', 112, 0.068, '#ffda3d'),
 }
-const entries = plantRows.map(([name], id) => {
+function plantPreset([name], id) {
   if (trees[name]) return [name, trees[name]]
   const preset = shrubs[name] ?? cover[name]
   const { height, spread, leaf, tips } = preset
   const common = {
     ...(fernCover[name] && { frondWidth: 1, frondArch: 1, unfurl: 1 }),
-    seed: 31567 + id * 179,
+    seed: preset.seed ?? 31567 + id * 179,
     height,
     spread,
     leaf,
@@ -306,9 +332,21 @@ const entries = plantRows.map(([name], id) => {
     ]
   }
   return [name, { ...common, planes: 'star', shape: 'lance', lean: 0, variation: 0.58, radius: 0.005 }]
-})
+}
+export const plantPresets = Object.fromEntries(plantRows.map(plantPreset))
+export const bushPresets = Object.fromEntries(
+  bushRows.map((row, i) => plantPreset(row, plantRows.length + i)),
+)
+export const colombiaPresets = Object.fromEntries(
+  colombiaRows.map((row, i) =>
+    plantPreset(row, plantRows.length + bushRows.length + kutchRows.length + i),
+  ),
+)
+export const kutchPresets = Object.fromEntries(
+  kutchRows.map((row, i) => plantPreset(row, plantRows.length + bushRows.length + i)),
+)
 
-// Preserve preset order across the intervening nature releases.
-const boundary = entries.length - michiganRows.length
-export const plantPresets = Object.fromEntries(entries.slice(0, boundary))
-export const michiganPresets = Object.fromEntries(entries.slice(boundary))
+// Freeze the original plant-row offset; public asset IDs move with upstream releases.
+export const michiganPresets = Object.fromEntries(
+  michiganRows.map((row, i) => plantPreset(row, 307 + i)),
+)

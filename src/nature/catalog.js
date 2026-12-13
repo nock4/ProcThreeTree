@@ -1,4 +1,6 @@
 import { addCollections } from './collections.js'
+import { colombiaNature } from '../plants/colombia.js'
+import { thor } from '../plants/kutch.js'
 
 // Append-only. Distances in metres. A collection suggests scene uses, not a range map.
 // The first two groups span 24 arid plants, the next two span 24 bamboo and tropicals.
@@ -282,6 +284,12 @@ group('climbers','Vines and climbers','climber','asia','garden woodland',[
 // The original formation thumbnails occupy IDs 563–567.
 nextId = 568
 addCollections((...args) => group(...args, newGroups))
+
+// Standalone nature meshes in the later regional collections.
+for (const item of [thor, ...colombiaNature]) {
+  entries.push(item)
+  nature[item.name] = item
+}
 
 // New woody trees use the established growth, collar, fruit and collision pipeline.
 // start, lift, bend, droop, forks, radius, blade length, bark family, colour, density and ridges

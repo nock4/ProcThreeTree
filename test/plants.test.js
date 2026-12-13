@@ -21,9 +21,9 @@ import { partKey } from '../editor/parts.js'
 
 test('plant types combine with regions, traits and compatible variants', () => {
   for (const [kind, count] of Object.entries({
-    tree: 210,
-    shrub: 65,
-    grass: 60,
+    tree: 512,
+    shrub: 110,
+    grass: 63,
     flower: 96,
     crop: 32,
     fern: 19,
@@ -58,7 +58,7 @@ test('plant types combine with regions, traits and compatible variants', () => {
 })
 
 test('card layouts use the specified number of quads, with a distinct tile per plane', () => {
-  for (const { name: species } of findSpecies('groundcover')) {
+  for (const { name: species } of findSpecies('cutout')) {
     for (const [planes, count] of Object.entries(cardLayouts)) {
       const { wood, foliage, leaves } = grow({ species, planes })
       assert.equal(leaves, count)
@@ -141,15 +141,15 @@ test('habitat filters cover all growth forms and preserve thumbnail order', () =
         'grass',
         'shrub',
         'flower',
-        ...(['tropical', 'rainforest'].includes(tag) ? ['bamboo'] : []),
+        ...(['tropical', 'rainforest', 'alpine', 'south-america'].includes(tag) ? ['bamboo'] : []),
         ...(['tropical', 'rainforest', 'south-america', 'wetland'].includes(tag) ? ['tropical'] : []),
         ...(['tropical', 'rainforest', 'south-america'].includes(tag) ? ['climber'] : []),
         ...(['tropical', 'south-america'].includes(tag) ? ['plantation'] : []),
         ...(['tropical', 'south-america', 'wetland'].includes(tag) ? ['aquatic'] : []),
-        ...(['wetland', 'alpine'].includes(tag) ? ['herb'] : []),
+        ...(['wetland', 'alpine', 'south-america'].includes(tag) ? ['herb'] : []),
         ...(tag === 'wetland' ? ['moss', 'carnivorous', 'liverwort'] : []),
         ...(['boreal', 'wetland'].includes(tag) ? ['berry'] : []),
-        ...(['tropical', 'wetland'].includes(tag) ? ['marsh'] : []),
+        ...(['tropical', 'wetland', 'south-america'].includes(tag) ? ['marsh'] : []),
         ...(['tropical', 'rainforest', 'south-america'].includes(tag) ? ['epiphyte'] : []),
         ...(tag === 'alpine' ? ['succulent'] : []),
         ...(tag === 'south-america' ? ['cactus'] : []),

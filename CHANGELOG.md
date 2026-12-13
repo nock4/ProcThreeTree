@@ -1,8 +1,56 @@
-# TreeGen Studio 2.4.0
+# TreeGen Studio 2.7.0
 
-[Try a rigged oak](https://samg-coder.github.io/ProcThreeTree/?view=rig&species=English+Oak&profile=game&v=2.4.0) · [Skeletal mesh guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.4.0/docs/skinning.md) · [Studio import guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.4.0/docs/exports.md#roblox-studio) · [Three.js integration](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.4.0/docs/rendering.md)
+[Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Illustrated tutorials](https://samg-coder.github.io/ProcThreeTree/docs/) · [All four plugins and live bridge](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.7.0/TreeGen-Engines.zip) · [Example oak](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.7.0/TreeGen-Oak.zip)
 
-Choose from 640 models in the browser. For offline use, extract `TreeGen.zip` and open `TreeGen.html` in a WebGL2 browser.
+## Take a tree into your engine
+
+1. Extract `TreeGen-Engines.zip` and follow the [Unity](https://samg-coder.github.io/ProcThreeTree/docs/#unity), [Unreal Engine](https://samg-coder.github.io/ProcThreeTree/docs/#unreal), [Godot](https://samg-coder.github.io/ProcThreeTree/docs/#godot) or [Blender](https://samg-coder.github.io/ProcThreeTree/docs/#blender) installation steps.
+2. Use **Export → Engine plugins** or open `Oak.treegen` from the sample. File import works offline. For live editing, start `node scripts/bridge.js` in the extracted kit and open Studio from the plugin.
+3. For Nanite, use **Export → Unreal Nanite** or import `OakNanite.treegen`. The Unreal plugin builds the native Static Mesh from the full source. Save the mesh, materials, textures and wind collection together.
+
+## What changed
+
+- Unity imports LODGroups, collision capsules, foliage materials and WindZone motion. Built-in, URP and HDRP support Terrain tree instances. Linear tint and leaf underside handling improve colour matching.
+- Unreal builds conventional mesh LODs or Nanite meshes with explicit tangents, masked foliage, collision and wind on individual and instanced trees. The release includes C++ plugin source for compiling against your editor.
+- Godot imports PackedScenes with camera-driven mesh levels, Area3D wind and capsule collision. Blender keeps the mesh editable, with packed maps and wind attributes for authoring.
+- Added standalone OBJ, FBX, USDZ, PLY, STL, PTT1 and engine exports. The OBJ ZIP still includes materials and textures. Single-model links now respect the requested seed.
+- Since 2.6.1, Studio also gained field-reference comparisons, adjustable leaf opacity and flutter rate, updated conifer shoots and improved rendering of overlapping transparent foliage.
+
+## Downloads and checks
+
+Use the individual platform ZIPs for file importing, `TreeGen-Guide.zip` for offline tutorials, `TreeGen.zip` for the standalone browser editor or `threejs-tree-gen-2.7.0.tgz` for the Three.js library. [Download guide and formats](https://samg-coder.github.io/ProcThreeTree/docs/#downloads).
+
+The oak was tested on Windows in Unity 6000.6.7f1, Unreal 5.9, Godot 4.8 and Blender 5.2.1. See the [test instructions](https://github.com/SamG-Coder/ProcThreeTree/blob/main/docs/engines.md#verification-from-a-checkout) for the tested workflows and limits.
+
+---
+
+# TreeGen Studio 2.6.1
+
+[Open TreeGen](https://samg-coder.github.io/ProcThreeTree/?v=2.6.1) · [WebMCP guide](https://github.com/SamG-Coder/ProcThreeTree/blob/main/docs/webmcp.md) · [Grass tiles](https://samg-coder.github.io/ProcThreeTree/?view=grass&v=2.6.1) · [New bushes](https://samg-coder.github.io/ProcThreeTree/?collection=bushes&v=2.6.1)
+
+Extract `TreeGen.zip` to open the offline editor. The Three.js library is available in `threejs-tree-gen-2.6.1.tgz`.
+
+## New in 2.6.1
+
+- Trail view now lowers the camera for dwarf plantings and leaves room for spreading shrubs along the path.
+- Automatic grass scales with the plants. Fine soil detail keeps the path visible up close.
+
+## New in 2.6.0
+
+- Compatible browser agents can use 17 WebMCP tools to search, generate and edit assets, simulate growth, configure wind, bake impostors, build forests and prepare exports. Open Workspace or Projects to inspect the tools. The same commands are available through the local JavaScript API.
+- Create seeded grass tiles from nine presets with six soil materials, three geometry budgets and adjustable variation. Export the GLB, five seamless maps and a reloadable recipe. Forests use instanced grass near the camera.
+- Added 40 bushes across five collections and six new shrub growth forms. The catalogue now contains 975 assets, including 500 trees and 100 shrubs. Existing IDs remain stable.
+- Preview leaf flutter with wind strength, speed and direction controls. Export GLB leaf weights and the matching Three.js shader.
+- Changing impostor methods clears the previous capture immediately. A cancelled or failed bake cannot leave an old impostor on screen.
+- Search dropdowns from a keyboard or touchscreen. Alpine, Ember, Lagoon and Orchid bring the editor to 12 themes plus Follow system.
+
+## New in 2.5.0
+
+- Browse 295 additional trees, including 24 material studies. The catalogue now has 500 trees and 935 assets. Existing asset IDs remain stable.
+- Select from 25 procedural bark surfaces. Adjust the grain, furrows, rough base and young bark. Raised strips follow the trunk during skeletal animation.
+- Transfer foliage between 560 trees and shrubs. Edit leaf outlines, veins, margins, spacing, curvature and growth. Add flowers, fruit or cones and set leaf roughness independently of bark.
+- Choose eight editor themes from the palette button. Hover or use the keyboard to preview them, or follow the system setting. Preferences stay on your device.
+- Windswept trees in a mixed stand now face a common prevailing wind. Existing recipes still load. Retuned procedural surfaces may change the appearance of older designs.
 
 ## New in 2.4.0
 
@@ -137,10 +185,10 @@ Choose from 640 models in the browser. For offline use, extract `TreeGen.zip` an
 
 ## Downloads
 
-Extract **TreeGen.zip** and open **TreeGen.html** in a WebGL2 browser. For the library, download **threejs-tree-gen-1.3.0.tgz** and run the following command from your app.
+Extract **TreeGen.zip** and open **TreeGen.html** in a WebGL2 browser. For the library, download **threejs-tree-gen-2.5.0.tgz** and run the following command from your app.
 
 ```sh
-npm install three@0.187.0 ./threejs-tree-gen-1.3.0.tgz
+npm install three@0.187.0 ./threejs-tree-gen-2.5.0.tgz
 ```
 
 **SHA256SUMS** covers both downloads and the deployed editor. The ZIP contains the same HTML as the site's index.html.

@@ -2,7 +2,7 @@
 // of the first surface panel for tubes and sepals; leave LOD tiles alone.
 const { sin, cos, abs, PI, max, min, hypot } = Math
 const specs = {
-  Sassafras: { veins: 'trinerved', pairs: 6, petiole: 0.16, rough: 0.57, width: 0.42 },
+  'Sassafras (Michigan)': { veins: 'trinerved', pairs: 6, petiole: 0.16, rough: 0.57, width: 0.42 },
   'Common Milkweed': {
     herb: true,
     veins: 'loop',
@@ -14,7 +14,7 @@ const specs = {
   },
   'Wild Geranium': { herb: true, veins: 'palmate', lobes: 5, sinus: 0.65, rough: 0.8 },
   'Staghorn Sumac': { pairs: 10, leaflets: 17, petiole: 0.14, rough: 0.74, width: 0.23, teeth: 21 },
-  'American Beech': { pairs: 11, teeth: 11, petiole: 0.1, rough: 0.52, width: 0.29, base: 'rounded' },
+  'American Beech (Michigan)': { pairs: 11, teeth: 11, petiole: 0.1, rough: 0.52, width: 0.29, base: 'rounded' },
 }
 const imageSumac = { ...specs['Staghorn Sumac'], leaflets: 23, velvet: true }
 export const nativeLeaf = (p) => {

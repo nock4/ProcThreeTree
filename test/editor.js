@@ -31,14 +31,30 @@ window.addEventListener('load', async () => {
   )
   check(repo.getBoundingClientRect().left > el('mode').getBoundingClientRect().right, 'Header overlap')
   await Promise.all(Array.from(document.images, (img) => img.decode()))
-  check(document.images.length === 655, 'Missing thumbnails')
-  check(new Set(Array.from(document.images, (img) => img.src)).size === 655, 'Duplicate thumbnails')
+  check(document.images.length === 1048, 'Missing thumbnails')
+  check(new Set(Array.from(document.images, (img) => img.src)).size === 1048, 'Duplicate thumbnails')
   const idle = async () => {
     while (!el('busy').hidden) await new Promise(requestAnimationFrame)
   }
   await idle()
   const timing = [el('timing').textContent]
   check(requests.length === 3, 'Worker requests ' + requests)
+  el('workspaceButton').click()
+  el('openSettings').click()
+  check(el('preferences').open && el('pineMode').value === 'MASK', 'Default pine alpha')
+  el('pineOpacity').value = 60
+  el('pineOpacity').oninput()
+  check(el('pineMode').value === 'BLEND', 'Pine blend preview')
+  el('forceCutout').click()
+  el('preferencesForm').requestSubmit()
+  check(
+    !el('preferences').open && JSON.parse(localStorage.getItem('treegen-foliage-v1')).pine === 60,
+    'Stored opacity',
+  )
+  el('openSettings').click()
+  check(el('forceCutout').checked && el('treeOpacity').value === '100', 'Independent export settings')
+  el('restorePreferences').click()
+  el('preferencesForm').requestSubmit()
   check(el('stats').innerText.includes('leaves'), 'Missing mesh ' + el('toast').innerText)
   check(document.querySelector('.tree').offsetHeight > 50, 'Cards collapsed')
   const layout = ['stage', 'trees', 'panel', 'viewport'].map((id) => [
@@ -78,7 +94,7 @@ window.addEventListener('load', async () => {
         Date.parse(t.dateTime),
       )
       check(
-        dates.length === 655 &&
+        dates.length === 1048 &&
           dates.every(
             (n, i) => Number.isFinite(n) && (!i || (desc ? n <= dates[i - 1] : n >= dates[i - 1])),
           ) &&
@@ -105,7 +121,7 @@ window.addEventListener('load', async () => {
     Number(cell.textContent.replace(/\D/g, '')),
   )
   check(
-    mobileCounts.length === 655 &&
+    mobileCounts.length === 1048 &&
       mobileCounts.every((n, i) => n > 0 && (!i || n >= mobileCounts[i - 1])),
     'Mobile stats',
   )
@@ -148,6 +164,7 @@ window.addEventListener('load', async () => {
       .flatMap((m) => m.primitives)
       .reduce((total, p) => total + model.accessors[p.indices].count / 3, 0)
     check(triangles === expected && expected > 1000, 'Export should include the complete plant')
+    return model
   }
   await el('snap').onclick()
   const reader = new FileReader()
@@ -324,7 +341,10 @@ window.addEventListener('load', async () => {
   choose('viewScale', '0')
   check(el('viewScale').value === '0', 'Plant auto fit')
   choose('addTag', 'edible')
-  check(+el('count').textContent === 75 && el('trees').innerText.includes('Apple Tree'), 'Edible filter')
+  check(
+    +el('count').textContent === 106 && el('trees').innerText.includes('Apple Tree'),
+    'Edible filter',
+  )
   choose('plantKind', 'crop')
   check(+el('count').textContent === 32, 'Crop type')
   choose('category', 'grains')
@@ -397,11 +417,25 @@ window.addEventListener('load', async () => {
   choose('addTag', 'australia')
   check(+el('count').textContent === 0, 'Conflicting tags should give an empty result')
   document.querySelector('#activeTags .clearFilters').click()
-  check(+el('count').textContent === 655, 'Clear filters')
+  check(+el('count').textContent === 1048, 'Clear filters')
   choose('sortSpecies', 'default')
   el('specimenTags').firstElementChild.click()
-  check(+el('count').textContent < 655, 'Specimen tags inactive')
+  check(+el('count').textContent < 1048, 'Specimen tags inactive')
   el('activeTags').firstElementChild.click()
+  choose('category', 'colombia')
+  check(+el('count').textContent === 52 && el('trees').innerText.includes('Red Mangrove'), 'Colombia')
+  for (const [group, names] of [
+    ['colombia-forest', ['Quindío Wax Palm', 'Andean Oak', 'Polylepis']],
+    ['colombia-paramo', ['Frailejón', 'Páramo Grass', 'Páramo Bamboo']],
+  ]) {
+    choose('category', group)
+    check(+el('count').textContent === names.length, group)
+    for (const name of names) check(el('trees').innerText.includes(name), 'Missing ' + name)
+  }
+  choose('category', 'kutch')
+  check(+el('count').textContent === 13, 'Kutch collection')
+  for (const name of ['Khejri', 'Ber Tree', 'Dhaman Grass', 'Grey Mangrove', 'Thor'])
+    check(el('trees').innerText.includes(name), 'Missing ' + name)
   choose('category', 'woodlands')
   check(
     +el('count').textContent === 15 && el('trees').innerText.includes('Jarrah'),
@@ -417,11 +451,11 @@ window.addEventListener('load', async () => {
   check(el('trees').innerText.includes('Ginkgo'), 'Missing ginkgo')
   el('category').value = 'Conifer'
   el('category').onchange()
-  check(+el('count').textContent === 52, 'Conifer filter')
+  check(+el('count').textContent === 101, 'Conifer filter')
   choose('category', 'Fern')
   check(+el('count').textContent === 2, 'Tree fern category includes ground ferns')
   choose('plantKind', 'grass')
-  check(el('category').value === '' && +el('count').textContent === 56, 'Stale tree category')
+  check(el('category').value === '' && +el('count').textContent === 59, 'Stale tree category')
   choose('category', 'understorey')
   for (const kind of ['grass', 'flower', 'shrub']) {
     choose('plantKind', kind)
@@ -487,7 +521,7 @@ window.addEventListener('load', async () => {
   choose('addTag', 'australia')
   choose('plantVariant', 'hedge')
   check(
-    +el('count').textContent === 6 && el('trees').innerText.includes('Sweet Bursaria'),
+    +el('count').textContent === 14 && el('trees').innerText.includes('Sweet Bursaria'),
     'Missing Australian bushes',
   )
   el('trees').firstElementChild.click()
@@ -529,6 +563,10 @@ window.addEventListener('load', async () => {
   await idle()
   check(document.querySelector('select[aria-label="Card layout"]').value === 'hash', 'Restore balanced')
   document.querySelector('#activeTags .clearFilters').click()
+  choose('category', 'arboretum')
+  check(+el('count').textContent === 295, 'Tree expansion')
+  choose('category', 'specimens')
+  check(+el('count').textContent === 24, 'Bark and leaf studies')
   choose('category', 'expansion')
   check(+el('count').textContent === 72, 'New collections')
   for (const option of [...el('newOptions').children].slice(1)) {
@@ -564,7 +602,7 @@ window.addEventListener('load', async () => {
   document.querySelector('#activeTags .clearFilters').click()
   choose('plantKind', 'tree')
   choose('plantVariant', 'storm')
-  check(+el('count').textContent === 205, 'Tree conditions')
+  check(+el('count').textContent === 512, 'Tree conditions')
   el('trees').firstElementChild.click()
   await idle()
   el('save').click()
@@ -573,5 +611,24 @@ window.addEventListener('load', async () => {
   await idle()
   el('save').click()
   check(JSON.parse(await blob.text()).habit === 'winter', 'Reversible growth form')
+  el('openSettings').click()
+  el('treeOpacity').value = 60
+  el('forceCutout').click()
+  el('preferencesForm').requestSubmit()
+  el('reset').click()
+  await idle()
+  const exported = await checkFullModel()
+  const leaves = exported.materials.find((m) => m.name === 'leaf')
+  check(leaves.alphaMode === 'MASK' && leaves.alphaCutoff === 0.43, 'GLB export override')
+  await el('engine').onclick()
+  const bytes = await blob.arrayBuffer()
+  const header = new Uint8Array(bytes, 8, new DataView(bytes).getUint32(4, true))
+  const pack = JSON.parse(new TextDecoder().decode(header))
+  check(
+    pack.recipe.leafOpacity === 1 && pack.materials.find((m) => m.name === 'leaf').opacity === 1,
+    'Plugin export override',
+  )
+  el('save').click()
+  check(JSON.parse(await blob.text()).leafOpacity === 0.6, 'Export override changed the source recipe')
   await report('result', 'PASS editor ' + JSON.stringify({ layout, timing, requests }))
 })

@@ -6,11 +6,15 @@
 
 [See the next 25 additions, including wetland, alpine and rainforest plants](habitats.md)
 
+[Compare eight grasses and ten wildflowers with their earlier models](plant-comparisons.md). These grasses open with individual blades and seed heads in the Full profile. Game and Mobile use projections of the same geometry.
+
 [Explore five regional sets of shrubs, grasses and wildflowers](understorey.md)
 
 [Browse six new habitats with all four plant types](landscapes.md)
 
 [Explore 50 more plants in ten regional palettes](regions.md)
+
+[Compare the Kutch shrubs, grasses and trees](kutch.md)
 
 ## Choose a plant
 
@@ -18,9 +22,9 @@ Use **Asset library → All assets** to select a type, then choose a growth vari
 
 | Type | Species | Growth variants |
 | --- | ---: | --- |
-| Tree | 205 | Natural, sapling, old, windswept and [ten tree conditions](nature.md#tree-conditions) |
-| Shrub | 60 | Natural, compact, spreading, sparse, hedge |
-| Grass | 56 | Natural, short, lush, dry, seeded, windswept |
+| Tree | 507 | Natural, sapling, old, windswept and [ten tree conditions](nature.md#tree-conditions) |
+| Shrub | 105 | Natural, compact, spreading, sparse, hedge |
+| Grass | 59 | Natural, short, lush, dry, seeded, windswept |
 | Flower | 58 | Natural, buds, peak, sparse, faded, windswept |
 
 Shrubs grow multiple woody stems from the base. The preset controls stem spacing, leaf profile and flower arrangement. Try switching a shrub from **Compact** to **Spreading** with the same seed. For an elongated planting, choose **Hedge**.

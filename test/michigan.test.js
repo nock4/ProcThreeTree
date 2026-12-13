@@ -9,7 +9,7 @@ import { foliageProfile } from '../src/foliage.js'
 test('Michigan woody attachments, seasonal organs and size survive close-up generation', () => {
   const seeds = [93107, 89384, 89563, 89742, 89921, 90100, 93113, 93127, 93131, 93133]
   seeds.forEach((seed, i) => {
-    const species = assetCatalog[655 + i].name
+    const species = assetCatalog[1008 + i].name
     const p = rules({ species, detail: 'closeup' })
     assert.equal(p.seed, seed, species)
     const { wood, foliage, leaves } = grow(p)
@@ -39,7 +39,7 @@ test('Michigan library matches the native region across catalog generations', ()
 })
 
 test('Michigan woody presets follow sedge without shifting its ID or seed', () => {
-  assert.equal(assetCatalog[654].name, 'Pennsylvania Sedge')
+  assert.equal(assetCatalog[1007].name, 'Pennsylvania Sedge')
   assert.equal(rules({ species: 'Pennsylvania Sedge' }).seed, 89026)
   const names = [
     'Serviceberry',
@@ -49,12 +49,12 @@ test('Michigan woody presets follow sedge without shifting its ID or seed', () =
     'Black Chokeberry',
     'Winterberry',
     'Staghorn Sumac',
-    'American Beech',
+    'American Beech (Michigan)',
     'Black Cherry',
-    'Sassafras',
+    'Sassafras (Michigan)',
   ]
   names.forEach((name, i) => {
-    const entry = assetCatalog[655 + i]
+    const entry = assetCatalog[1008 + i]
     assert.equal(entry.name, name)
     assert.ok(entry.regions.includes('michigan'))
     assert.equal(entry.kind, i === 0 || i >= 6 ? 'tree' : 'shrub')

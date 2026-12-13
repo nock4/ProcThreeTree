@@ -1,4 +1,8 @@
 import { woodyCrowns } from './woody.js'
+import { arboretumCrowns } from './arboretum.js'
+import { colombiaCrowns } from './colombia.js'
+import { kutchCrowns } from './kutch.js'
+import { specimenCrowns } from './specimens.js'
 import { floraCrowns } from './field.js'
 import { regionCrowns } from './regions.js'
 import { landscapeCrowns } from './landscapes.js'
@@ -510,6 +514,10 @@ const entries = Object.entries(trees)
 export const woodlandRows = entries.map(([name, tree]) => [name, ...tree.tags])
 export const woodlandPresets = Object.fromEntries(entries.map(([name, tree]) => [name, tree.recipe]))
 export const woodlandCrowns = {
+  ...kutchCrowns,
+  ...colombiaCrowns,
+  ...specimenCrowns,
+  ...arboretumCrowns,
   ...landscapeCrowns,
   ...regionCrowns,
   ...floraCrowns, ...woodyCrowns,

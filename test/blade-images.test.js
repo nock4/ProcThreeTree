@@ -6,7 +6,7 @@ import { blades } from '../src/assets/michigan/blades.js'
 import { grow } from '../src/grow.js'
 
 test('sassafras interleaves all three image tiles and focuses a lobed shoot', () => {
-  const { foliage } = grow({ species: 'Sassafras', detail: 'closeup', leafImages: true })
+  const { foliage } = grow({ species: 'Sassafras (Michigan)', detail: 'closeup', leafImages: true })
   const { uv } = foliage.attributes
   const tile = i => Math.floor(2 * uv.getX(i)) + 2 * Math.floor(2 * uv.getY(i))
   const { bladeStride, leafRange } = foliage.userData

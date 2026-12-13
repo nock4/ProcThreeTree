@@ -1,10 +1,16 @@
+import { michiganCover } from './plants/michigan.js'
 import { nativeLeaf } from './plants/native-leaves.js'
+import { peelBark } from './peeling.js'
+import { leafRecorder } from './leaf-transforms.js'
+import { coarse, customOrgan, organShape } from './designer.js'
 import { conditionShape, fracture, deposit, topple } from './conditions.js'
 import { growNature } from './nature/geometry.js'
 import { growFern } from './plants/fern-geometry.js'
+import { growTussock } from './plants/tussock.js'
 import { growCrop } from './plants/crop-geometry.js'
 import { rockGeometry } from './rocks/geometry.js'
 import { growthParameters } from './growth.js'
+import { broadleaves } from './plants/broadleaves.js'
 import { branchReach, woodlandCrowns } from './plants/woodlands.js'
 import { detailCanopy } from './canopy.js'
 import { growFlowers } from './plants/flowers.js'
@@ -19,9 +25,11 @@ import { fitJunction, junction } from './junction.js'
 import { noiseSource } from './noise.js'
 import { barkField } from './bark.js'
 import { foliageProfile } from './foliage.js'
+import { branchTiers, shootLayout, shootLength } from './shoot-layout.js'
 import { random, rules } from './rules.js'
 const V = T.Vector3,
   up = new V(0, 1, 0),
+  forward = new V(0, 0, 1),
   { sin, cos, PI, pow, max, min } = Math
 const radial = (a) => new V(cos(a), 0, sin(a))
 const samplePath = (points, t) => {
@@ -125,7 +133,7 @@ function specimen(recipe) {
 export function cardGeometry(recipe) {
   return growCards(recipe, new Batch(1), new Batch(16), random(recipe.seed))
 }
-const patchGrowers = { grass: growFlowers, flower: growFlowers, crop: growCrop, fern: growFern }
+const patchGrowers = { flower: growFlowers, crop: growCrop, fern: growFern, grass: growTussock }
 export function grow(input = {}) {
   const recipe = rules(input)
   if (recipe.asset === 'nature')
@@ -135,10 +143,14 @@ export function grow(input = {}) {
   if (isPatchMesh(recipe))
     return {
       wood: emptyBark(new Batch(1)),
-      ...patchGrowers[plantKind[recipe.species]](recipe, new Batch(8192), random(recipe.seed)),
+      ...(michiganCover[recipe.species]?.tuft ? growFlowers : patchGrowers[plantKind[recipe.species]])(recipe, new Batch(8192), random(recipe.seed)),
     }
   if (isCard(recipe.species)) return cardGeometry(recipe)
   const p = specimen(growthParameters(recipe))
+  const babul = p.species === 'Babul'
+  const jujube = p.species === 'Ber Tree'
+  const hingot = p.species === 'Hingot'
+  const zigzag = p.species === 'Ber' || p.species === 'Gugal'
   let rng = random(p.seed),
     leafRand = random(p.seed + 893)
   const r = () => rng() * 2 - 1,
@@ -147,6 +159,7 @@ export function grow(input = {}) {
     wood = new Batch(32768),
     foliage = new Batch(Math.max(512, Math.ceil(p.branches * p.forks * p.density * 600))),
     crownForm = woodlandCrowns[p.species],
+    broadleaf = broadleaves[p.species]?.crown,
     spruce =
       crownForm?.spire ||
       [
@@ -162,10 +175,11 @@ export function grow(input = {}) {
     rows = p.detail === 'closeup' ? 3 : 2
   const bands = p.barkType === 'paper' || p.barkType === 'ringed'
   const surfaceNoise = noiseSource(p.seed + 13)
-  const relief =
-    p.barkType === 'furrowed' || p.barkType === 'plate'
-      ? barkField(p.barkType, surfaceNoise, p.scars)
-      : null
+  const relief = coarse.has(p.barkType) ? barkField(p.barkType, surfaceNoise, p.scars, p) : null
+  const young = new T.Color(p.youngBark)
+  const old = new T.Color(p.bark)
+  for (const c of ['r', 'g', 'b']) young[c] = Math.min(5, young[c] / Math.max(0.025, old[c]))
+  const skin = []
   const grids = [],
     joints = []
   let parent, forkFocus
@@ -176,6 +190,7 @@ export function grow(input = {}) {
   const branches = [],
     blades = [],
     regions = []
+  const placements = leafRecorder()
   function attachBlade(base) {
     const link = origins.get(base)
     blades.push(link?.id ?? grids.length / 3 - 1, link?.t ?? 1)
@@ -190,7 +205,7 @@ export function grow(input = {}) {
   let leaves = 0,
     barkFocus
   // Transport the radial frame along each limb, including through vertical bends.
-  function limb(origin, delta, radius, segments, sides, level, arch = 0, endRatio = 0) {
+  function limb(origin, delta, radius, segments, sides, level, arch = 0, endRatio = 0, ivory = false) {
     const points = [origin],
       rough = p.twist * (level === 0 ? 0.017 : 0.075)
     const length = delta.length(),
@@ -201,10 +216,18 @@ export function grow(input = {}) {
         pt = origin.clone().addScaledVector(delta, t)
       pt.y += length * arch * sin(t * PI)
       pt.addScaledVector(lateral, length * rough * (sin(5 * t + phase) - sin(phase)) * 0.65)
+      if (level && i < segments && zigzag)
+        pt.addScaledVector(lateral, length * rough * (i % 2 ? 1 : -1) * (level === 3 ? 0.68 : 1.2))
       if (!level) pt.addScaledVector(radial(phase + 6 * t), length * p.bend * 0.098 * t)
       const f = (level ? 1 : p.bend) * length * rough * 0.32
       pt.addScaledVector(new V(r(), r() * 0.6, r()), f)
       if (!level) pt.x += length * (sin(8 * t + phase) - sin(phase)) * 0.022 * p.bend
+      if (quadrijuga && level <= 1) {
+        // Crooked scaffolds turn in more than one plane between forks.
+        const bend = length * sin(PI * t) * (level ? p.twist : p.bend)
+        pt.addScaledVector(radial(phase + 8 * t), bend * (level ? 0.102 : 0.084))
+        pt.y += bend * sin(phase + 10 * t) * 0.058
+      }
       if (coast && level <= 2) {
         // A vertical start followed by a turn towards the lee, with separate
         // bends along each scaffold. Keep both attachment points fixed.
@@ -290,6 +313,7 @@ export function grow(input = {}) {
           : 0.027 + 0.973 * pow(1 - t, level ? 0.86 : oak ? 0.89 : 0.76))
       if (endRatio) rad = radius * endRatio + rad * (1 - endRatio)
       if (!level && wine) rad = radius * (1.16 - 0.27 * t - 0.34 * t ** 7)
+      if (!level && waxPalm) rad = radius * (1 - 0.34 * t + 0.14 * (1 - t) ** 9 + 0.12 * t ** 12)
       if (!level && bristle) rad = radius * (1 - 0.79 * t - 0.18 * t ** 5)
       if (!level && kauri) rad = radius * (1.28 - 0.17 * t) * (1 - t ** 9)
       if (!level && royal) rad = radius * (0.88 + 0.22 * sin(PI * 1.67 * t) - 0.13 * t)
@@ -350,6 +374,17 @@ export function grow(input = {}) {
           }
           stain = surfaceNoise.noise(s / sides, t, 8, 6) - 0.5
         }
+        const upper =
+          p.barkTransition < 1
+            ? T.MathUtils.smoothstep(
+                points[i].y / h + 0.062 * stain,
+                p.barkTransition - 0.052,
+                p.barkTransition + 0.074,
+              )
+            : 0
+        const age = Math.max(upper, Math.min(1, (level + t) * 0.44) * p.twigSmooth)
+        skin[b] = age
+        reliefOffset *= 1 - age
         const split =
           !level && p.habit === 'lightning'
             ? max(
@@ -371,7 +406,11 @@ export function grow(input = {}) {
         const ao = (0.6 + 0.4 * min(1, t * 7)) * (0.68 + 0.32 * min(1, ring.y / (0.06 * h)))
         const tint = ao * (1 + stain * 0.49)
         c.setRGB(tint * (1 - 0.52 * moss), tint * (1 + 0.09 * moss), tint * (1 - 0.45 * moss))
+        if (age > 0)
+          for (const ch of ['r', 'g', 'b'])
+            c[ch] *= 1 + (young[ch] - 1) * age * (upper > 0.001 ? 1 : 0.38)
         if (split > 0.04) c.setRGB(1.64, 1.24, 0.56).multiplyScalar(split > 0.76 ? 0.096 : 1)
+        if (ivory) c.setRGB(8.6, 9.1, 9).multiplyScalar(0.56 + 0.44 * t)
         if (p.habit === 'charred')
           c.multiplyScalar(0.59 + 0.31 * cos(a * 8 + t * 7) + 0.18 * sin(t * 93))
         if (royal && !level && t > 0.86) c.multiply(new T.Color(0.37, 0.73, 0.23))
@@ -397,7 +436,9 @@ export function grow(input = {}) {
     swiss = p.species === 'Swiss Stone Pine',
     rhodo = p.species === 'Himalayan Rhododendron',
     mountainBirch = p.species === 'Mountain Birch',
-    andean = p.species === 'Andean Polylepis',
+    quadrijuga = p.species === 'Polylepis',
+    andean = p.species === 'Andean Polylepis' || quadrijuga,
+    waxPalm = p.species === 'Quindío Wax Palm',
     silverFern = p.species === 'Silver Tree Fern',
     wine = p.species === 'Chilean Wine Palm',
     traveller = p.species === 'Traveller’s Tree',
@@ -426,7 +467,11 @@ export function grow(input = {}) {
     parana = p.species === 'Paraná Pine',
     grandidier = p.species === 'Grandidier’s Baobab',
     pohutukawa = p.species === 'Pōhutukawa',
-    birch = p.species === 'Himalayan Birch' || p.species === 'Paper Birch',
+    silverBirch = p.species === 'Silver Birch',
+    paperBirch = p.species === 'Paper Birch',
+    riverBirch = p.species === 'River Birch',
+    himalayan = p.species === 'Himalayan Birch',
+    birch = himalayan || paperBirch || riverBirch,
     palo = p.species === 'Blue Palo Verde',
     silk = p.species === 'Persian Silk Tree',
     windmill = p.species === 'Windmill Palm',
@@ -446,12 +491,15 @@ export function grow(input = {}) {
     mangrove = loopRoot || p.species === 'Red Mangrove',
     kapok = p.species === 'Kapok',
     aspen = p.species === 'Quaking Aspen',
-    larch = p.species === 'Tamarack' || p.species === 'European Larch',
+    larch = p.species === 'Tamarack' || p.species === 'European Larch' || p.species === 'Japanese Larch',
+    dawn = p.species === 'Dawn Redwood',
+    giant = p.species === 'Giant Sequoia',
     rainbow = p.species === 'Rainbow Eucalyptus',
     redbud = p.species === 'Eastern Redbud',
     chain = p.species === 'Golden Chain Tree',
     joshua = cabbage || p.species === 'Joshua Tree'
   const palm =
+      waxPalm ||
       wine ||
       traveller ||
       royal ||
@@ -490,6 +538,7 @@ export function grow(input = {}) {
   if (grandidier) stemHeight = 0.804
   if (pohutukawa || silk || palo || fever) stemHeight = 0.68
   if (palm) stemHeight = 0.55 + p.start * 0.31
+  if (waxPalm) stemHeight = 0.79 + 0.13 * p.start
   if (traveller) stemHeight = 0.36
   if (silverFern) stemHeight = 0.72
   if (mountainBirch || argan || seaGrape || andean) stemHeight = 0.61
@@ -547,7 +596,7 @@ export function grow(input = {}) {
     // Spread anchoring roots against the prevailing load on exposed sites.
     const anchor = p.growth ? 1 + 0.52 * p.exposure * max(0, -cos(d)) : 1
     limb(
-      at(trunk, 0.015 + 0.026 * rng()),
+      at(trunk, (waxPalm ? 0.002 : 0.015) + (waxPalm ? 0.004 : 0.026) * rng()),
       radial(d)
         .multiplyScalar(p.radius * anchor * (1.72 + p.flare + r() * 0.48))
         .addScaledVector(up, -p.radius * scale * 0.63),
@@ -557,6 +606,29 @@ export function grow(input = {}) {
       1,
       -0.06,
     )
+  }
+  // Avicennia sends pencil roots up from buried lateral roots. Their
+  // bases belong to the pinned root system, independent of crown motion.
+  const greyMangrove = p.species === 'Grey Mangrove'
+  if (greyMangrove && p.habit !== 'uprooted') {
+    for (let ray = 0; ray < 17; ray++) {
+      const a = ray * 2.39996 + 0.17 * r()
+      const reach = h * p.spread * (0.65 + 0.46 * rng())
+      for (let i = 0; i < 10; i++) {
+        const base = radial(a + 0.105 * r()).multiplyScalar(p.radius * 1.4 + (reach * (i + rng())) / 10)
+        const height = h * (0.025 + 0.054 * rng())
+        limb(
+          base,
+          new V(0.09 * r(), 1, 0.09 * r()).multiplyScalar(height),
+          h * (0.0021 + 0.0011 * rng()),
+          4,
+          5,
+          2,
+          0,
+          0.22,
+        )
+      }
+    }
   }
   // Pin basal roots, including the extra root plate of an uprooted tree.
   for (let i = 3; i < branches.length; i += 3) branches[i] = -1
@@ -589,8 +661,27 @@ export function grow(input = {}) {
   // A birch clump shares one root collar. Distribute the crown over all
   // three leaders without consuming the foliage stream.
   const leaders = [trunk]
+  if (greyMangrove) {
+    const angle = r() * PI
+    for (const a of [angle, angle + 2.87]) {
+      const step = radial(a).multiplyScalar(h * p.spread * 0.45)
+      step.y = h * (0.52 + 0.065 * r())
+      leaders.push(limb(at(trunk, 0.115), step, p.radius * 0.71, 15, 12, 1, -0.12))
+    }
+  }
   if (birch || snow || alder || acai || andean || mountainBirch) {
     for (const a of [0.27, 3.26]) {
+      if (riverBirch || himalayan) {
+        const side = radial(a + (riverBirch ? 0.56 : 0.29) * r())
+        const branchHeight = riverBirch ? 0.04 : 0.021
+        side.multiplyScalar(p.spread * h * (riverBirch ? 0.68 : 0.51))
+        side.y = h * (0.62 + 0.19 * r())
+        side.x += p.lean * h
+        leaders.push(
+          limb(at(trunk, branchHeight), side, p.radius * (riverBirch ? 0.69 : 0.79), 21, 14, 1, 0.082),
+        )
+        continue
+      }
       const delta = radial(a + 0.34 * r()).multiplyScalar(h * p.spread * (0.42 + 0.08 * r()))
       delta.y =
         h *
@@ -600,7 +691,12 @@ export function grow(input = {}) {
             ? 0.55 + 0.12 * r()
             : 0.81 + 0.09 * r())
       delta.x += h * p.lean
-      leaders.push(limb(at(trunk, 0.017), delta, p.radius * 0.79, 24, 16, 1, -0.038, acai ? 0.78 : 0))
+      if (quadrijuga) {
+        // Unequal low forks keep the reddish stems visible below the crowns.
+        delta.multiplyScalar(0.78 + 0.4 * rng())
+        leaders.push(limb(at(trunk, 0.095 + 0.22 * rng()), delta, p.radius * 0.8, 22, 15, 1, -0.048))
+      } else
+        leaders.push(limb(at(trunk, 0.017), delta, p.radius * 0.79, 24, 16, 1, -0.038, acai ? 0.78 : 0))
     }
   }
   if (doum) {
@@ -646,6 +742,18 @@ export function grow(input = {}) {
     axis = new V(),
     across = new V()
   const profile = foliageProfile(p)
+  const conifer = profile.spruce ?? profile.pine ?? profile.branchlet
+  const pineShoots = !!profile.pine
+  const nativeBoughs = conifer && (p.leafSource === 'native' || p.leafSource === p.species)
+  const sprig = conifer && p.arrangement === 'native' && shootLayout(p, profile, axis, across, j)
+  const tiers =
+    nativeBoughs &&
+    (profile.spruce || spruce || larch || redwood || bald) &&
+    !crownForm?.tiers &&
+    branchTiers(p)
+  const shootNormal = new V(),
+    shootU = new V(),
+    shootV = new V()
   const tipSpray = profile.tipSpray
   const width =
     profile.width ??
@@ -685,23 +793,29 @@ export function grow(input = {}) {
       silk: 0.41,
     }[p.shape]
   const reproductive = p.development === undefined || p.development > 0.16
-  const fruit = p.shape === 'apple' || p.shape === 'citrus'
+  const extra = customOrgan(p)
+  const organ = organShape(p)
+  const fruit = !extra && (organ === 'apple' || organ === 'citrus')
   const plumes =
-    p.shape === 'rhododendron' ||
-    p.shape === 'wattle' ||
-    p.shape === 'firebush' ||
-    p.shape === 'silk' ||
-    p.shape === 'brush'
+    p.organ === 'native' &&
+    (p.shape === 'rhododendron' ||
+      p.shape === 'wattle' ||
+      p.shape === 'firebush' ||
+      p.shape === 'silk' ||
+      p.shape === 'brush')
   const mixedFlowers =
-    (bush && p.shape === 'bloom') || fruit || p.shape === 'redbud' || p.shape === 'raceme'
+    extra ||
+    (p.organ === 'native' &&
+      ((bush && p.shape === 'bloom') || fruit || p.shape === 'redbud' || p.shape === 'raceme'))
   // Large fan leaves need curved ribs even in Balanced mode. Sample the
   // pleated tile as a radial grid with a short petiole at its centre.
   const detail = isTreeMesh(p)
-  const curvedFans = fanPalm && p.shape === 'pleated'
+  const curvedFans = fanPalm && p.shape === 'pleated' && !extra
   const ribs = rows === 3 ? 96 : 48
   const fanRows = rows === 3 ? 9 : 6
   function fanBlade(base, dir, side, size, shade) {
     attachBlade(base)
+    placements.add(base, dir, side, 1.52 * size, 0.87 * size)
     const normal = side.clone().cross(dir).normalize()
     const variant = leaves % (detail ? 3 : 4)
     const tint = 1 + 0.22 * j() * p.variation
@@ -742,7 +856,10 @@ export function grow(input = {}) {
     }
     leaves++
   }
-  const bloom = p.shape === 'bloom'
+  const bloom = p.organ === 'native' && p.shape === 'bloom'
+  const flowerShape = ['flame', 'magnolia', 'floss'].includes(p.shape)
+  const organAtlas = mixedFlowers || plumes || bloom || flowerShape
+  const organRand = random(p.seed + 4127)
   function blade(
     base,
     dir,
@@ -754,31 +871,52 @@ export function grow(input = {}) {
     blossom = false,
     flowerTile = leaves % 2,
   ) {
-    if (blossom && !reproductive) return
+    if (blossom && (!reproductive || p.organ !== 'native')) return
+    if (extra && reproductive && organRand() < p.organDensity) {
+      blossom = true
+      w = p.organ === 'cone' ? 0.294 : 0.5
+      size *= p.organSize
+      if (p.organ !== 'flower') {
+        dir = dir.clone().multiplyScalar(0.31).addScaledVector(up, -1).normalize()
+        side = side.clone().addScaledVector(dir, -side.dot(dir)).normalize()
+      }
+    }
+    if (!blossom && profile.juvenile && profile.youth) {
+      dir = dir
+        .clone()
+        .addScaledVector(up, -profile.youth * 1.38)
+        .normalize()
+      size *= 1 + 1.18 * profile.youth
+    }
     attachBlade(base)
     end.copy(base).addScaledVector(dir, size * 0.58)
     const n = smoothNormal
-      .copy(end)
-      .sub(cluster)
-      .normalize()
-      .addScaledVector(up, 0.65)
-      .addScaledVector(dir, 0.32)
-      .normalize()
-    const shade = (0.945 + j() * 0.22) * tint,
-      ratio = (leafRand() * 0.63 + 0.06) * p.variation
+    const twig = conifer && !blossom
+    if (twig) {
+      shootNormal.crossVectors(side, dir).normalize()
+      n.copy(shootNormal)
+        .multiplyScalar(0.43)
+        .addScaledVector(up, 0.77)
+        .addScaledVector(dir, 0.29)
+        .normalize()
+    } else {
+      n.copy(end)
+        .sub(cluster)
+        .normalize()
+        .addScaledVector(up, 0.65)
+        .addScaledVector(dir, 0.32)
+        .normalize()
+    }
+    const shade = (0.945 + j() * (twig ? 0.074 : 0.22)) * tint,
+      ratio = (twig ? 0.25 + leafRand() * 0.23 : leafRand() * 0.63 + 0.06) * p.variation
     color.copy(leafColor).lerp(tipColor, ratio)
     for (const c of ['r', 'g', 'b'])
-      color[c] =
-        bloom ||
-        p.shape === 'flame' ||
-        p.shape === 'magnolia' ||
-        p.shape === 'floss' ||
-        mixedFlowers ||
-        plumes
-          ? shade * (1 + (ratio - 0.3) * 0.45)
-          : min(4.2, color[c] / max(0.012, leafColor[c] * 0.7 + tipColor[c] * 0.3)) * shade
+      color[c] = organAtlas
+        ? shade * (1 + (ratio - 0.3) * 0.45)
+        : min(4.2, color[c] / max(0.012, leafColor[c] * 0.7 + tipColor[c] * 0.3)) * shade
     const b = foliage.count
-    const curl = j() * 0.12 + 0.085
+    const roll = leafRand()
+    const curl = (roll * 2 - 1) * 0.12 + 0.085
     let variant = mixedFlowers || plumes ? (blossom ? 2 + flowerTile : leaves % 2) : leaves % 4
     if (canes) variant = blossom ? 2 : leaves % 2
     if (bloom && !bush && !canes) {
@@ -786,14 +924,16 @@ export function grow(input = {}) {
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) w = 0.52
     }
-    if (p.shape === 'flame' || p.shape === 'magnolia' || p.shape === 'floss') {
+    if (p.organ === 'native' && flowerShape) {
       // Blossoms concentrate on outer, sunlit shoots.
       const flower =
         leafRand() < (p.shape === 'magnolia' ? (tint > 1.03 ? 0.23 : 0.035) : tint > 1.02 ? 0.67 : 0.16)
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) size *= p.shape === 'magnolia' ? 1.23 : 0.83
     }
-    if (!reproductive && (bloom || ['flame', 'magnolia', 'floss'].includes(p.shape))) variant %= 2
+    if (!reproductive && (bloom || flowerShape)) variant %= 2
+    if (p.organ === 'none') variant %= 2
+    if (twig) variant = Math.floor(roll * (extra || p.organ === 'none' ? 2 : detail ? 3 : 4))
     if (detail && variant === 3) variant = 2
     const spec = nativeLeaf(p)
     if (spec && !blossom) {
@@ -813,6 +953,17 @@ export function grow(input = {}) {
         color.b *= 1 - .09 * warmth
       }
     }
+
+    const organTile = variant >= 2 && organAtlas && p.organ === 'native'
+    placements.add(
+      base,
+      dir,
+      side,
+      size * w * 2,
+      size,
+      blossom || organTile ? 'organ' : twig ? 'shoot' : 'leaf',
+    )
+
     // The crease, rachis and leaf tip remain connected to the supporting twig.
     for (let row = 0; row < rows; row++)
       for (let x = -1; x <= 1; x++) {
@@ -820,11 +971,26 @@ export function grow(input = {}) {
         pt.copy(base)
           .addScaledVector(dir, size * y)
           .addScaledVector(side, size * w * x)
-        pt.y +=
-          size * (Math.abs(x) * w * (0.21 + 0.1 * y) - y * curl + sin(PI * y) * (0.087 + curl * 0.22))
+        if (twig) {
+          // Fold the two flanks about the shoot. Even the single-quad LOD
+          // interpolates to the twig attachment at the centre of the base.
+          const lift = w * y * (Math.abs(x) * (0.32 + p.leafFold + p.leafCup * y) + p.leafTwist * x)
+          pt.addScaledVector(shootNormal, size * (lift - p.leafCurl * y * y))
+        } else if (!blossom) {
+          const lift =
+            w * (p.leafFold * Math.abs(x) + p.leafCup * x * x * (0.5 + y) + p.leafTwist * x * y) -
+            p.leafCurl * y * y
+          pt.addScaledVector(n, lift * size)
+        }
+        if (!twig)
+          pt.y +=
+            size * (Math.abs(x) * w * (0.21 + 0.1 * y) - y * curl + sin(PI * y) * (0.087 + curl * 0.22))
         fold
           .copy(n)
-          .addScaledVector(side, x * 0.41)
+          .addScaledVector(
+            side,
+            x * ((twig ? 0.29 : 0.41) + p.leafFold + p.leafCup * y) + p.leafTwist * y,
+          )
           .addScaledVector(dir, (y - 0.5) * 0.38)
           .normalize()
         foliage.vertex(
@@ -845,21 +1011,85 @@ export function grow(input = {}) {
   const sprayBase = new V(),
     tangent = new V()
   function spray(line, cluster, tint, multiplier = 1) {
-    const count = Math.round(p.density * (spruce ? 9 : oak ? 19 : 17) * multiplier * (1 + j() * 0.25))
+    const count = Math.round(
+      (p.density / p.leafSpacing) *
+        (nativeBoughs && (giant || dawn)
+          ? 13
+          : (nativeBoughs && (larch || redwood || bald)) || spruce
+            ? 9
+            : oak
+              ? 19
+              : 17) *
+        multiplier *
+        (1 + j() * 0.25),
+    )
     const phase = leafRand() * 6.28
+    const group =
+      p.arrangement === 'opposite'
+        ? 2
+        : p.arrangement === 'whorled'
+          ? p.whorlSize
+          : p.arrangement === 'native' && ginkgo && p.shape === 'fan'
+            ? 4
+            : 1
     const link = { id: paths.get(line), t: 0 }
     origins.set(sprayBase, link)
     tangent.copy(line.at(-1)).sub(line[0]).normalize()
-    const localTint = tint * (1 + j() * 0.21)
+    if (sprig) sprig.start(line, tangent, phase)
+    else if (conifer) {
+      shootU.crossVectors(tangent, Math.abs(tangent.y) > 0.95 ? forward : up).normalize()
+      shootV.crossVectors(tangent, shootU)
+    }
+    const localTint = tint * (1 + j() * (conifer ? 0.09 : 0.21))
+    const first = tipSpray ? 0.68 : sprig && pineShoots ? 0.24 : 0.045
     for (let i = 0; i < count; i++) {
       // Longleaf needles concentrate in terminal tufts, leaving the lower shoot bare.
-      const along = i + leafRand()
-      const t = tipSpray ? 0.68 + (0.32 * along) / count : 0.045 + (0.955 * along) / count
+      const along =
+        group === 1 ? i + leafRand() : ((Math.floor(i / group) + 0.5) * count) / Math.ceil(count / group)
+      const t = sprig && i === count - 1 ? 1 : first + ((1 - first) * along) / count
       const s = t * (line.length - 1),
-        k = Math.floor(s)
+        k = min(line.length - 2, Math.floor(s))
       link.t = t
       sprayBase.copy(line[k]).lerp(line[k + 1], s - k)
-      const a = (willow ? i * PI : i * 2.39996) + phase + j() * 0.45
+      if (sprig) {
+        const size = sprig.place(k, i, t)
+        blade(
+          sprayBase,
+          axis,
+          across,
+          size,
+          cluster,
+          localTint * (0.91 + 0.16 * t),
+          width * conifer.aspect,
+        )
+        continue
+      }
+      const a =
+        group > 1
+          ? phase + Math.floor(i / group) * PI * 0.5 + ((i % group) * 2 * PI) / group
+          : (p.arrangement === 'alternate' || (p.arrangement === 'native' && willow)
+              ? i * PI
+              : i * 2.39996) +
+            phase +
+            j() * (p.arrangement === 'native' ? 0.45 : 0.072)
+      if (conifer) {
+        // Honour explicit spiral, opposite and whorled arrangements.
+        axis
+          .copy(tangent)
+          .multiplyScalar(0.6 + 0.23 * j() + 0.45 * t)
+          .addScaledVector(shootU, cos(a) * 0.8)
+          .addScaledVector(shootV, sin(a) * 0.8)
+        axis.y -= p.droop * (1 - t * 0.54)
+        axis.normalize()
+        across.copy(shootU).multiplyScalar(-sin(a)).addScaledVector(shootV, cos(a))
+        across
+          .addScaledVector(axis, -across.dot(axis))
+          .normalize()
+          .applyAxisAngle(axis, j() * 0.79)
+        const size = shootLength(p, conifer) * (1 + j() * 0.14)
+        blade(sprayBase, axis, across, size, cluster, localTint, width * conifer.aspect)
+        continue
+      }
       axis
         .set(cos(a), j() * 0.74 + 0.39 - p.droop, sin(a))
         .addScaledVector(tangent, willow ? 1.15 : 0.47)
@@ -872,7 +1102,7 @@ export function grow(input = {}) {
         (bush
           ? p.species === 'Mānuka'
             ? 2.6
-            : p.species === 'Common Heather' || p.species === 'Rosemary'
+            : p.species === 'Common Heather' || p.species === 'Rosemary' || p.species === 'Aak'
               ? 2.25
               : 1.56
           : 1) *
@@ -1040,7 +1270,8 @@ export function grow(input = {}) {
             )
             twig.y = h * (0.025 + 0.015 * r())
             const tip = limb(at(line, turn === 0 ? 1 : 0.7), twig, p.radius * 0.022, 3, 3, 3, -0.095)
-            scales(tip, 0.82 + 0.36 * f)
+            if (conifer) spray(tip, tip[0], 0.82 + 0.36 * f)
+            else scales(tip, 0.82 + 0.36 * f)
           }
         } else spray(line, origin, 0.78 + 0.32 * f, 1.15 - 0.4 * t)
       }
@@ -1148,7 +1379,7 @@ export function grow(input = {}) {
       leafRand = random(p.seed + 104729 * (i + 1) + 893)
     }
     const u = (i + 0.5 + r() * 0.32) / p.branches,
-      a = i * 2.39996 + offset + r() * 0.44
+      a = tiers ? tiers[i].angle + offset + r() * 0.22 : i * 2.39996 + offset + r() * 0.44
     if (canes) {
       cane(p, trunk, i, a, { at, limb, blade, r, j })
       continue
@@ -1282,6 +1513,44 @@ export function grow(input = {}) {
       dragonBranch(at(trunk, p.start + (0.986 - p.start) * u), a, u)
       continue
     }
+    if (waxPalm) {
+      // The newest spear leaves rise at the centre. Older fronds arch
+      // outwards from a tight crown and carry two ranks of hanging pinnae.
+      const origin = at(trunk, 0.976 + 0.024 * u)
+      const elevation = (u - 0.38) * 2.25 + (p.lift - 0.5) * 0.9 + r() * 0.12
+      const reach = h * p.spread * (1.02 + 0.08 * r() - 0.18 * u)
+      const step = radial(a).multiplyScalar(reach * cos(elevation))
+      step.y = reach * sin(elevation)
+      const rachis = limb(
+        origin,
+        step,
+        p.radius * 0.24,
+        22,
+        7,
+        1,
+        (0.1 + 0.32 * p.droop) * (1 - 0.75 * u),
+      )
+      const pairs = Math.round(p.density * (42 + 3 * p.forks))
+      for (let m = 0; m < pairs; m++) {
+        for (const side of [-1, 1]) {
+          const t = 0.105 + (0.89 * (m + leafRand())) / pairs
+          const dir = radial(a + side * (1.49 - 0.91 * t))
+            .addScaledVector(up, u * 1.1 - 1.72 * p.droop - t * 0.3 + j() * 0.19)
+            .normalize()
+          const length = scale * p.leafSize * (0.63 + 2.67 * sin(PI * t) ** 0.63) * (1 + j() * 0.13)
+          blade(
+            at(rachis, t),
+            dir,
+            radial(a).addScaledVector(up, 0.19),
+            length,
+            origin,
+            0.77 + 0.35 * u,
+            width,
+          )
+        }
+      }
+      continue
+    }
     if (palm) {
       const length = h * p.spread * (1.04 - 0.49 * u) * (0.89 + 0.17 * r())
       const origin = at(leaders[i % leaders.length], 0.914 + 0.086 * u)
@@ -1323,16 +1592,21 @@ export function grow(input = {}) {
         }
       continue
     }
-    const tier = crownForm?.tiers
-      ? (Math.floor(u * crownForm.tiers) + 0.45 + 0.17 * r()) / crownForm.tiers
-      : kapok
-        ? (Math.floor(u * 4) + 0.4 + 0.15 * r()) / 4
-        : layered
-          ? (Math.floor(u * 6) + 0.46 + r() * 0.14) / 6
-          : u
+    const tier = tiers
+      ? tiers[i].t
+      : crownForm?.tiers
+        ? (Math.floor(u * crownForm.tiers) + 0.45 + 0.17 * r()) / crownForm.tiers
+        : kapok
+          ? (Math.floor(u * 4) + 0.4 + 0.15 * r()) / 4
+          : layered
+            ? (Math.floor(u * 6) + 0.46 + r() * 0.14) / 6
+            : u
+    // Keep lateral branches between whorls instead of stacking all
+    // attachments at the same height and leaving bare rings of trunk.
+    const level = nativeBoughs ? u + (tier - u) * (tiers ? 0.2 : 0.26) : tier
     const t = grandidier
         ? 0.74 + 0.21 * p.start + u * (0.25 - 0.21 * p.start)
-        : p.start + (0.986 - p.start) * tier,
+        : p.start + (0.986 - p.start) * level,
       base = at(leaders[i % leaders.length], t)
     let profile = spruce ? pow(1 - u, 0.82) : pow(1 - u, oak ? 0.3 : 0.47) * (0.84 + 0.27 * sin(u * PI))
     if (grandidier) profile = 1 - 0.57 * u
@@ -1348,7 +1622,8 @@ export function grow(input = {}) {
     if (seaGrape || ghaf) profile = 1.16 - 0.76 * u
     if (snow || alder) profile = (snow ? 0.83 : 0.68) * pow(1 - u, 0.48)
     if (jack) profile = pow(1 - u, 0.42)
-    if (birch) profile = pow(1 - u, 0.48) * 0.73
+    if (birch) profile = pow(1 - u, 0.52) * (0.57 + 0.28 * sin(PI * u))
+    if (silverBirch) profile = pow(1 - u, 0.47) * (0.68 + 0.45 * sin(PI * u))
     if (tulip) profile = pow(1 - u, 0.43) * (0.64 + 0.43 * sin(PI * u))
     if (oak) profile = pow(1 - u, 0.43) * (0.99 + 0.195 * sin(PI * u))
     if (cypress) profile = 0.76 * pow(1 - u, 0.45)
@@ -1359,7 +1634,8 @@ export function grow(input = {}) {
     if (baobab) profile = 0.86 - 0.54 * u
     if (olive) profile = 0.9 - 0.55 * u
     if (poinciana || banyan) profile = 1 - 0.74 * u
-    if (redwood) profile = pow(1 - u, 0.75)
+    if (redwood) profile = pow(1 - u, 0.59) * (0.81 + 0.29 * sin(PI * u))
+    if (bald) profile = pow(1 - u, 0.58) * (0.79 + 0.33 * sin(PI * u))
     if (ginkgo) profile = (0.65 + 0.41 * sin(PI * u)) * pow(1 - u, 0.52)
     if (bald) profile = pow(1 - u, 0.7)
     if (p.species === 'Sweetgum') profile = pow(1 - u, 0.75)
@@ -1370,15 +1646,17 @@ export function grow(input = {}) {
     if (deodar) profile = pow(1 - u, 0.74)
     if (stone) profile = 1.04 - 0.71 * u
     if (rainbow) profile = pow(1 - u, 0.39) * (0.89 + 0.28 * sin(PI * u))
-    if (aspen) profile = (0.63 + 0.57 * sin(PI * u)) * pow(1 - u, 0.32)
+    if (aspen) profile = (0.88 + 0.55 * sin(PI * u)) * pow(1 - u, 0.43)
     if (kapok) profile = 1.17 - 0.91 * tier
     if (mangrove || redbud || chain) profile = 0.98 - 0.64 * u
-    if (larch) profile = pow(1 - u, 0.74)
+    if (larch) profile = pow(1 - u, p.species === 'Tamarack' ? 0.79 : 0.67)
     if (beech) profile = 0.58 + 0.49 * sin(PI * (u + 0.05)) - 0.39 * u
     if (p.species === 'Mango') profile = (0.98 + 0.22 * sin(PI * u)) * (1 - 0.57 * u)
     if (p.species === 'Black Tupelo') profile = pow(1 - u, 0.61) * (0.79 + 0.41 * sin(PI * u))
     if (p.species === 'Tawa') profile = 0.37 + 0.67 * pow(sin(PI * (0.1 + 0.89 * u)), 0.68)
     if (crownForm) profile = branchReach(crownForm, u)
+    if (riverBirch) profile *= 0.76
+    if (broadleaf) profile *= broadleaf.lower + (broadleaf.upper - broadleaf.lower) * u
     const reach = h * p.spread * profile * (0.87 + (0.11 + 0.28 * p.irregularity) * r())
     let rise =
       spruce || cedar
@@ -1405,12 +1683,30 @@ export function grow(input = {}) {
       rise = (h * ((banyan ? 0.44 : 0.62) + u * 0.29) - base.y) * (0.47 + p.lift + 0.09 * r())
     if (redwood || bald) rise = h * (0.021 + (p.lift - 0.23) * 0.19 + 0.02 * r() + 0.038 * u ** 18)
     if (fig || marula || cork || floss) rise = (h - base.y) * (p.lift * (0.52 + 0.72 * u) + 0.17 * r())
+    if (cork || olive || palo || argan) {
+      // Smaller trees fill the space above the first low fork unevenly.
+      rise += (h - base.y) * (0.125 * (1 - u) + 0.068 * sin(a * 3.0))
+    }
     if (layered && (whitePine || blackPine || deodar))
       rise = h * (0.026 + 0.18 * (p.lift - 0.31) + 0.043 * r())
     if (stone) rise = (h * (0.77 + u * 0.15) - base.y) * (p.lift + 0.46)
     if (kapok) rise = h * (0.05 + 0.08 * tier + 0.21 * (p.lift - 0.53) + 0.04 * r())
-    if (larch) rise = h * (0.024 + 0.17 * (p.lift - 0.25) + 0.026 * r())
+    if (larch) rise = h * (0.021 + 0.17 * (p.lift - 0.25) + 0.024 * r() + 0.026 * u)
+    if (dawn) rise = h * (0.034 + 0.16 * (p.lift - 0.4) + 0.041 * u + 0.012 * r())
+    if (giant) rise = h * (0.007 + 0.17 * (p.lift - 0.34) + 0.097 * u + 0.014 * r())
     if (mangrove || redbud || chain) rise = (h - base.y) * (p.lift * (0.66 + 0.51 * u) + 0.13 * r())
+    if (babul) {
+      // Form a rising dome. The outermost boughs finish below the central leader.
+      rise = (h * (0.405 + 0.56 * u + r() * 0.043) - base.y) * (0.68 + p.lift)
+    }
+    if (jujube || hingot) rise = (h * (0.34 + 0.6 * u + r() * 0.087) - base.y) * (0.57 + p.lift)
+    if (p.species === 'Andean Oak')
+      rise = (h * (0.186 + 0.72 * u + 0.058 * r()) - base.y) * (0.43 + p.lift)
+    if (silverBirch) rise = (h - base.y) * (p.lift * (0.54 + 0.36 * u) + 0.145 * r())
+    if (birch) rise = (h - base.y) * (p.lift * (0.39 + 0.35 * u) + 0.077 * r())
+    if (aspen) rise = (h - base.y) * (0.38 * p.lift + 0.22 * u + 0.086 * r())
+    if (ginkgo) rise = (h - base.y) * (0.41 * p.lift + 0.047 * r() + 0.29 * u)
+    if (quadrijuga) rise = (h * (0.64 + 0.29 * u + 0.105 * r()) - base.y) * (0.47 + p.lift)
     // Preserve branch indices and random draws as the crown fills out. Stagger
     // expansion of the laterals instead of rerolling every fork each birthday.
     const expansion = p.growth ? 0.33 + 0.67 * min(1, max(0, p.development * 2.15 + 0.54 - rank)) : 1
@@ -1419,7 +1715,8 @@ export function grow(input = {}) {
     const d = radial(a)
       .multiplyScalar(reach * (umbrella ? 0.96 : 0.77))
       .addScaledVector(up, rise * (umbrella ? 0.97 : 0.83))
-    if (mountainBirch || andean || bristle || seaGrape) d.x += reach * (mountainBirch ? 0.48 : 0.3)
+    if (mountainBirch || (andean && !quadrijuga) || bristle || seaGrape)
+      d.x += reach * (mountainBirch ? 0.48 : 0.3)
     if (snow || lenga) d.x += reach * (snow ? 0.43 : 0.58)
     if (swept || blackPine) d.x += reach * (blackPine ? 0.36 : 0.56)
     if (p.growth) {
@@ -1434,7 +1731,9 @@ export function grow(input = {}) {
       (grandidier ? 0.46 - 0.2 * u : 0.48 - 0.405 * u) *
       (spruce || redwood ? 0.44 : gum || oak ? 1.04 : 1)
     let arch
-    if (crownForm) arch = crownForm.arch * (1 - 0.55 * u) + 0.027 * r()
+    if (silverBirch) arch = 0.13 + 0.16 * (1 - u) * p.droop
+    else if (ginkgo) arch = -0.093 * (1 - u)
+    else if (crownForm) arch = crownForm.arch * (1 - 0.55 * u) + 0.027 * r()
     else if (stone || kapok || larch || patula) arch = -0.12
     else if (chain) arch = 0.18
     else if (spruce || redwood) arch = -0.09
@@ -1451,7 +1750,7 @@ export function grow(input = {}) {
       limb(at(main, 0.68), prong, radius * 0.38, 7, 6, 2, -0.07)
       continue
     }
-    if (p.shape === 'redbud') flowers(main, base, 1.19)
+    if (organ === 'redbud') flowers(main, base, 1.19)
     if (loopRoot && u < 0.38) {
       const start = at(main, 0.63)
       const step = radial(a).multiplyScalar(0.16 * h)
@@ -1496,7 +1795,15 @@ export function grow(input = {}) {
               ? 0.35
               : 0.17
       const anchor = at(main, begin + (1 - begin) * v)
-      const phi = a + (f % 2 === 0 ? -1 : 1) * (0.32 + (1 - v) * 1.19 + r() * 0.35)
+      // The last fork continues the parent axis. The others grow out to either side.
+      const phi =
+        a +
+        (f % 2 === 0 ? -1 : 1) *
+          (nativeBoughs
+            ? f === p.forks - 1
+              ? r() * 0.12
+              : 0.48 + (1 - v) * 0.82 + r() * 0.21
+            : 0.32 + (1 - v) * 1.19 + r() * 0.35)
       const extension =
         (spruce
           ? h * (0.012 + 0.096 * (1 - u))
@@ -1507,8 +1814,20 @@ export function grow(input = {}) {
       const forkDir = radial(phi).multiplyScalar(extension * (spruce ? 1 : p.spread < 0.2 ? 0.42 : 0.87))
       forkDir.y = extension * (spruce ? 0.1 + r() * 0.18 : 0.47 + p.lift * 0.55 + r() * 0.52)
       if (crownForm) forkDir.y *= crownForm.forkLift
+      if (broadleaf) forkDir.y *= broadleaf.fork + (1 - broadleaf.fork) * u * v
+      if (silverBirch) forkDir.y *= 0.89 - 0.81 * v * p.droop
+      if (aspen || birch) forkDir.y *= 0.69
+      if (mountainBirch) {
+        forkDir.x += extension * 0.32
+        forkDir.y *= 0.57 + 0.36 * v
+      }
+      if (ginkgo) forkDir.y *= 0.37 + 0.71 * v
+      if (nativeBoughs && spruce)
+        forkDir.y += extension * (0.26 * v - 0.26 + 0.24 * sin(8 * f + a * 1.43))
       if (oak) forkDir.y = extension * (0.15 + 0.68 * u + 0.54 * r() * 0.95 + 0.17 * sin(v * PI))
       if (layered || redwood || bald || larch || swiss || patula) forkDir.y *= 0.29
+      if (larch) forkDir.y += extension * (0.15 * u - 0.24 * p.droop * (1 - v))
+      if (giant) forkDir.y += extension * (0.32 * v - 0.19 * (1 - u))
       if (silk) forkDir.y = h * (0.72 + u * 0.18 + 0.031 * r()) - anchor.y
       if (grandidier) forkDir.y = h * (0.916 + 0.046 * u + 0.031 * r()) - anchor.y
       if (kauri || brazil || tualang || guanacaste)
@@ -1531,12 +1850,25 @@ export function grow(input = {}) {
         2,
         willow ? 0.23 : -0.047 + r() * 0.13,
       )
+      if (babul || hingot || jujube) {
+        // Babul has two pale stipular spines at each node. Hingot bears
+        // solitary green spines and the jujube has short woody thorns.
+        const len = h * (babul ? 0.009 : hingot ? 0.013 : 0.006)
+        for (let n = 0; n < 3; n++) {
+          const node = at(branch, 0.33 + n * 0.24)
+          for (const sign of babul ? [-1, 1] : [1]) {
+            const spine = radial(phi + sign * (1.15 + 0.16 * r()))
+            spine.y = 0.3 + 0.5 * r()
+            limb(node, spine.multiplyScalar(len), len * 0.052, 2, 4, 3, 0, 0, babul)
+          }
+        }
+      }
       const cluster = at(branch, 0.59),
         light = 0.68 + 0.39 * rng() + 0.27 * u
       // Fruit uses the same atlas layout but grows once per fruiting shoot.
       // A flower whorl here would scatter extra fruit images around each node.
       if (mixedFlowers && !fruit) flowers(branch, cluster, light + 0.18)
-      const shoots = spruce || larch ? 4 : willow ? 5 : oak ? 9 : 6
+      const shoots = giant || dawn ? 6 : spruce || larch ? 4 : willow ? 5 : oak ? 9 : 6
       for (let m = 0; m < shoots; m++) {
         if (p.growth) {
           if (1 - (m + 1) / shoots > 0.2 + p.development * 1.6) continue
@@ -1544,9 +1876,24 @@ export function grow(input = {}) {
           rng = random(bud)
           leafRand = random(bud + 893)
         }
-        const q = (m + 0.88 + r() * 0.115) / shoots,
-          origin = at(branch, q)
-        const heading = phi + (m % 2 ? -1 : 1) * (1.2 + r() * 0.95)
+        // Pine candles emerge together from buds near a year's end.
+        // Keep a distinct tip and offset each lateral along the same node.
+        const along = (m + 0.88 + r() * 0.115) / shoots
+        const q =
+          nativeBoughs && pineShoots
+            ? m === shoots - 1
+              ? 1
+              : 0.38 * along + (0.62 * (Math.floor(m / 2) + 0.76)) / Math.ceil(shoots / 2)
+            : along
+        const origin = at(branch, q)
+        const heading =
+          phi +
+          (m % 2 ? -1 : 1) *
+            (nativeBoughs
+              ? m === shoots - 1
+                ? r() * 0.12
+                : 0.62 + 0.46 * (1 - q) + r() * 0.25
+              : 1.2 + r() * 0.95)
         const len =
           (0.029 * h + 0.28 * extension) *
           (1 + 0.42 * r()) *
@@ -1559,15 +1906,34 @@ export function grow(input = {}) {
                 : 1)
         const step = radial(heading).multiplyScalar(len * (p.spread < 0.2 ? 0.56 : 1))
         step.y = len * (0.48 + 0.8 * r() - p.droop * 1.8) * (layered || umbrella ? 0.38 : 1)
+        if (nativeBoughs) {
+          step.y *= 0.73
+          step.y += len * (0.21 * q - (pineShoots ? 0 : 0.19))
+        }
         if (patula) step.y = -h * p.droop * (0.026 + 0.134 * rng()) * (1 - 0.77 * u)
         if (p.species === 'Norway Spruce') step.y -= len * (0.77 - 0.61 * v)
         if (deodar) step.y -= len * (0.36 + v * 0.47)
         if (blackPine) step.x += len * 0.51
         if (tualang || guanacaste || grandidier || silk || stone || kapok) step.y *= 0.47
         if (larch) step.y = len * (0.31 - p.droop * (1.85 - 1.73 * v) + r() * 0.41)
+        if (silverBirch) {
+          step.multiplyScalar(0.68)
+          step.y = len * (0.39 * u + 0.47 * r() - p.droop * (0.46 + 2.48 * v * q))
+        }
+        if (paperBirch || himalayan) step.y -= len * p.droop * 0.31 * v
+        if (aspen) step.y -= len * 0.16
+        if (mountainBirch) {
+          step.x += len * 0.38
+          step.y += len * 0.47 * q
+        }
+        if (broadleaf) step.y += len * broadleaf.tip * (0.38 + 0.62 * v) * (1 - 0.63 * u)
         if (chain) step.y -= 0.3 * len
-        if (bald || redwood) step.y -= len * 0.22
+        if (bald || redwood) step.y -= len * (0.31 - 0.21 * q)
+        if (dawn) step.y = len * (0.56 * q - 0.9 * p.droop + 0.17 * u + 0.68 * r())
+        if (giant) step.y += len * (0.48 * q - 0.55 * (1 - u))
         if (oak) step.y += len * (u * 0.39 - 0.175)
+        if (jujube || hingot)
+          step.y -= Math.min(origin.y * 0.6, h * p.droop * (0.035 + rng() * 0.15) * (1 - u))
         if (swept) step.x += len * 0.64
         if (willow) {
           step.y = -min(origin.y * 0.91, h * p.droop * (0.17 + 0.4 * rng()) * (0.5 + 0.52 * q))
@@ -1576,14 +1942,17 @@ export function grow(input = {}) {
           step.x *= 0.48
           step.z *= 0.48
         }
+        // A branching shoot carries foliage right to its end.
+        // Leave a woody tip instead of tapering this support to a point.
         const shoot = limb(
           origin,
           step,
-          max(0.0011 * scale, radius * 0.061),
-          willow ? 8 : 3,
+          max(conifer ? 0.009 * min(1, h / 13) : 0.0011 * scale, radius * 0.061),
+          willow || silverBirch ? 8 : 3,
           3,
           3,
-          willow ? 0.024 : 0.16,
+          willow ? 0.024 : silverBirch ? 0.21 : nativeBoughs ? -0.055 : 0.16,
+          conifer ? 0.49 : 0,
         )
         spray(shoot, cluster, light, tipSpray ? 0.59 : willow ? 1.86 : p.shape === 'redbud' ? 0.32 : 1)
         if (fruit && leafRand() < p.density * (p.shape === 'citrus' ? 0.26 : 0.19)) {
@@ -1594,9 +1963,26 @@ export function grow(input = {}) {
           for (const angle of [az, az + PI / 2])
             blade(top, dir, radial(angle), size, cluster, light + 0.42, 0.49, true)
         }
-        if (plumes && leafRand() < (p.shape === 'silk' ? 0.72 : 0.95))
+        if (babul && p.shape === 'wattle' && plumes) {
+          if (p.density && leafRand() < 0.38 * p.density) {
+            const tip = shoot.at(-1)
+            const size = h * 0.0065 * (1 + 0.24 * j())
+            const direction = radial(heading).addScaledVector(up, 0.75).normalize()
+            for (let k = 0; k < (detail ? 1 : 2); k++)
+              blade(
+                tip,
+                direction,
+                radial(heading + PI / 2).applyAxisAngle(direction, (k * PI) / 2),
+                size,
+                cluster,
+                light + 0.42,
+                0.34,
+                true,
+              )
+          }
+        } else if (plumes && leafRand() < (p.shape === 'silk' ? 0.72 : 0.95))
           plume(shoot.at(-1), cluster, light + 0.42)
-        if (p.shape === 'redbud' || (p.shape === 'raceme' && m % 2 === 0))
+        if (organ === 'redbud' || (organ === 'raceme' && m % 2 === 0))
           flowers(shoot, cluster, light + 0.2)
       }
     }
@@ -1619,6 +2005,7 @@ export function grow(input = {}) {
       }
   const detailData =
     detail && leaves ? detailCanopy(p, foliage, leaves, bladeStride / 3, Batch, regions) : null
+  const strips = peelBark(p, wood, grids, branches)
   for (const batch of [wood, foliage])
     for (let i = 0; i < batch.count * 3; i += 3) {
       const ao = 0.18 + 0.82 * Math.exp(-vox[index(batch.pos, i)] * 1.28)
@@ -1631,12 +2018,21 @@ export function grow(input = {}) {
   for (let i = 0; i < joints.length; i += 4)
     joint.setXYZ(joints[i], joints[i + 1], joints[i + 2], joints[i + 3])
   trunkMesh.setAttribute('joint', joint)
+  const age = new Float32Array(wood.count)
+  for (let i = 0; i < skin.length; i++) age[i] = skin[i] ?? 0
+  trunkMesh.setAttribute('youngSkin', new T.BufferAttribute(age, 1))
+  if (strips) trunkMesh.userData.peelStrips = strips
   trunkMesh.userData.barkFocus = barkFocus
   if (forkFocus) trunkMesh.userData.forkFocus = forkFocus
   const crown = foliage.geometry()
+  crown.leafFrames = placements.finish()
   crown.rigLinks = Float32Array.from(blades)
   if (regions.length) crown.rigDetails = Uint32Array.from(regions)
   if (detailData) crown.userData = detailData
+  if (conifer) crown.userData.coniferShoots = true
+  if (bush?.anchorShoots || waxPalm || quadrijuga || p.species === 'Andean Oak')
+    crown.userData.anchorShoots = true
+  if (waxPalm) crown.userData.pairedLeaflets = true
   deposit(p, trunkMesh, false)
   deposit(p, crown, true)
   if (p.habit === 'uprooted') topple(p, trunkMesh, crown)

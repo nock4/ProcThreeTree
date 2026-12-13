@@ -1,3 +1,4 @@
+import { geometryKeys, leafMapKeys, barkMapKeys } from '../src/designer.js'
 import { conditionMaterial } from '../src/conditions.js'
 import { growthParameters } from '../src/growth.js'
 import * as T from 'three'
@@ -9,9 +10,9 @@ import { generateMaps, createMaps } from '../src/maps.js'
 // vertex tint must invalidate geometry as well as the corresponding texture.
 const fields = {
   geometry:
-    'species seed habit variant planes coastalExposure windAngle detail barkType barkScale scars development leanZ height radius bend lean flare branches start spread lift twist forks irregularity density leafSize droop shape leaf tips variation weathering',
-  bark: 'seed resolution barkResolution bark barkType barkDevelopment ridges roughness weathering lichen scars',
-  leaf: 'species seed resolution shape leaf tips roughness spots veins',
+    'species seed habit variant planes coastalExposure windAngle detail bark barkType barkScale scars development leanZ height radius bend lean flare branches start spread lift twist forks irregularity density leafSize droop shape leaf tips variation weathering',
+  bark: 'species seed resolution barkResolution bark barkType barkDevelopment ridges roughness weathering lichen scars',
+  leaf: 'species seed resolution shape leaf tips spots veins',
 }
 export const parts = Object.keys(fields)
 export function partKey(part, recipe) {
@@ -53,6 +54,17 @@ export function partKey(part, recipe) {
   if (part !== 'geometry') recipe = conditionMaterial(recipe)
   const keys =
     fields[part] +
+    (recipe.planes
+      ? part === 'leaf'
+        ? ' roughness'
+        : ''
+      : ' ' +
+        (part === 'bark'
+          ? barkMapKeys
+          : part === 'leaf'
+            ? [...leafMapKeys, 'development', 'habit', 'transmission', 'underside', 'undersideMix']
+            : geometryKeys
+        ).join(' ')) +
     (part !== 'bark' && recipe.frondWidth ? ' frondWidth frondArch unfurl' : '') +
     (part === 'leaf' && recipe.planes ? ' variant density variation' : '')
   return (
@@ -74,6 +86,7 @@ export function packGeometry(g, transfer) {
     bounds: [...min, ...max],
     lodGrids: g.lodGrids && transfer(g.lodGrids),
     rigLinks: g.rigLinks && transfer(g.rigLinks),
+    leafFrames: g.leafFrames && transfer(g.leafFrames),
     rigDetails: g.rigDetails && transfer(g.rigDetails),
     userData: g.userData,
     index: transfer(g.index.array),
@@ -113,12 +126,23 @@ export function hydrate(part, recipe, data) {
       Math.sqrt(data.albedo.length / 4),
       recipe.asset === 'rock' && part === 'bark' ? 'stone' : part,
     )
-  function unpack({ bounds, index, attribs, meshlets, userData, lodGrids, rigLinks, rigDetails }) {
+  function unpack({
+    bounds,
+    index,
+    attribs,
+    meshlets,
+    userData,
+    lodGrids,
+    rigLinks,
+    rigDetails,
+    leafFrames,
+  }) {
     const g = new T.BufferGeometry()
     for (const [name, array, n] of attribs) g.setAttribute(name, new T.BufferAttribute(array, n))
     if (meshlets) g.meshlets = meshlets
     if (lodGrids) g.lodGrids = lodGrids
     if (rigLinks) g.rigLinks = rigLinks
+    if (leafFrames) g.leafFrames = leafFrames
     if (rigDetails) g.rigDetails = rigDetails
     if (userData) g.userData = userData
     g.setIndex(new T.BufferAttribute(index, 1))

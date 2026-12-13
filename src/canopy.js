@@ -1,7 +1,9 @@
 import { nativeLeaf, folded, compound } from './plants/native-leaves.js'
+import { organShape, customOrgan } from './designer.js'
 import { Vector3 as V, Color } from 'three'
 import { bladeContours } from './maps.js'
 import { foliageProfile } from './foliage.js'
+import { meshConifer, coniferShoot } from './conifer.js'
 import { surfaces } from './plants/surfaces.js'
 import { appendBlossoms } from './crown-blooms.js'
 import { treeBloom } from './tree-blooms.js'
@@ -18,11 +20,13 @@ const offset = (p, axis, distance) => p.clone().addScaledVector(axis, distance)
 export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
   const data = { bladeStride: stride }
   // Score the exposed face from the elevated foliage inspection angle.
-  const inspection = p.leafImages && p.species === 'Sassafras'
+  const inspection = p.leafImages && p.species === 'Sassafras (Michigan)'
     ? new V(.4, .8, 1).normalize() : view
+  const form = organShape(p)
+  const organRecipe = customOrgan(p) ? { ...p, shape: form, tips: p.organColour } : p
   const fan = stride !== 9,
-    fruit = fruitShape(p.shape),
-    mixed = fruit || floweringShape(p.shape)
+    fruit = !customOrgan(p) && fruitShape(form),
+    mixed = customOrgan(p) || fruit || floweringShape(form)
   const profile = foliageProfile(p)
   const point = (i) => new V().fromArray(crown.pos, i * 3)
   const root = fan ? 48 : 1
@@ -121,6 +125,9 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
   const brush = surfaces(detail, { height: 1, species: p.species })
   const selected = new Set()
   const costsByType = []
+  const shoots = []
+  const conifer = profile.spruce || profile.pine || profile.branchlet
+  const plan = (tile) => (shoots[tile] ??= coniferShoot(p, profile, tile))
   const rows = 16
   let contours
   function add(i, inspect = false) {
@@ -129,13 +136,14 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     const item = shoot(i),
       start = detail.triangles * 3
     const { base, dir, len, green } = item
-    if (item.organ) treeBloom(brush, p, item)
+    if (item.organ) treeBloom(brush, organRecipe, item)
     else if (nativeLeaf(p)?.leaflets) compound(detail,brush,nativeLeaf(p),item)
     else if (nativeLeaf(p)) {
       const spec = nativeLeaf(p)
       folded(detail, spec, base, dir, item.side, len, item.width, item.tint, item.tile)
       brush.tube(base, offset(base, dir, len * spec.petiole), len * 0.009, len * 0.006, green, 5)
     }
+    else if (conifer) meshConifer(detail, brush, plan(item.tile), item)
     else if (profile.pairs || profile.scales) spray(brush, p, profile, item)
     else if (profile.fingers || p.shape === 'raceme') fingers(brush, profile, item)
     else {
@@ -143,7 +151,14 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
       lamina(detail, item, contours[item.tile], profile, p)
       const redStem = ['Silver Birch', 'Red Maple', 'Snow Gum', 'Red Mangrove'].includes(p.species)
       const petiole = redStem ? green.clone().lerp(new Color('#a74a31'), 0.7) : green
-      brush.tube(base, offset(base, dir, len * 0.115), len * 0.008, len * 0.005, petiole, 5)
+      brush.tube(
+        base,
+        offset(base, dir, len * (profile.petiole ? profile.petiole + 0.035 : 0.115)),
+        len * 0.008,
+        len * 0.005,
+        petiole,
+        5,
+      )
     }
     costsByType[Number(item.organ)] = detail.triangles - start / 3
     selected.add(i)
@@ -168,14 +183,21 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
   candidates.sort((a, b) => costs[a] - costs[b])
   for (const i of candidates) {
     if (selected.has(i)) continue
-    // All shoots of the same type in this recipe use the same tessellation.
-    const type = Number(mixed && tileAt(i * stride) === 2)
-    if (detail.triangles + costsByType[type] > 64000) break
+    // Branch and needle counts vary by tile. A smaller variant may still fit.
+    const tile = tileAt(i * stride)
+    const type = Number(mixed && tile === 2)
+    const cost = !type && conifer ? plan(tile).triangles : costsByType[type]
+    if (detail.triangles + cost > 64000) {
+      if (conifer) continue
+      break
+    }
     add(i)
   }
   // All remaining fruit and blossom cards are LOD sources only. Keep
   // their anchors so lower LODs and exports use the same seeded layout.
-  const remaining = organs.filter((i) => !selected.has(i))
+  // Keep excess designer organs on their existing cards instead of multiplying
+  // an unbounded number of solid meshes at high density.
+  const remaining = organs.filter((i) => !selected.has(i)).slice(0, customOrgan(p) ? 256 : Infinity)
   for (const i of remaining) {
     selected.add(i)
     if (fruit) selected.add(i + 1)
@@ -209,7 +231,7 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     data.organCount = organs.length
     if (remaining.length) {
       const start = crown.count
-      appendBlossoms(crown, p, remaining, shoot, Batch)
+      appendBlossoms(crown, organRecipe, remaining, shoot, Batch)
       const size = (crown.count - start) / remaining.length
       remaining.forEach((card, i) => regions.push(start + size * i, card))
     }
@@ -232,13 +254,16 @@ function lamina(batch, item, outline, profile, p) {
     const t = j / rows,
       [left, right] = outline[j]
     const mid = -sin(PI * t) * (curve + 0.035 * sin(t * 4 + tile * 3))
-    const arch = sin(t * PI) * (stiff ? 0.028 : 0.085 + 0.032 * sin(phase))
+    const arch = -p.leafCurl * t * t + sin(t * PI) * (stiff ? 0.028 : 0.085 + 0.032 * sin(phase))
     for (let k = 0; k <= cols; k++) {
       const x = (k * 2) / cols - 1
       const u = mid + abs(x) * ((x < 0 ? left : right) - mid)
       const edge = u - mid
       const lift =
-        fold * abs(edge) + edge * ((t - 0.4) * 0.32 * cos(phase) + 0.048 * sin(17 * t + phase))
+        (fold + p.leafFold) * abs(edge) +
+        p.leafCup * edge ** 2 +
+        p.leafTwist * edge * t +
+        edge * ((t - 0.4) * 0.32 * cos(phase) + 0.048 * sin(17 * t + phase))
       const pleat = 0.014 * sin(t * (profile.ribs ?? 9) * PI * 2 - abs(edge) * 7) * edge ** 2
       const pos = offset(base, dir, t * len)
         .addScaledVector(side, width * u)
@@ -334,7 +359,12 @@ function spray({ tube, blade, bead }, p, profile, { base, dir, side, axis, len, 
   for (let i = 0; i < pairs; i++)
     for (const sign of [-1, 1]) {
       const f = pairs === 1 ? 0.4 : i / (pairs - 1),
-        t = (pairs === 1 ? 0.34 : 0.115 + (end - 0.128) * f) + 0.009 * sign
+        t =
+          (pairs === 1 ? 0.34 : 0.115 + (end - 0.128) * f) +
+          (profile.blade
+            ? ((profile.stagger ?? 0) * 0.5 * (end - 0.128)) / Math.max(1, pairs - 1)
+            : 0.009) *
+            sign
       const root = offset(base, dir, t * len)
       const span = width * (1 - 0.32 * f * f) * (0.92 + 0.05 * sin(i * 33 + phase))
       const radial = side.clone().multiplyScalar(sign)
@@ -401,7 +431,8 @@ function spray({ tube, blade, bead }, p, profile, { base, dir, side, axis, len, 
             ? (len * 0.35) / pairs
             : Math.min(0.103 * len, (len * (profile.leafletWidth ?? 0.32)) / pairs)
         blade(root, axis, ray, length, half, span * 0.14 * sin(i + phase), 0.08 * span, green, {
-          rows: fern ? 6 : 9,
+          rows: profile.tooth && profile.blade ? 24 : fern ? 6 : 9,
+          teeth: profile.tooth && profile.blade ? 8 : 0,
           cols: 4,
           phase: i,
           ripple: fern ? 0.13 : 0.046,

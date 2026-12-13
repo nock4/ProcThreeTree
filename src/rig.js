@@ -28,7 +28,8 @@ function branches(wood) {
     }
     paths.push(path)
     start += (rows + 1) * (sides + 1)
-    if (path.pinned) continue
+    // Open bark strips inherit the weights of their attachment ring.
+    if (path.pinned || grids[i + 2] === 4) continue
     const ring = (row) => {
       const first = path.start + (extra + row) * (sides + 1)
       const point = new T.Vector3(),
@@ -136,6 +137,8 @@ function weighted(source) {
   // Share read-only surface data. The caller's geometry and materials remain static.
   const g = new T.BufferGeometry().setIndex(source.index)
   g.lodGrids = source.lodGrids
+  g.rigLinks = source.rigLinks
+  g.leafFrames = source.leafFrames
   g.userData = source.userData
   for (const [key, attr] of Object.entries(source.attributes))
     if (key !== 'joint') g.setAttribute(key, attr)

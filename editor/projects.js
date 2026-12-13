@@ -1,7 +1,9 @@
+import { groundSettings } from '../src/ground.js'
 import { impostorDefaults, impostorSettings } from '../src/impostor-settings.js'
 import { findAssets, assetKind, assetTags, assetCatalog } from '../src/catalog.js'
 import { forestSettings } from '../src/forest/plan.js'
 import { rules } from '../src/rules.js'
+import { resolveSpecies } from '../src/plants/kutch.js'
 import { validateLODOptions } from '../src/lod.js'
 
 export const defaults = Object.freeze({
@@ -48,7 +50,8 @@ export function readProject(input) {
   if (input.version !== undefined && input.version !== 1)
     throw Error('Unsupported recipe version. Open it in the version that saved it.')
   if (input.kind === 'treegen-forest') {
-    const { species, preset, tags, plantKind: kind = '' } = input
+    const { preset, tags, plantKind: kind = '' } = input
+    const species = Array.isArray(input.species) && input.species.map(resolveSpecies)
     if (
       input.version !== 1 ||
       !object(input.config) ||
@@ -72,10 +75,19 @@ export function readProject(input) {
       species.some((name) => kind && assetKind[name] !== kind)
     )
       throw Error('No compatible assets in this forest.')
-    return { kind: input.kind, version: 1, plantKind: kind, tags, species, config, preset }
+    return {
+      kind: input.kind,
+      version: 1,
+      plantKind: kind,
+      tags,
+      species,
+      config,
+      preset,
+      ...(input.ground !== undefined && { ground: groundSettings(input.ground) }),
+    }
   }
   if (input.kind !== undefined && input.kind !== 'treegen-plant') throw Error('Unknown project type.')
-  if (typeof input.species !== 'string' || !Object.hasOwn(assetKind, input.species))
+  if (typeof input.species !== 'string' || !Object.hasOwn(assetKind, resolveSpecies(input.species)))
     throw Error('Unknown model.')
   // Legacy unversioned recipes use the same top-level species and seed fields.
   return plantProject(rules(input), readLOD(input.lod))
