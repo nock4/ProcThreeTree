@@ -111,7 +111,8 @@ function drawFern(batch, p, s, rng) {
         const x = (2 * i) / cols - 1
         const notch = fan ? 0.31 * x * x * t + 0.108 * pow(0.5 + 0.5 * cos(x * 4 * PI), 3) * t ** 4 : 0
         const lobule = style === 'small' ? 1 + 0.12 * sin(j * PI * 0.92 + x * 1.74 + roll * 4) : 1
-        const edge = width * x * span * lobule * (1 + 0.078 * twist * sin(9 * t + x))
+        const ear = p.species === 'Christmas Fern' && x > 0 && j === 2 ? 2.4 : 1
+        const edge = ear * width * x * span * lobule * (1 + 0.078 * twist * sin(9 * t + x))
         const point = offset(
           root,
           axis,
@@ -298,7 +299,7 @@ function drawFern(batch, p, s, rng) {
   for (let i = 0; i < count; i++) {
     const indexStart = batch.pos ? batch.triangles * 3 : 0
     const age = (i + 0.28) / count
-    const fertile = (f === 'sensitive' || f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * 0.19)
+    const fertile = (f === 'sensitive' || f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * (p.species === 'Cinnamon Fern' ? .24 : .19))
     const az = start + i * turn + jitter() * 0.25
     const d = new Vector3(sin(az), 0, cos(az)),
       side = new Vector3(cos(az), 0, -sin(az))
@@ -416,11 +417,16 @@ function drawFern(batch, p, s, rng) {
                   : f === 'deer'
                     ? pow(sin(PI * v), 0.43)
                     : (0.55 + 0.48 * pow(sin(PI * v), 0.67)) * (1 - 0.86 * v ** 4)
-            const length = max(0.006, s.width * scale * shape * (1 + 0.14 * jitter()))
+            const contracted = p.species === 'Christmas Fern' && v > .69 && age < .48
+            const length = max(0.006, (contracted ? .53 : 1) * s.width * scale * shape * (1 + 0.14 * jitter()))
             const col = shadePinna(color, v, k, sign)
             if (fertile && (f !== 'royal' || v > 0.58)) {
               const spores = f === 'deer' ? col : bronze
-              if (f === 'sensitive') feather(root, dir, n, length * .38, spores, 'round', 4, .018)
+              if (f === 'sensitive') {
+                const brown = new Color('#56361e')
+                for (let b = 0; b < 5; b++)
+                  segment(offset(root, dir, b * .014), dir, n, .019, .011, brown, 'round', .2)
+              }
               else if (f === 'royal') feather(root, dir, n, length * 0.57, spores, 'round', 5, 0.026)
               else
                 segment(

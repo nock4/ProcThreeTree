@@ -188,18 +188,18 @@ The first link gives mature height and spread (NC State or Missouri Botanical Ga
 
 | Plant | Michigan Flora | Height × spread (ft) | Blade or frond (cm), arrangement | Sample | Stage |
 |---|---|---|---|---|---|
-| [Blue Flag Iris](https://plants.ces.ncsu.edu/plants/iris-versicolor/) | [Iris versicolor](https://michiganflora.net/record/1478) N | 2–3 × 2–2.5 | 61 × 2.5 basal fan | `#8d8eaa` | summer bloom |
-| [Blue Vervain](https://plants.ces.ncsu.edu/plants/verbena-hastata/) | [Verbena hastata](https://michiganflora.net/record/2770) N | 2–5 × 1–2.5 | 8–15 × 2.5–7.6 opposite | `#7360cc` | summer bloom |
-| [Wild Blue Phlox](https://plants.ces.ncsu.edu/plants/phlox-divaricata/) | [Phlox divaricata](https://michiganflora.net/record/2254) N | 0.5–1 × 0.83–1.67 | 5 × 1.6⁎ opposite | `#b5a4eb` | spring bloom |
-| [Obedient Plant](https://plants.ces.ncsu.edu/plants/physostegia-virginiana/) | [Physostegia virginiana](https://michiganflora.net/record/1579) N | 3–4 × 2–3 | 10 × 2.3⁎ opposite | `#eea1cb` | summer bloom |
-| [Indian Grass](https://plants.ces.ncsu.edu/plants/sorghastrum-nutans/) | [Sorghastrum nutans](https://michiganflora.net/record/2222) N | 5–7 × 1–2 | 61 × 1.3 alternate | `#dba34c` | late summer panicles |
-| [Virginia Bluebells](https://plants.ces.ncsu.edu/plants/mertensia-virginica/) | [Mertensia virginica](https://michiganflora.net/record/583) N | 1.5–2 × 1–1.5 | 8–15 × 2.5–7.6 alternate | `#789ef3` | spring bloom |
-| [Bloodroot](https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=284854) | [Sanguinaria canadensis](https://michiganflora.net/record/1901) N | 0.5–0.75 × 0.25–0.5 | 15 × 15⁎ single clasping | `#ebebe9` | spring bloom |
-| [Mayapple](https://plants.ces.ncsu.edu/plants/podophyllum-peltatum/) | [Podophyllum peltatum](https://michiganflora.net/record/546) N | 1–1.5 × 0.75–1 | 26 × 26⁎ paired peltate | `#fffbe5` | spring bloom |
-| [Jack-in-the-pulpit](https://plants.ces.ncsu.edu/plants/arisaema-triphyllum/) | [Arisaema triphyllum](https://michiganflora.net/record/172) N | 1–2.5 × 1–2 | 16 × 10⁎ ternate leaflet | `#663a39` | spring bloom |
-| [Wild Ginger](https://plants.ces.ncsu.edu/plants/asarum-canadense/) | [Asarum canadense](https://michiganflora.net/record/198) N | 0.5–1 × 0.33–0.5 | 8–15 × 8–15 paired | `#682131` | spring bloom |
+| [Blue Flag Iris](https://plants.ces.ncsu.edu/plants/iris-versicolor/) | [Iris versicolor](https://michiganflora.net/record/1478) N | 2–3 × 2–2.5 | 61 × 2.5 basal fan | `#7e73cc` | summer bloom |
+| [Blue Vervain](https://plants.ces.ncsu.edu/plants/verbena-hastata/) | [Verbena hastata](https://michiganflora.net/record/2770) N | 2–5 × 1–2.5 | 8–15 × 2.5–7.6 opposite | `#7760ce` | summer bloom |
+| [Wild Blue Phlox](https://plants.ces.ncsu.edu/plants/phlox-divaricata/) | [Phlox divaricata](https://michiganflora.net/record/2254) N | 0.5–1 × 0.83–1.67 | 5 × 1.6⁎ opposite | `#b3abee` | spring bloom |
+| [Obedient Plant](https://plants.ces.ncsu.edu/plants/physostegia-virginiana/) | [Physostegia virginiana](https://michiganflora.net/record/1579) N | 3–4 × 2–3 | 10 × 2.3⁎ opposite | `#eea0cb` | summer bloom |
+| [Indian Grass](https://plants.ces.ncsu.edu/plants/sorghastrum-nutans/) | [Sorghastrum nutans](https://michiganflora.net/record/2222) N | 5–7 × 1–2 | 61 × 1.3 alternate | `#d8a24d` | late summer panicles |
+| [Virginia Bluebells](https://plants.ces.ncsu.edu/plants/mertensia-virginica/) | [Mertensia virginica](https://michiganflora.net/record/583) N | 1.5–2 × 1–1.5 | 8–15 × 2.5–7.6 alternate | `#7c99f0` | spring bloom |
+| [Bloodroot](https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=284854) | [Sanguinaria canadensis](https://michiganflora.net/record/1901) N | 0.5–0.75 × 0.25–0.5 | 15 × 15⁎ single clasping | `#ece7db` | spring bloom |
+| [Mayapple](https://plants.ces.ncsu.edu/plants/podophyllum-peltatum/) | [Podophyllum peltatum](https://michiganflora.net/record/546) N | 1–1.5 × 0.75–1 | 26 × 26⁎ paired peltate | `#f4fcef` | spring bloom |
+| [Jack-in-the-pulpit](https://plants.ces.ncsu.edu/plants/arisaema-triphyllum/) | [Arisaema triphyllum](https://michiganflora.net/record/172) N | 1–2.5 × 1–2 | 16 × 10⁎ ternate leaflet | `#593f3f` | spring bloom |
+| [Wild Ginger](https://plants.ces.ncsu.edu/plants/asarum-canadense/) | [Asarum canadense](https://michiganflora.net/record/198) N | 0.5–1 × 0.33–0.5 | 8–15 × 8–15 paired | `#652534` | spring bloom |
 | [Virginia Wild Strawberry](https://plants.ces.ncsu.edu/plants/fragaria-virginiana/) | [Fragaria virginiana](https://michiganflora.net/record/2483) N | 0.33–0.75 × 1–2 | 5 × 3⁎ trifoliate leaflet | `#fffbf3` | spring bloom |
-| [Canada Anemone](https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b330) | [Anemone canadensis](https://michiganflora.net/record/2357) N | 1–2 × 2–2.5 | 14 × 12⁎ basal and whorled | `#fbfff3` | late spring bloom |
-| [Sensitive Fern](https://plants.ces.ncsu.edu/plants/onoclea-sensibilis/) | [Onoclea sensibilis](https://michiganflora.net/record/532) N | 1–2 × 2–3 | 50 × 24⁎ once divided | `#724528` | late summer beads |
-| [Cinnamon Fern](https://plants.ces.ncsu.edu/plants/osmundastrum-cinnamomeum/) | [Osmundastrum cinnamomeum](https://michiganflora.net/record/1874) N | 2–6 × 2–4 | 120 × 30⁎ pinnate vase | `#945238` | early summer fertile |
-| [Christmas Fern](https://plants.ces.ncsu.edu/plants/polystichum-acrostichoides/) | [Polystichum acrostichoides](https://michiganflora.net/record/1189) N | 1–3 × 1–3 | 55 × 12⁎ evergreen crown | `#24572c` | summer frond |
+| [Canada Anemone](https://www.missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=b330) | [Anemone canadensis](https://michiganflora.net/record/2357) N | 1–2 × 2–2.5 | 14 × 12⁎ basal and whorled | `#c2c2c3` | late spring bloom |
+| [Sensitive Fern](https://plants.ces.ncsu.edu/plants/onoclea-sensibilis/) | [Onoclea sensibilis](https://michiganflora.net/record/532) N | 1–2 × 2–3 | 50 × 24⁎ once divided | `#733b2a` | late summer beads |
+| [Cinnamon Fern](https://plants.ces.ncsu.edu/plants/osmundastrum-cinnamomeum/) | [Osmundastrum cinnamomeum](https://michiganflora.net/record/1874) N | 2–6 × 2–4 | 120 × 30⁎ pinnate vase | `#89523e` | early summer fertile |
+| [Christmas Fern](https://plants.ces.ncsu.edu/plants/polystichum-acrostichoides/) | [Polystichum acrostichoides](https://michiganflora.net/record/1189) N | 1–3 × 1–3 | 55 × 12⁎ evergreen crown | `#27572f` | summer frond |

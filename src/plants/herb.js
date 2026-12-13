@@ -295,13 +295,13 @@ export function herb(p, s, batch, rng) {
   function flower(q, axis, r, petals, color = tips) {
     const ring = frame(axis)
     for (let k = 0; k < petals; k++)
-      blade(q, axis, ring(k * 2 * Math.PI / petals), r, r * .43, r * .22, r * .08,
+      blade(q, axis, ring(k * 2 * Math.PI / petals), r, r * (petals === 9 ? .25 : .43), r * .22, r * .08,
         color, { panel: 1, shape: .48, flare: .64, rows: 6 })
     bead(q, axis, r * .24, r * .26, core)
     if (!focus) focus = [...q.clone().multiplyScalar(p.height / H), r * 2 * p.height / H, .35, .5, .79]
   }
   function woodland(base, end, a, i) {
-    const d = ray(a), kind = s.head
+    const kind = s.head, d = ray(kind === 'mayapple' || kind === 'jack' ? -.3 + .15 * Math.sin(a) : a)
     const axis = ray(a).multiplyScalar(.36).add(up).normalize()
     const point = t => base.clone().lerp(end, t)
     function lobes(q, angle, n, r, w, drop) {
@@ -313,17 +313,17 @@ export function herb(p, s, batch, rng) {
       const jack = kind === 'jack', fork = point(jack ? .16 : .68)
       twig(base, fork, .006)
       for (const side of [-1, 1]) {
-        const q = off(point(side > 0 ? .99 : .89), d, side * (jack ? .105 : .09))
+        const q = off(point(side > 0 ? .99 : .89), d, side * (jack ? .124 : .125))
         twig(fork, q, .0038)
         if (jack) {
           for (const angle of [-1.1, 0, 1.1])
-            blade(q, up, ray(a + angle + (side < 0 ? Math.PI : 0)), .161, .051, -.048, .039, leaf)
+            blade(q, up, ray(-.3 + angle + (side < 0 ? Math.PI : 0)), .161, .051, -.076, .052, leaf)
         } else lobes(q, a, 8, .142, .048, -.063)
       }
       if (!jack) {
-        const q = off(fork, up, -.044).addScaledVector(ray(a + 1.57), .024)
+        const q = off(fork, up, -.022).addScaledVector(ray(1.2), .036)
         twig(fork, q, .002)
-        flower(q, new Vector3(.1, -.76, .64).normalize(), .028, 7)
+        flower(q, new Vector3(.1, -.76, .64).normalize(), .033, 7)
       } else {
         const q = point(.53), rim = off(q, up, .085)
         twig(fork, q, .004)
@@ -350,16 +350,16 @@ export function herb(p, s, batch, rng) {
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
-              { teeth: .16, flare: .58, rows: 24 })
+              { teeth: .22, flare: .58, rows: 24 })
         } else {
           for (const side of [-1, 1]) {
             const v = ray(angle + side * .32)
-            blade(off(q, v, -.02), up, v, .109, .036, .02, .018, leaf,
+            blade(off(q, v, -.027), up, v, .091, .051, -.024, .022, leaf,
               { shape: .54, flare: -.78, ripple: .055 })
           }
         }
       }
-      const q = point(berry ? 1 : .07)
+      const q = point(berry ? .79 : .07)
       twig(base, q, .0012)
       flower(q, axis, berry ? .011 : .009, berry ? 5 : 3)
       return true
@@ -368,8 +368,11 @@ export function herb(p, s, batch, rng) {
       const blood = kind === 'bloodroot'
       twig(base, end, .002)
       if (blood) {
-        const q = point(.49)
-        lobes(q, a, 7, .073, .031, .036)
+        const q = off(point(.29), d, .019)
+        twig(base, q, .003)
+        for (let k = -3; k <= 3; k++)
+          blade(q, up, ray(a + k * .66), .061, .023, .072 - .016 * Math.abs(k), .012,
+            leaf, { shape: .44, flare: .58, ripple: .09, rows: 14 })
       } else {
         for (let j = 0; j < 3; j++) {
           const q = off(point(.35 + .18 * rng()), ray(a + j * turn), .094)
@@ -378,7 +381,7 @@ export function herb(p, s, batch, rng) {
         }
         lobes(point(.69), a, 6, .069, .016, .021)
       }
-      flower(end, axis, blood ? .021 : .018, blood ? 9 : 5)
+      flower(end, axis, blood ? .023 : .023, blood ? 9 : 5)
       return true
     }
     return false
@@ -402,21 +405,21 @@ export function herb(p, s, batch, rng) {
     }
     const vervain = s.head === 'vervain'
     if (!vervain && s.head !== 'obedient') return false
-    for (let j = 0; j < (vervain ? 8 : 1); j++) {
-      const base = point(.68 + j * .026)
-      const top = j ? off(end, ray(a + turn * j), .14 - j * .011).addScaledVector(up, -.19 + .024 * j) : end
+    for (let j = 0; j < (vervain ? 10 : 1); j++) {
+      const base = point(.61 + j * .025)
+      const top = j ? off(end, ray(a + turn * j), .19 - j * .013).addScaledVector(up, -.235 + .023 * j) : end
       const foot = j ? off(top, up, -.105) : point(vervain ? .89 : .77)
       twig(base, foot, .0016)
       twig(foot, top, .002)
       for (let k = 0; k < 48; k++) {
         const t = k / 48, q = foot.clone().lerp(top, t)
         const d = ray(a + k * (vervain ? turn : Math.PI / 2)).addScaledVector(up, .36).normalize()
-        const r = vervain ? .003 : .006
+        const r = vervain ? .004 : .006
         bead(off(q, d, r), d, r, r * 1.3, t > .7 ? tips : leaf, 5, 3)
         if (t > (vervain ? .38 : .1) && t < .72) {
-          const lip = off(q, d, vervain ? .006 : .027)
+          const lip = off(q, d, vervain ? .009 : .027)
           tube(q, lip, r * .48, r, tips, 6)
-          if (vervain) flower(lip, d, .003, 5)
+          if (vervain) flower(lip, d, .004, 5)
           else for (const sign of [-1, 1])
             blade(lip, up, ray(a + k * Math.PI / 2), .01, .006, sign * .007, sign * .002, tips, { panel: 1 })
         }
@@ -583,8 +586,9 @@ export function herb(p, s, batch, rng) {
     const a = i * turn + phase + 0.24 * rng(),
       d = ray(a),
       f = Math.sqrt(i / number)
+    const carpet = ['ginger', 'strawberry', 'anemone'].includes(s.head)
     const spread = H * p.spread * f,
-      base = d.clone().multiplyScalar(spread * (habit?.root ?? (s.tuft ? 0.22 : 0.13)))
+      base = d.clone().multiplyScalar(spread * (carpet ? .79 : habit?.root ?? (s.tuft ? 0.22 : 0.13)))
     const end = off(base, d, spread * (habit?.splay ?? (s.spots ? 0.34 : 0.22))).addScaledVector(
       up,
       H * (0.96 - f * (habit?.variation ?? 0.16) * rng()),
@@ -597,11 +601,13 @@ export function herb(p, s, batch, rng) {
     if (s.tuft === 'panicle') {
       blade(base, up, d, .16 + .33 * f, s.width / 2, .35 + .59 * rng(), .23,
         shade(leaf, .76 + rng() * .56), { shape: .32, flare: -1, cols: 2, rows: 11 })
-      if (i % 14 === 0) {
-        twig(base, end, .002)
+      if (i % 10 === 0) {
+        twig(base, end, .003)
+        for (let k = 1; k <= 3; k++)
+          blade(base.clone().lerp(end, .18 * k), up, ray(a + k * turn), .29, .006, .24, .09, leaf)
         for (let j = 0; j < 44; j++) {
           const u = j / 44, q = base.clone().lerp(end, .84 + .16 * u)
-          const v = off(q, ray(j * turn), .047 * (1 - u)).addScaledVector(up, .08 * (1 - u))
+          const v = off(q, ray(j * turn), (.032 + .045 * rng()) * (1 - u)).addScaledVector(up, .08 * (1 - u))
           twig(q, v, .0008, tips)
           for (let k = 0; k < 6; k++) bead(v.clone().lerp(q, k / 8), up, .003, .009, tips, 5, 3)
         }
