@@ -47,7 +47,7 @@ export function herb(p, s, batch, rng) {
           const axis = d.multiplyScalar(Math.sqrt(1 - y * y)).addScaledVector(up, y)
           bead(off(q, axis, .76 * r), axis, r * .15, r * .28, shade(color, .8 + rng() * .45), 4, 2)
         } else {
-          blade(q, up, d, r * rng(), r * .02, r * (1 + 1.4 * rng()), r * .16, color, { panel: 1, rows: 4, cols: 1 })
+          blade(q, up, d, r * rng(), r * .014, r * (1 + 1.2 * rng()), r * .21, color, { panel: 1, rows: 4, cols: 1 })
         }
       }
       return
@@ -545,7 +545,7 @@ export function herb(p, s, batch, rng) {
     if (s.spike) {
       const brush = s.head === 'brush',
         lip = s.head === 'lip',
-        n = brush ? 76 : lip ? 20 : 27
+        n = brush ? 76 : lip ? 20 : s.head === 'pea' ? 39 : 27
       for (let k = 0; k < n; k++) {
         const t = k / n,
           base = point(1 - s.spike * (1 - t)),
