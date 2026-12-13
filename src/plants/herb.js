@@ -506,7 +506,7 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
-      const heads = button ? 10 : 18
+      const heads = button ? 10 : 12
       for (let j = 0; j < heads; j++) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
         const q = off(base, dir, button ? .009 : .037)
@@ -521,11 +521,17 @@ export function herb(p, s, batch, rng) {
               shade(tips, 1 + .55 * rng()), { panel: 1, rows: 3, cols: 1 })
           }
         } else {
-          q.addScaledVector(up, .012)
-          twig(base, q, .0018)
-          tube(off(q, dir, -.024), q, .005, .012, tips, 8)
-          for (let k = 0; k < 5; k++)
-            bead(off(q, frame(dir)(k * 1.257), .008), dir, .006, .006, tips)
+          // Paired, outward-facing tubes on progressively longer lower pedicels.
+          q.addScaledVector(dir, .064 * j / heads).addScaledVector(up, .021 + .034 * rng())
+          twig(base, q, .0014)
+          for (const sign of [-1, 1]) {
+            const axis = ray(a + j * turn + sign * .49)
+            const mouth = off(q, axis, .026).addScaledVector(up, .005)
+            tube(q, mouth, .003, .007, tips, 8)
+            for (const lip of [-1, 1])
+              blade(mouth, up, axis, lip > 0 ? .006 : .011, .007, lip * .006, 0, tips,
+                { panel: 1, notch: .22, rows: 4 })
+          }
         }
       }
       return
@@ -594,7 +600,7 @@ export function herb(p, s, batch, rng) {
         base = point(
           (s.branching === 'bushy' ? 0.31 : 0.49) + t * (s.branching === 'bushy' ? 0.58 : 0.4),
         )
-      const drop = p.species === 'Compass Plant' ? .32 + .05 * rng() : .04 + .19 * rng()
+      const drop = s.perfoliate ? .012 + .025 * rng() : p.species === 'Compass Plant' ? .32 + .05 * rng() : .04 + .19 * rng()
       const tip = off(end, ray(b), s.reach * (1 - 0.52 * t)).addScaledVector(
         up,
         -H * (1 - t) * drop,
