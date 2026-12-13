@@ -361,14 +361,21 @@ export function herb(p, s, batch, rng) {
     }
     if (kind === 'ginger' || kind === 'strawberry') {
       const berry = kind === 'strawberry'
-      if (i) twig(new Vector3(), base, .0013)
+      if (berry && i) {
+        // Link the daughter crowns with low, reddish, jointed stolons.
+        const runner = new Color('#994f37')
+        const joint = off(base.clone().multiplyScalar(.5), ray(a + 1.57), .021)
+        joint.y = .013
+        twig(new Vector3(), joint, .0018, runner)
+        twig(joint, base, .0017, runner)
+      } else if (i) twig(new Vector3(), base, .0013)
       for (const sign of [-1, 1]) {
         const angle = a + sign * 1.39, q = off(point(.55 + .2 * rng()), ray(angle), .054)
         twig(base, q, .0017)
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
-              { serration: .22, flare: .58, rows: 24 })
+              { serration: .32, flare: .72, rows: 16 })
         } else {
           for (const side of [-1, 1]) {
             const v = ray(angle + side * .32)
@@ -377,7 +384,7 @@ export function herb(p, s, batch, rng) {
           }
         }
       }
-      const q = point(berry ? .79 : .07)
+      const q = point(berry ? .57 + .09 * rng() : .07)
       twig(base, q, .0012)
       flower(q, axis, berry ? .011 : .009, berry ? 5 : 3)
       return true
@@ -627,7 +634,7 @@ export function herb(p, s, batch, rng) {
       f = Math.sqrt(i / number)
     const carpet = ['ginger', 'strawberry', 'anemone'].includes(s.head)
     const spread = H * p.spread * f,
-      base = d.clone().multiplyScalar(spread * (carpet ? .79 : habit?.root ?? (s.tuft ? 0.22 : 0.13)))
+      base = d.clone().multiplyScalar(spread * (s.head === 'strawberry' ? 1.39 : carpet ? .79 : habit?.root ?? (s.tuft ? 0.22 : 0.13)))
     const end = off(base, d, spread * (habit?.splay ?? (s.spots ? 0.34 : 0.22))).addScaledVector(
       up,
       H * (0.96 - f * (habit?.variation ?? 0.16) * rng()),

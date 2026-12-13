@@ -172,6 +172,6 @@ export const michiganCover = {
   'Mayapple': {height: .39, spread: .75, leaf: '#538437', tips: '#fdfbe5', form: 'eye', count: 1, stems: 1, arrangement: 'basal', head: 'mayapple', core: '#efb723', size: .035, nodes: 0},
   'Jack-in-the-pulpit': {height: .53, spread: .75, leaf: '#517e36', tips: '#704034', form: 'eye', count: 1, stems: 1, arrangement: 'basal', head: 'jack', core: '#efb723', size: .035, nodes: 0},
   'Wild Ginger': {height: .19, spread: .8, leaf: '#41723c', tips: '#682331', form: 'eye', count: 4, stems: 4, arrangement: 'basal', head: 'ginger', core: '#efb723', size: .035, nodes: 0},
-  'Virginia Wild Strawberry': {height: .155, spread: .8, leaf: '#518039', tips: '#fffbf3', form: 'eye', count: 5, stems: 5, arrangement: 'basal', head: 'strawberry', core: '#efb723', size: .035, nodes: 0},
+  'Virginia Wild Strawberry': {height: .145, spread: .8, leaf: '#518039', tips: '#fffbf3', form: 'eye', count: 5, stems: 7, arrangement: 'basal', head: 'strawberry', core: '#efb723', size: .035, nodes: 0},
   'Canada Anemone': {height: .47, spread: .79, leaf: '#49783b', tips: '#fffef3', form: 'eye', count: 7, stems: 7, arrangement: 'basal', head: 'anemone', core: '#efb723', size: .035, nodes: 0},
 }
