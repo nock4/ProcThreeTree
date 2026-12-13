@@ -498,13 +498,20 @@ export function herb(p, s, batch, rng) {
       const heads = button ? 10 : 18
       for (let j = 0; j < heads; j++) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
-        const q = off(base, dir, button ? .017 : .037).addScaledVector(up, .012)
-        twig(base, q, .0018)
+        const q = off(base, dir, button ? .009 : .037)
         if (button) {
-          bead(q, up, .013, .014, shade(tips, .58))
-          for (let k = 0; k < 28; k++)
-            blade(q, up, ray(k * turn), rng() * .022, .002, .013 + rng() * .013, .004, tips, { panel: 1, rows: 3, cols: 1 })
+          // Sessile heads: a dark involucre under a rounded cushion of florets.
+          bead(q, up, .009, .008, shade(leaf, .74))
+          const cap = off(q, up, .006)
+          bead(cap, up, .012, .010, tips, 12, 7)
+          for (let k = 0; k < 28; k++) {
+            const v = ray(k * turn), r = .011 * Math.sqrt(rng())
+            blade(off(cap, v, r), up, v, .001, .001, .012 - .45 * r, .001,
+              shade(tips, 1 + .55 * rng()), { panel: 1, rows: 3, cols: 1 })
+          }
         } else {
+          q.addScaledVector(up, .012)
+          twig(base, q, .0018)
           tube(off(q, dir, -.024), q, .005, .012, tips, 8)
           for (let k = 0; k < 5; k++)
             bead(off(q, frame(dir)(k * 1.257), .008), dir, .006, .006, tips)
