@@ -6,18 +6,18 @@ import { pinnate, shrub, simple } from './profiles.js'
 export const woodyTrees = {
   Serviceberry: tree(93107,[6,.103,.11,.475,.86,6,10,.41,.58,.13],['bloom',.119,1.24,'#a58052','#fffdf2'],['fine','#595752',.78,.86,.18]),
   'Staghorn Sumac': tree(93113,[4.5,.128,.29,.48,.76,6,4,.59,.79,.12],['bloom',.4,.94,'#609439','#791a31'],['fine','#625749',.97,.74,.08]),
-  'American Beech (Michigan)': tree(93127,[22,.72,.24,.51,.53,26,10,.19,.38,.24],['oval',.201,1.45,'#588439','#adbf58'],['fine','#666765',.54,1.21,.09]),
-  'Black Cherry': tree(93131,[21,.46,.22,.437,.75,24,10,.24,.48,.25],['lance',.205,1.36,'#51833e','#89ae4f'],['plate','#372e2d',2,1.18,.16]),
-  'Sassafras (Michigan)': tree(93133,[12,.319,.22,.45,.46,17,8,.49,.64,.16],['oval',.283,1.21,'#527d32','#bed760'],['furrowed','#764931',1.64,.95,.16]),
+  'American Beech (Michigan)': tree(93127,[22,.79,.16,.59,.47,26,10,.19,.38,.24],['oval',.201,1.45,'#518043','#adbf58'],['fine','#757672',.54,1.21,.09]),
+  'Black Cherry': tree(93131,[21,.49,.31,.39,.78,21,9,.24,.48,.25],['lance',.205,1.13,'#5a8942','#89ae4f'],['plate','#433735',2,1.18,.16]),
+  'Sassafras (Michigan)': tree(93133,[12,.33,.18,.48,.4,16,8,.59,.64,.16],['oval',.283,1.21,'#64913c','#bed760'],['furrowed','#764931',1.64,.95,.16]),
 }
 
 // prettier-ignore
 export const woodyCrowns = {
   Serviceberry: crown(.039,[.61,.83,1,.91,.51],.19,1.22),
   'Staghorn Sumac': crown(.036,[.95,1,.89,.74,.43],-.22,1.37),
-  'American Beech (Michigan)': crown(.83,[.85,1,.94,.76,.32],.13,.59,false,6),
+  'American Beech (Michigan)': crown(.83,[.96,1,.92,.7,.28],.07,.49,false,7),
   'Black Cherry': crown(.92,[.83,1,.98,.86,.43],.08,.93),
-  'Sassafras (Michigan)': crown(.94,[1,.98,1,.97,.79],.04,.36,false,4),
+  'Sassafras (Michigan)': crown(.89,[.92,1,.83,.89,.56],.02,.29,false,5),
 }
 
 export const woodyLeaves = {

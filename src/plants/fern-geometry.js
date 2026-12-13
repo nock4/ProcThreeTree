@@ -458,7 +458,7 @@ function drawFern(batch, p, s, rng) {
               )
             } else {
               const width =
-                (f === 'sensitive' ? 0.057 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
+                (f === 'sensitive' ? 0.044 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
                 scale *
                 (0.56 + 0.44 * shape)
               segment(

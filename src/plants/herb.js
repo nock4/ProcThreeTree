@@ -352,7 +352,7 @@ export function herb(p, s, batch, rng) {
       for (const sign of [-1, 1]) {
         const angle = a + sign * 1.39
         const q = berry ? off(point(.55 + .2 * rng()), ray(angle), .054)
-          : off(point(.83 + .11 * rng()), ray(angle), .013)
+          : off(point(.76 + .19 * rng()), ray(angle), .013)
         twig(base, q, .0017)
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
@@ -360,7 +360,7 @@ export function herb(p, s, batch, rng) {
               { serration: .22, flare: .58, rows: 24 })
         } else {
           const v = ray(angle)
-          blade(off(q, v, -.025), up, v, .094, .055, -.023, .016, leaf,
+          blade(off(q, v, -.025), up, v, .098, .057, -.039, .025, leaf,
             { shape: .44, flare: -.34, ripple: .022, rows: 20, cols: 12 })
         }
       }
@@ -378,8 +378,8 @@ export function herb(p, s, batch, rng) {
         // One pleated fan wrapping the scape; outside lobes remain lower.
         for (let k = -3; k <= 3; k++) {
           const edge = Math.abs(k) / 3
-          blade(q, up, ray(a + k * .73), .057 - .022 * edge, .024,
-            .096 - .044 * edge, -.012, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
+          blade(q, up, ray(a + k * .73), .072 - .026 * edge, .021,
+            .101 - .063 * edge, -.012, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
         }
       } else {
         for (let j = 0; j < 3; j++) {
@@ -576,9 +576,10 @@ export function herb(p, s, batch, rng) {
         base = point(
           (s.branching === 'bushy' ? 0.31 : 0.49) + t * (s.branching === 'bushy' ? 0.58 : 0.4),
         )
+      const drop = p.species === 'Compass Plant' ? .32 + .05 * rng() : .04 + .19 * rng()
       const tip = off(end, ray(b), s.reach * (1 - 0.52 * t)).addScaledVector(
         up,
-        -H * (1 - t) * (0.04 + 0.19 * rng()),
+        -H * (1 - t) * drop,
       )
       shoot(base, tip, b, true)
     }
