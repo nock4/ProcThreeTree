@@ -55,11 +55,13 @@ export function herb(p, s, batch, rng) {
     if (s.head === 'daisy') {
       const axis = ray(rng() * 6.28).addScaledVector(up, s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
       const radial = frame(axis)
-      bead(q, axis, r * .32, r * (s.drop ? .56 : .2), core, 12, 5)
+      const cone = p.species === 'Gray-headed Coneflower'
+      bead(cone ? off(q, axis, .39 * r) : q, axis, r * (cone ? .28 : .32),
+        r * (cone ? .54 : s.drop ? .56 : .2), core, 12, 5)
       for (let k = 0; k < s.rays; k++) {
         const dir = radial(k * Math.PI * 2 / s.rays)
-        blade(off(q, dir, .2 * r), axis, dir, r * (s.drop ? .5 : .8), r * (s.rays > 15 ? .1 : .2),
-          r * (s.drop ?? (rng() - .7) * .32), .11 * r, color, { panel: 1, flare: .75, notch: .15 })
+        blade(off(q, dir, .2 * r), axis, dir, r * (cone ? .29 : s.drop ? .5 : .8), r * (s.rays > 15 ? .1 : .2),
+          r * (s.drop ?? (rng() - .7) * .32), .11 * r, color, { panel: 1, flare: .75, notch: p.species === 'Lance-leaved Coreopsis' ? .29 : .15 })
       }
       return
     }
@@ -452,7 +454,7 @@ export function herb(p, s, batch, rng) {
   }
   function shoot(start, end, a, side) {
     const point = (t) => start.clone().lerp(end, t),
-      r = (s.girth ?? 0.003) * (side ? 0.52 : 1)
+      r = (s.girth ?? 0.003) * (side ? (p.species === 'Gray-headed Coneflower' ? .79 : .52) : 1)
     twig(start, end, r, s.stemColor ? new Color(s.stemColor) : s.spots ? new Color('#806051') : leaf)
     if (s.spots)
       for (let k = 0; k < 90; k++)
@@ -499,11 +501,11 @@ export function herb(p, s, batch, rng) {
     if (s.head === 'spire') {
       for (let j = 0; j < 6; j++) {
         const base = point(1 - s.spike), dir = ray(a + j * turn)
-        const tip = j ? off(base, dir, .09).addScaledVector(up, .18 + .13 * rng()) : end
+        const tip = j ? off(base, dir, .071).addScaledVector(up, .31 + .12 * rng()) : end
         twig(base, tip, .0018)
         for (let k = 0; k < 80; k++) {
           const u = k / 80, w = s.radius * (1 - .76 * u)
-          bead(off(base.clone().lerp(tip, .27 + .73 * u), ray(k * turn), .55 * w), up, .64 * w, w, tips, 4, 2)
+          bead(off(base.clone().lerp(tip, .32 + .68 * u), ray(k * turn), .55 * w), up, .64 * w, w, tips, 4, 2)
         }
       }
       return
