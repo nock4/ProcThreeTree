@@ -1,3 +1,4 @@
+import { bladeImages } from './plants/blade-images.js'
 import { nativeLeaf, leafPanels } from './plants/native-leaves.js'
 import { conditionMaterial } from './conditions.js'
 import { paintNature } from './nature/texture.js'
@@ -51,7 +52,9 @@ export function generateMaps(input = {}, kind = 'bark') {
   const buffers = { albedo, orm, height, n }
   paint(p, field, tint, buffers)
   if (!wood && isTreeMesh(p)) flowerSurface(p, p.shape, buffers)
-  if (!wood && nativeLeaf(p)) leafPanels(nativeLeaf(p), buffers, tint)
+  const spec = !wood && nativeLeaf(p)
+  if (spec && (!p.leafImages || spec.leaflets)) leafPanels(spec, buffers, tint)
+  if (spec && p.leafImages) bladeImages(p, spec, buffers)
   for (let j = 0, i = 0; j < n; j++)
     for (let x = 0; x < n; x++, i++) {
       const dx =

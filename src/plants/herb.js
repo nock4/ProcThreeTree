@@ -156,6 +156,10 @@ export function herb(p, s, batch, rng) {
           w = s.width * factor * 0.5,
           c = shade(leaf, 0.76 + 0.53 * rng())
         const spec = nativeLeaf(p)
+        if (spec && p.leafImages) {
+          const value = c.g / Math.max(leaf.g, 0.001)
+          c.setRGB(value * (0.94 + 0.06 * value), value, value)
+        }
         if (spec?.lobes) {
           const hub = off(q, d, l * .96).addScaledVector(up, l * (2.6 + 1.7 * rng()))
           twig(q, hub, .0014)

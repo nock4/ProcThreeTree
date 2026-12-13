@@ -137,10 +137,12 @@ export class ThreeJSTreeGen extends T.Group {
         } else
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <lights_fragment_begin>',
-            leafLight,
+            p.leafImages
+              ? leafLight.replace('.098 *', '(.098 + .16 * (1. - texture2D(roughnessMap, vMapUv).a)) *')
+              : leafLight,
           )
       }
-      material.customProgramCacheKey = () => (p.asset === 'rock' ? 'stone' : (p.asset ?? '') + kind + (isLeaf && nativeLeaf(p) ? (nativeLeaf(p).herb ? 'herb' : 'twig') : ''))
+      material.customProgramCacheKey = () => (p.asset === 'rock' ? 'stone' : (p.asset ?? '') + kind + (p.leafImages ? 'image' : '') + (isLeaf && nativeLeaf(p) ? (nativeLeaf(p).herb ? 'herb' : 'twig') : ''))
       if (p.asset === 'rock' && !isLeaf) material.name = 'stone'
       const mesh = new T.Mesh(geo, material)
       mesh.name = kind

@@ -1,0 +1,36 @@
+import { blades } from '../assets/michigan/blades.js'
+
+// The map API is synchronous (including in node and export workers). Decode
+// only the requested species, without DOM images or an asynchronous loader.
+export function bladeImages(p, s, { n, albedo, orm, height }) {
+  const size = n / (s.herb ? 4 : 2)
+  const images = blades[p.species]
+  // Keep the complete compound card in tile zero for unselected shoots.
+  for (let tile = s.leaflets ? 1 : 0; tile < (s.herb ? 1 : Math.max(2, images.length)); tile++) {
+    const [w, h, palette, pixels] = images[tile % images.length]
+    const rgb = atob(palette), index = atob(pixels)
+    const left = s.herb ? n / 2 : (tile % 2) * size
+    const bottom = s.herb ? n / 2 : (tile >> 1) * size
+    for (let j = 0; j < size; j++) {
+      // Match folded()'s UV inset, preserving the herb stem strip.
+      const v = ((j + 0.5) / size - (s.herb ? 0.12 : 0.005)) / (s.herb ? 0.86 : 0.99)
+      if (s.herb && (j + 0.5) / size < 0.1) continue
+      for (let i = 0; i < size; i++) {
+        const u = ((i + 0.5) / size - (s.herb ? 0.008 : 0.005)) / (s.herb ? 0.984 : 0.99)
+        const k = (bottom + j) * n + left + i, b = 4 * k
+        const id = u >= 0 && u < 1 && v >= 0 && v < 1
+          ? index.charCodeAt(Math.floor(v * h) * w + Math.floor(u * w)) : 0
+        const offset = (id - 1) * 3
+        for (let c = 0; c < 3; c++) albedo[b + c] = id ? rgb.charCodeAt(offset + c) : 0
+        albedo[b + 3] = id ? 255 : 0
+        const relief = id ? (albedo[b + 1] - 115) / 255 : 0
+        height[k] = relief * 0.16
+        orm[b] = 255
+        orm[b + 1] = 255 * s.rough
+        orm[b + 2] = 0
+        // ORM alpha is unused by standard shading. Pale ribs transmit less.
+        orm[b + 3] = id ? 156 - 300 * relief : 255
+      }
+    }
+  }
+}

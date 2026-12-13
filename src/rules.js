@@ -2243,6 +2243,7 @@ export const limits = {
   veins: [0, 1],
   variation: [0, 1],
 }
+import { nativeLeaf } from './plants/native-leaves.js'
 export const options = {
   planes: Object.keys(cardLayouts),
   detail: ['balanced', 'closeup'],
@@ -2325,6 +2326,7 @@ export function rules(input = {}) {
   }
   if (!plantKind[species] && input.growth != null && input.growth !== false)
     r.growth = growthSettings(input.growth)
+  if (input.leafImages === true && nativeLeaf(r)) r.leafImages = true
   return r
 }
 export function random(seed) {
