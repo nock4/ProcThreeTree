@@ -11,6 +11,12 @@ The 123 Michigan taxa use 69 existing presets and 54 of the 55 local recipes at 
 
 The local recipe notes below still cover alternate 1015.
 
+### Optional mixed beds
+
+Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`, `community('wet')` or `community('wood')`; pass each `recipe` to `createTree`, set `position.set(x, 0, z)`, `rotation.y = yaw` and `scale.setScalar(scale)`. For individual patches use `drift([1042], 32, 183009, 0.192)` (IDs, count, seed, target mean nearest distance in metres before jitter). These small beds trade instancing for unique meshes. Use `planForest` for larger scenes.
+
+Prairie layers forbs over Little Bluestem, Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
+
 ## Close-up leaf panels
 
 These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. The default remains procedural. In this fork, try `createTree({ species: 'Sassafras', detail: 'closeup', leafImages: true, resolution: 1024 })` to use experimental [image blades](michigan-textures.md) on these five species. Sassafras, Common Milkweed and sumac are photo-derived; beech and geranium retain generated scan-style images. The alpha contour cuts the folded grid, and green-channel detail drives normals and a directional transmission mask in ORM alpha. The atlas is synchronous and self-contained; the indexed data adds to bundle size even when disabled. Recreate the tree to toggle. Balanced detail and unselected compound cards retain procedural shading. The table describes the procedural baseline, not measured image features.

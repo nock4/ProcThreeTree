@@ -1,0 +1,51 @@
+import { planForest } from './plan.js'
+import { assetCatalog } from '../catalog.js'
+import { random } from '../rules.js'
+
+// Small specimen beds, not instanced forests. Retain the forest planner's
+// separated centres, species neighbourhoods and yaw, but grow unique siblings.
+export function drift(ids, count, seed, spacing, grouping = 0.8) {
+  if (count > 512) throw RangeError('Use planForest for large stands')
+  if (!(spacing > 0 && Number.isFinite(spacing))) throw RangeError('Invalid spacing')
+  const species = ids.map(id => assetCatalog[id].name)
+  const { models, instances } = planForest({}, {
+    species, count, seed, grouping, speciesLimit: ids.length, trail: false, relief: 0,
+  })
+  const mean = fn => instances.reduce((sum, p) => sum + fn(p), 0) / count
+  const x = mean(p => p.x), z = mean(p => p.z)
+  const nearest = mean(p => Math.min(...instances.filter(q => q !== p)
+    .map(q => Math.hypot(q.x - p.x, q.z - p.z))))
+  const k = spacing / nearest
+  return instances.map((p, i) => {
+    const species = models[p.model].species
+    const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
+    const rng = random(recipe.seed)
+    const scale = .85 + .3 * rng()
+    if (species === 'Little Bluestem') {
+      recipe.arching = true
+      recipe.leaf = ['#537f70', '#63856a', '#889052', '#a56843'][Math.floor(rng() * 4)]
+      recipe.density = .48 + .4 * rng()
+    }
+    // Break up the near-uniform separation of mature forest canopies.
+    const jitter = () => spacing * .28 * (rng() - .5)
+    return { recipe, scale, yaw: p.yaw, x: (p.x - x) * k + jitter(), z: (p.z - z) * k + jitter() }
+  })
+}
+
+// Overlap independent strata instead of laying out a grid of species blocks.
+export function community(site) {
+  if (site === 'prairie') return [
+    ...drift([1005, 1006, 1037], 86, 82431, .51, .28),
+    ...drift([1030, 997, 1018, 1022, 1021, 1029, 994], 48, 45192, .61),
+  ]
+  if (site === 'wet') return [
+    ...drift([143, 618], 94, 35762, .48, .55).map(p => ({ ...p, scale: p.scale * .62 })),
+    ...drift([999, 1024, 1034, 995, 1004, 1033, 1045], 55, 51846, .58),
+  ]
+  if (site === 'wood') return [
+    ...drift([1007, 1042, 1045, 1047], 242, 79614, .25),
+    ...drift([1041, 1040, 1038, 1002, 1039], 60, 23751, .49),
+    ...drift([653, 1016, 1017], 3, 21362, 12).map(p => ({ ...p, z: p.z - 14 })),
+  ]
+  throw RangeError('Unknown Michigan community')
+}
