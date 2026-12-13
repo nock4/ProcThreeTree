@@ -802,6 +802,8 @@ export function grow(input = {}) {
       if (p.leafImages && spec.veins === 'trinerved') {
         // Consecutive cards share a spray. Interleave rather than clustering
         // four entire blades together; preserve 4:3:3 without advancing RNG.
+        // Large overlapping cards hide the sinuses on neighbouring shoots.
+        size *= .72
         const slot = (leaves * 7) % 10
         variant = slot < 4 ? 0 : slot < 7 ? 1 : 2
         const warmth = sin(leaves * 2.39996)

@@ -22,10 +22,19 @@ export function bladeImages(p, s, { n, albedo, orm, height }) {
           ? index.charCodeAt(Math.floor(v * h) * w + Math.floor(u * w)) : 0
         const offset = (id - 1) * 3
         for (let c = 0; c < 3; c++) albedo[b + c] = id ? rgb.charCodeAt(offset + c) : 0
-        albedo[b + 3] = id ? 255 : 0
-        const relief = id ? (albedo[b + 1] - 115) / 255 : 0
-        height[k] = relief * 0.16
         const photo = s.veins === 'trinerved' || s.veins === 'loop'
+        albedo[b + 3] = id ? 255 : 0
+        if (photo && u > 0 && u < 1 && v > 0 && v < 1) {
+          // Reconstruct coverage between mask texels, not a nearest-neighbour staircase.
+          const x = u * w - .5, y = v * h - .5
+          const ix = Math.floor(x), iy = Math.floor(y)
+          const tx = x - ix, ty = y - iy, a = iy * w + ix
+          const lo = (index.charCodeAt(a) ? 1 - tx : 0) + (index.charCodeAt(a + 1) ? tx : 0)
+          const hi = (index.charCodeAt(a + w) ? 1 - tx : 0) + (index.charCodeAt(a + w + 1) ? tx : 0)
+          albedo[b + 3] = 255 * (lo * (1 - ty) + hi * ty)
+        }
+        const relief = id ? (albedo[b + 1] - 115) / 255 : 0
+        height[k] = relief * (photo ? .085 : .16)
         // Sheltered petiole end; rough glaucous milkweed vs waxy sassafras.
         orm[b] = photo && id ? 255 - 69 * (1 - v) ** 2 : 255
         orm[b + 1] = 255 * (photo ? (s.herb ? 0.89 : 0.46) : s.rough)

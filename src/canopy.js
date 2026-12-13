@@ -49,7 +49,10 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     if (fan) s.fromArray(crown.pos, 3 * (tip + 24)).sub(point(tip - 24))
     else s.fromArray(crown.pos, 3 * (k + 2)).sub(edge.fromArray(crown.pos, 3 * k))
     normal.crossVectors(s, d).normalize()
-    const score = (nativeLeaf(p)?.veins === 'trinerved' && tile === 2 ? p.height : 0) + b.dot(inspection) + 0.55 * d.dot(inspection) + d.length() * 0.84 * abs(normal.dot(inspection))
+    const lobed = nativeLeaf(p)?.veins === 'trinerved' && tile === 2
+    const alignment = abs(normal.dot(inspection))
+    const score = (lobed ? p.height : 0) + b.dot(inspection) + 0.55 * d.dot(inspection)
+      + d.length() * (inspection === view ? 0.84 : 3.2) * alignment
     if (!best[organ] || score > best[organ].score) best[organ] = { i, score }
     if (!fan) candidates.push(i)
     if (organ) organs.push(i)
