@@ -13,7 +13,7 @@ The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 99
 
 Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`, `community('wet')` or `community('wood')`; pass each `recipe` to `createTree`, set `position.set(x, 0, z)`, `rotation.y = yaw` and `scale.setScalar(scale)`. For individual patches use `drift([1042], 32, 183009, 0.192)` (IDs, count, seed, target mean nearest distance in metres before jitter). These small beds trade instancing for unique meshes. Use `planForest` for larger scenes.
 
-Prairie layers forbs over Little Bluestem, Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
+Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem, Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
 
 ## Close-up leaf panels
 

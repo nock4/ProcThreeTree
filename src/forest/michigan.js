@@ -42,14 +42,37 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
   })
 }
 
+// Feed these settings to generateGroundMaps via groundSettings.
+export function communityGround(site) {
+  if (site === 'wood') return { preset: 'woodland' }
+  return site === 'prairie'
+    ? { preset: 'meadow', density: 44, dryness: .82, green: '#867649', soil: 'loam' }
+    : { preset: 'meadow', density: 58, green: '#627340', soil: 'mud' }
+}
+
+function wetMatrix() {
+  return drift([143, 618], 226, 35762, .31, .35).map(p => {
+    const rng = random(p.recipe.seed + 113)
+    if (p.recipe.species === 'Tufted Hairgrass') {
+      p.recipe.tips = ['#a89159', '#baac75', '#958c55'][Math.floor(3 * rng())]
+      p.recipe.density = .42 + .84 * rng()
+      // Keep the seed clouds in the interior, with a fringe of rushes.
+      p.x *= .76
+      p.z *= .76
+      p.scale *= .39 + .43 * rng()
+    } else p.scale *= .69 + .2 * rng()
+    return p
+  })
+}
+
 // Overlap independent strata instead of laying out a grid of species blocks.
 export function community(site) {
   if (site === 'prairie') return [
-    ...drift([1005, 1006, 1037], 86, 82431, .51, .28),
+    ...drift([1005, 1006, 1037], 206, 82431, .33, .28).map(p => ({ ...p, scale: p.scale * (.73 + .31 * random(p.recipe.seed + 73)()) })),
     ...drift([1030, 997, 1018, 1022, 1021, 1029, 994], 48, 45192, .61),
   ]
   if (site === 'wet') return [
-    ...drift([143, 618], 94, 35762, .48, .55).map(p => ({ ...p, scale: p.scale * .62 })),
+    ...wetMatrix(),
     ...drift([999, 1024, 1034, 995, 1004, 1033, 1045], 55, 51846, .58),
   ]
   if (site === 'wood') return [
