@@ -84,13 +84,13 @@ export function herb(p, s, batch, rng) {
           .normalize(),
         radial = frame(axis)
       bead(q, axis, r * 0.32, r * 0.17, core)
-      for (let i = 0; i < 54; i++)
+      for (let i = 0; i < (p.species === 'Smooth Aster' ? 27 : 54); i++)
         blade(
           q,
           axis,
           radial(i * turn),
           r * (0.83 + 0.21 * rng()),
-          r * 0.038,
+          r * (p.species === 'Smooth Aster' ? .126 : .038),
           r * (rng() - 0.5) * 0.45,
           r * 0.13,
           color,
@@ -189,7 +189,7 @@ export function herb(p, s, batch, rng) {
         const a = angle + i * (n === 2 ? Math.PI / 2 : turn) + (j * 2 * Math.PI) / n,
           d = ray(a)
         const factor =
-          scale * (0.9 + 0.17 * rng()) * (basal ? 1 : 1 - (s.head === 'axillary' ? 0 : 0.18) * t * t)
+          scale * (0.9 + 0.17 * rng()) * (basal ? 1 : 1 - (s.head === 'club' ? .75 : s.head === 'axillary' ? 0 : 0.18) * t * t)
         const l = s.length * factor,
           w = s.width * factor * 0.5,
           c = shade(leaf, 0.76 + 0.53 * rng())
@@ -449,7 +449,7 @@ export function herb(p, s, batch, rng) {
   function shoot(start, end, a, side) {
     const point = (t) => start.clone().lerp(end, t),
       r = (s.girth ?? 0.003) * (side ? 0.52 : 1)
-    twig(start, end, r, s.spots ? new Color('#806051') : leaf)
+    twig(start, end, r, s.stemColor ? new Color(s.stemColor) : s.spots ? new Color('#806051') : leaf)
     if (s.spots)
       for (let k = 0; k < 90; k++)
         bead(
@@ -480,11 +480,11 @@ export function herb(p, s, batch, rng) {
       const plume = s.head === 'plume'
       for (let j = 0; j < 24; j++) {
         const t = j / 24, base = point(1 - s.spike * (1 - t))
-        const dir = ray(a + j * turn), reach = plume ? .235 * (1 - .86 * t) : .04 * (1 - t * t)
+        const dir = ray(a + j * turn), reach = plume ? .235 * (1 - .86 * t) : (.057 + .032 * rng()) * (1 - t * t)
         let last = base
         for (let k = 1; k <= 10; k++) {
           const u = k / 10
-          const q = off(base, dir, reach * u).addScaledVector(up, plume ? reach * u * (1.35 - 1.59 * u) : .078 * u)
+          const q = off(base, dir, reach * u).addScaledVector(up, plume ? reach * u * (1.35 - 1.59 * u) : (.063 + .056 * t) * u)
           twig(last, q, .001)
           bead(off(q, up, .008), up, s.radius * (.42 + rng() * .32), .011, tips, 5, 3)
           last = q
