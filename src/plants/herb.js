@@ -135,9 +135,9 @@ export function herb(p, s, batch, rng) {
           })
       if (s.head === 'compound')
         for (let k = 0; k < 15; k++) {
-          const bud = off(end, ray(k * turn), 0.009).addScaledVector(up, 0.008 * rng())
+          const bud = off(end, ray(k * turn), .008 * Math.sqrt(k / 15)).addScaledVector(up, .007 - .00033 * k + .002 * rng())
           twig(end, bud, 0.00045)
-          bead(bud, up, 0.0026, 0.0026, c, 4, 2)
+          bead(bud, up, .0038, .0036, c, 5, 2)
         }
       if (s.head === 'cyme' && j % 6)
         bead(off(end, axis, w * 0.7), axis, w * 0.53, w * 0.53, core, 5, 2)
@@ -191,7 +191,7 @@ export function herb(p, s, batch, rng) {
         const a = angle + i * (n === 2 ? Math.PI / 2 : turn) + (j * 2 * Math.PI) / n,
           d = ray(a)
         const factor =
-          scale * (0.9 + 0.17 * rng()) * (basal ? 1 : 1 - (s.head === 'club' ? .75 : s.head === 'axillary' ? 0 : 0.18) * t * t)
+          scale * (0.9 + 0.17 * rng()) * (basal ? 1 : 1 - (s.head === 'club' ? .75 : s.head === 'axillary' ? 0 : (habit?.taper ?? 0.18)) * t * t)
         const l = s.length * factor,
           w = s.width * factor * 0.5,
           c = shade(leaf, 0.76 + 0.53 * rng())
