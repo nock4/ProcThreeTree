@@ -10,7 +10,7 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
-  const { tube, blade, bead } = surfaces(batch, { ...p, height: p.height / s.height })
+  const { tube, blade, bead, compassLeaf } = surfaces(batch, { ...p, height: p.height / s.height })
   const H = s.height,
     phase = rng() * 6.28
   const leaf = new Color(p.leaf),
@@ -193,6 +193,11 @@ export function herb(p, s, batch, rng) {
         const l = s.length * factor,
           w = s.width * factor * 0.5,
           c = shade(leaf, 0.76 + 0.53 * rng())
+        if (p.species === 'Compass Plant') {
+          const size = basal ? .44 + .16 * rng() : l * (1 - .63 * t)
+          compassLeaf(q, d, size, size * .23, basal ? .24 + .92 * rng() : 1.12, c)
+          continue
+        }
         if (typeof s.divided === 'number') {
           // Paired pinnae taper along an inclined rachis, leaving deep sinuses.
           const upright = basal && p.species === 'Compass Plant'

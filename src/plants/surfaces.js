@@ -131,5 +131,24 @@ export function surfaces(batch, p) {
       }
     }
   }
-  return { tube, bead, blade }
+  // One continuous pinnatifid sheet. Lobes sweep towards the tip on both
+  // sides of a narrow, folded midrib; the deep cuts never sever the blade.
+  function compassLeaf(base, dir, length, width, inclination, colour) {
+    const across = dir.clone().cross(up).normalize()
+    const spine = dir.clone().multiplyScalar(Math.sin(inclination)).addScaledVector(up, Math.cos(inclination))
+    const normal = across.clone().cross(spine).normalize()
+    const profile = [.04, .07, .12, .58, .69, .15, .88, .97, .17, 1, .94, .15, .86, .76, .13, .61, .49, .12, .32, .24, .01]
+    for (let j = 0; j < profile.length; j++) {
+      const t = j / (profile.length - 1)
+      for (let i = 0; i <= 4; i++) {
+        const x = i / 2 - 1, y = width * profile[j] * x
+        const pos = shifted(base, spine, length * t + .31 * abs(y))
+          .addScaledVector(across, y)
+          .addScaledVector(normal, .17 * abs(y) + .04 * length * sin(PI * t))
+        vertex(pos, 0, i / 4, t, tint(colour, i === 2 ? 1.19 : .88 + .18 * t))
+        if (i && j) stitch(batch.count - 1, 4)
+      }
+    }
+  }
+  return { tube, bead, blade, compassLeaf }
 }
