@@ -16,7 +16,11 @@ const specs = {
   'Staghorn Sumac': { pairs: 10, leaflets: 17, petiole: 0.14, rough: 0.74, width: 0.23, teeth: 21 },
   'American Beech': { pairs: 11, teeth: 11, petiole: 0.1, rough: 0.52, width: 0.29, base: 'rounded' },
 }
-export const nativeLeaf = (p) => (p.detail === 'closeup' && !p.asset ? specs[p.species] : undefined)
+const imageSumac = { ...specs['Staghorn Sumac'], leaflets: 23, velvet: true }
+export const nativeLeaf = (p) => {
+  if (p.detail !== 'closeup' || p.asset) return
+  return p.leafImages && p.species === 'Staghorn Sumac' ? imageSumac : specs[p.species]
+}
 const sat = (x) => min(1, max(0, x))
 // Coordinates are fractions of card length. Negative distance outside the
 // lamina gives subtexel edge coverage before foliageMips downsamples it.
@@ -162,7 +166,7 @@ export function folded(batch, s, base, dir, side, len, width, color, tile = 0, s
 // entire compound silhouette for rigging, impostors and distant leaves.
 export function compound(batch, brush, s, { base, dir, side, len, green, tint }) {
   const axisEnd = base.clone().addScaledVector(dir, 0.8 * len)
-  const velvet = green.clone().multiplyScalar(1.32)
+  const velvet = s.velvet ? green.clone().set('#984932') : green.clone().multiplyScalar(1.32)
   brush.tube(base, axisEnd, len * 0.006, len * 0.003, velvet, 6)
   const pairs = (s.leaflets - 1) / 2
   for (let j = 0; j < pairs; j++) {
@@ -179,7 +183,8 @@ export function compound(batch, brush, s, { base, dir, side, len, green, tint })
         .multiplyScalar(-sign)
         .addScaledVector(side, 0.54 + 0.3 * t)
         .normalize()
-      folded(batch, s, point, ray, across, len * (0.255 - 0.048 * t * t), len * 0.043, tint, 1)
+      const length = (s.velvet ? 0.27 : 0.255) - 0.048 * t * t
+      folded(batch, s, point, ray, across, len * length, len * (s.velvet ? 0.022 : 0.043), tint, 1)
     }
   }
   folded(batch, s, axisEnd, dir, side, len * 0.2, len * 0.036, tint, 1)

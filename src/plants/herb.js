@@ -23,6 +23,7 @@ export function herb(p, s, batch, rng) {
   const number = Math.round(
     (s.stems ?? s.count) * p.density * (p.variant === 'sparse' ? 0.55 : p.variant === 'peak' ? 1.3 : 1),
   )
+  if (p.leafImages && p.species === 'Wild Geranium') tips.set('#b69ce3')
   const twig = (a, b, r, c = leaf) => tube(a, b, r, r * 0.74, c, 4)
   let focus,
     best = -Infinity
