@@ -678,5 +678,20 @@
   "Rattlesnake Master": {"triangles":24640,"leaves":4,"game":6,"mobile":4},
   "Compass Plant": {"triangles":40624,"leaves":2,"game":6,"mobile":4},
   "Prairie Smoke": {"triangles":25632,"leaves":4,"game":6,"mobile":4},
-  "Sweet Black-eyed Susan": {"triangles":45872,"leaves":4,"game":6,"mobile":4}
+  "Sweet Black-eyed Susan": {"triangles":45872,"leaves":4,"game":6,"mobile":4},
+  "Blue Flag Iris": {"triangles":13356,"leaves":7,"game":6,"mobile":4},
+  "Blue Vervain": {"triangles":207200,"leaves":4,"game":6,"mobile":4},
+  "Wild Blue Phlox": {"triangles":23424,"leaves":8,"game":6,"mobile":4},
+  "Obedient Plant": {"triangles":40032,"leaves":6,"game":6,"mobile":4},
+  "Indian Grass": {"triangles":106620,"leaves":165,"game":6,"mobile":4},
+  "Virginia Bluebells": {"triangles":11080,"leaves":5,"game":6,"mobile":4},
+  "Bloodroot": {"triangles":1280,"leaves":1,"game":6,"mobile":4},
+  "Mayapple": {"triangles":2216,"leaves":1,"game":6,"mobile":4},
+  "Jack-in-the-pulpit": {"triangles":2000,"leaves":1,"game":6,"mobile":4},
+  "Wild Ginger": {"triangles":1944,"leaves":4,"game":6,"mobile":4},
+  "Virginia Wild Strawberry": {"triangles":7392,"leaves":5,"game":6,"mobile":4},
+  "Canada Anemone": {"triangles":18760,"leaves":7,"game":6,"mobile":4},
+  "Sensitive Fern": {"triangles":9572,"leaves":10,"game":6,"mobile":4},
+  "Cinnamon Fern": {"triangles":32176,"leaves":15,"game":6,"mobile":4},
+  "Christmas Fern": {"triangles":41456,"leaves":17,"game":6,"mobile":4}
 }

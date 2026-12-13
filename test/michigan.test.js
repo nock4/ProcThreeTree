@@ -32,7 +32,7 @@ test('Michigan woody attachments, seasonal organs and size survive close-up gene
 test('Michigan library matches the native region across catalog generations', () => {
   const names = findSpecies({ tags: ['michigan'] }).map((s) => s.name)
   assert.deepEqual(Object.keys(collections.michigan), names)
-  assert.equal(names.length, 108)
+  assert.equal(names.length, 123)
   for (const name of ['Sugar Maple', 'Wild Bergamot', 'Northern Maidenhair', 'Broadleaf Cattail'])
     assert.ok(names.includes(name))
   assert.ok(!names.includes('English Oak'))

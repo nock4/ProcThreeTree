@@ -14,7 +14,7 @@
 
 [![Boreal forest in TreeGen Studio’s dark theme](docs/forest-studio.webp)](https://samg-coder.github.io/ProcThreeTree/?view=forest&tags=boreal&seed=734&theme=dark)
 
-**TreeGen Studio** runs in a WebGL2 browser. Choose from [601 plant presets](docs/studio.md#species-library), [54 scenery assets](docs/collections.md) and [25 rocks and formations](docs/rocks.md). Change the seed for a new shape and edit its material. The editor generates the geometry and textures locally. For offline use, extract the ZIP and open `TreeGen.html`.
+**TreeGen Studio** runs in a WebGL2 browser. Choose from [616 plant presets](docs/studio.md#species-library), [54 scenery assets](docs/collections.md) and [25 rocks and formations](docs/rocks.md). Change the seed for a new shape and edit its material. The editor generates the geometry and textures locally. For offline use, extract the ZIP and open `TreeGen.html`.
 
 **ThreeJSTreeGen** is the module behind the editor. Load a saved recipe into your own scene, use a full mesh near the camera and switch to a two-triangle impostor in the distance.
 
@@ -60,7 +60,7 @@ Open one model, click **Compare** beside the scale menu, then select a second mo
 
 [![Garden Strawberry and Bell Pepper rendered in two linked viewports](docs/compare.webp)](docs/studio.md#compare-presets)
 
-Open [**Details**](https://samg-coder.github.io/ProcThreeTree/?library=details&sort=updated-desc) to sort 680 models by creation time, last update, category, region, height, foliage or triangle counts. On desktop, **Workspace → Compare statistics** expands the table. Drag a panel by its title bar to move it, or drag its edge to resize it. On mobile, tap the tree or sliders icon to open a resizable drawer. [Workspace controls and preset measurements](docs/studio.md#arrange-your-workspace)
+Open [**Details**](https://samg-coder.github.io/ProcThreeTree/?library=details&sort=updated-desc) to sort 695 models by creation time, last update, category, region, height, foliage or triangle counts. On desktop, **Workspace → Compare statistics** expands the table. Drag a panel by its title bar to move it, or drag its edge to resize it. On mobile, tap the tree or sliders icon to open a resizable drawer. [Workspace controls and preset measurements](docs/studio.md#arrange-your-workspace)
 
 ## Grow a tree over time
 
@@ -120,9 +120,9 @@ Path tracing opens at native viewport resolution with 128 samples per pixel and 
 
 Choose a finish, cut fractures into the surface, adjust the mineral colours and inspect the normal and height maps. Each rock uses one visible mesh and one draw call. The original 20 stones use 588 triangles at the first Mobile level. Formations have individual mesh budgets.
 
-## 601 plant presets
+## 616 plant presets
 
-[Browse 16 ferns](https://samg-coder.github.io/ProcThreeTree/?collection=ferns) · [Inspect a frond](https://samg-coder.github.io/ProcThreeTree/?species=Autumn+Fern&focus=frond) · [Fern guide and photo references](docs/ferns.md)
+[Browse 19 ferns](https://samg-coder.github.io/ProcThreeTree/?collection=ferns) · [Inspect a frond](https://samg-coder.github.io/ProcThreeTree/?species=Autumn+Fern&focus=frond) · [Fern guide and photo references](docs/ferns.md)
 
 [![Sixteen procedural ferns grouped by frond structure](docs/ferns.webp)](docs/ferns.md)
 
@@ -130,7 +130,7 @@ Choose a finish, cut fractures into the surface, adjust the mineral colours and 
 
 [![Grains, pulses and oilseeds, fruiting crops, and leaf and root crops](docs/crops.webp)](docs/crops.md)
 
-[Michigan Natives](docs/michigan.md) includes 108 plants: 10 new woody species, 30 new wildflowers, grasses and sedges, and 68 existing native plants.
+[Michigan Natives](docs/michigan.md) includes 123 plants: 10 new woody species, 45 new wildflowers, grasses, sedges and ferns, and 68 existing native plants.
 
 [Browse 100 field plants](https://samg-coder.github.io/ProcThreeTree/?collection=flora) · [Full list and botanical references](docs/field.md) · [Inspect a Wild Daffodil](https://samg-coder.github.io/ProcThreeTree/?species=Wild%20Daffodil&focus=flower)
 
@@ -154,7 +154,7 @@ Under **All categories → Landscape palettes**, choose prairie, heathland, dune
 
 [Inspect a 3D iris](https://samg-coder.github.io/ProcThreeTree/?species=Yellow%20Flag%20Iris&focus=flower) · [View 17 close-ups and photo checks for 35 species](docs/flowers.md)
 
-The editor opens all 70 wildflowers as full 3D patches with petals, leaves and stems. **Shape → Inspect bloom** moves the camera to one bloom. Distant levels use cards that share the material. The editor preserves more of the thin foliage as the plant gets smaller on screen.
+The editor opens all 96 wildflowers as full 3D patches with petals, leaves and stems. **Shape → Inspect bloom** moves the camera to one bloom. Distant levels use cards that share the material. The editor preserves more of the thin foliage as the plant gets smaller on screen.
 
 [Explore the 25 habitat additions](https://samg-coder.github.io/ProcThreeTree/?collection=habitats&theme=dark) · [Gallery and quality review](docs/habitats.md)
 

@@ -298,7 +298,7 @@ function drawFern(batch, p, s, rng) {
   for (let i = 0; i < count; i++) {
     const indexStart = batch.pos ? batch.triangles * 3 : 0
     const age = (i + 0.28) / count
-    const fertile = (f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * 0.19)
+    const fertile = (f === 'sensitive' || f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * 0.19)
     const az = start + i * turn + jitter() * 0.25
     const d = new Vector3(sin(az), 0, cos(az)),
       side = new Vector3(cos(az), 0, -sin(az))
@@ -420,7 +420,8 @@ function drawFern(batch, p, s, rng) {
             const col = shadePinna(color, v, k, sign)
             if (fertile && (f !== 'royal' || v > 0.58)) {
               const spores = f === 'deer' ? col : bronze
-              if (f === 'royal') feather(root, dir, n, length * 0.57, spores, 'round', 5, 0.026)
+              if (f === 'sensitive') feather(root, dir, n, length * .38, spores, 'round', 4, .018)
+              else if (f === 'royal') feather(root, dir, n, length * 0.57, spores, 'round', 5, 0.026)
               else
                 segment(
                   root,
@@ -450,7 +451,7 @@ function drawFern(batch, p, s, rng) {
               )
             } else {
               const width =
-                (f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
+                (f === 'sensitive' ? 0.057 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
                 scale *
                 (0.56 + 0.44 * shape)
               segment(

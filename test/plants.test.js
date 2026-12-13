@@ -23,10 +23,10 @@ test('plant types combine with regions, traits and compatible variants', () => {
   for (const [kind, count] of Object.entries({
     tree: 210,
     shrub: 65,
-    grass: 59,
-    flower: 85,
+    grass: 60,
+    flower: 96,
     crop: 32,
-    fern: 16,
+    fern: 19,
   })) {
     const matches = findSpecies({ kind })
     assert.equal(matches.length, count)

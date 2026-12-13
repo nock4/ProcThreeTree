@@ -52,7 +52,7 @@ export const collections = {
   firstFlowers: collection(121, 131),
   nature: collection(428, 568),
   ...Object.fromEntries(Object.entries(natureCollections).map(([k, { names }]) => [k, byName(names)])),
-  ferns: collection(412, 428),
+  ferns: { ...collection(412, 428), ...collection(692, 695) },
   featherFerns: collection(412, 416),
   colourFerns: collection(416, 420),
   dividedFerns: collection(420, 424),
