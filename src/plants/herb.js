@@ -109,7 +109,7 @@ export function herb(p, s, batch, rng) {
           ? 1 - 1.64 * t
           : s.head === 'frost'
             ? 0.55 - 0.3 * t
-            : (s.spots ? 0.44 : s.head === 'cyme' ? 0.51 : habit ? .39 : 0.16) * (1 - t)
+            : (s.spots ? 0.44 : p.species === 'Butterfly Milkweed' ? .14 : s.head === 'cyme' ? 0.51 : habit ? .39 : 0.16) * (1 - t)
       const end = off(q, d, r * (pendant ? Math.sqrt(1 - z * z) : Math.sqrt(t))).addScaledVector(
         down,
         r * (z + 0.1 * rng()),
@@ -177,7 +177,7 @@ export function herb(p, s, batch, rng) {
     // Outer blades are lower; inner blades rise through the rosette.
     const tier = rng()
     if (p.species === 'Wild Geranium')
-      return off(q, d, length * (2.7 - 1.7 * tier)).addScaledVector(up, H * (.12 + .71 * tier))
+      return off(q, d, length * (2.7 - 1.7 * tier)).addScaledVector(up, H * (.1 + .66 * tier))
     return off(q, d, length * (2.4 - 1.65 * tier)).addScaledVector(up, H * (.06 + .62 * tier))
   }
   function foliage(point, nodes, angle, scale, basal = false) {
@@ -361,10 +361,11 @@ export function herb(p, s, batch, rng) {
         } else {
           const v = ray(angle)
           blade(off(q, v, -.025), up, v, .098, .057, -.039, .025, leaf,
-            { shape: .44, flare: -.34, ripple: .022, rows: 20, cols: 12 })
+            { shape: .33, flare: -.21, ripple: .016, rows: 20, cols: 12 })
         }
       }
       const q = point(berry ? .79 : .07)
+      if (!berry) bead(q, up, .009, .011, tips, 10, 6)
       twig(base, q, .0012)
       flower(q, axis, berry ? .011 : .009, berry ? 5 : 3)
       return true
@@ -378,8 +379,8 @@ export function herb(p, s, batch, rng) {
         // One pleated fan wrapping the scape; outside lobes remain lower.
         for (let k = -3; k <= 3; k++) {
           const edge = Math.abs(k) / 3
-          blade(q, up, ray(a + k * .73), .072 - .026 * edge, .021,
-            .101 - .063 * edge, -.012, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
+          blade(q, up, ray(a + k * .74), .07 - .022 * edge, .019,
+            .104 - .047 * edge, -.01, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
         }
       } else {
         for (let j = 0; j < 3; j++) {
@@ -495,7 +496,7 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
-      const heads = button ? 9 + Math.floor(3 * rng()) : 18
+      const heads = button ? 8 + Math.floor(3 * rng()) : 18
       for (let j = 0; j < heads; j++) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
         const q = off(base, dir, button ? .008 : .037).addScaledVector(up, button ? .003 : .012)
