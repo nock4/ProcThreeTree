@@ -40,20 +40,20 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'globe' || s.head === 'smoke') {
       const globe = s.head === 'globe'
-      bead(q, up, r * .72, r * .78, globe ? color : leaf)
+      bead(q, up, r * (globe ? .72 : .19), r * (globe ? .78 : .24), globe ? color : leaf)
       for (let i = 0; i < 64; i++) {
         const y = 1 - i / 32, d = ray(i * turn)
         if (globe) {
           const axis = d.multiplyScalar(Math.sqrt(1 - y * y)).addScaledVector(up, y)
           bead(off(q, axis, .76 * r), axis, r * .15, r * .28, shade(color, .8 + rng() * .45), 4, 2)
         } else {
-          blade(q, up, d, r * rng(), r * .027, r * (1 + rng()), r * .16, color, { panel: 1, rows: 4, cols: 1 })
+          blade(q, up, d, r * rng(), r * .02, r * (1 + 1.4 * rng()), r * .16, color, { panel: 1, rows: 4, cols: 1 })
         }
       }
       return
     }
     if (s.head === 'daisy') {
-      const axis = ray(rng() * 6.28).addScaledVector(up, s.drop ? 3 : .5 + rng()).normalize()
+      const axis = ray(rng() * 6.28).addScaledVector(up, s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
       const radial = frame(axis)
       bead(q, axis, r * .32, r * (s.drop ? .56 : .2), core, 12, 5)
       for (let k = 0; k < s.rays; k++) {
@@ -199,14 +199,18 @@ export function herb(p, s, batch, rng) {
             const u = k / (s.divided + 1)
             for (const sign of [-1, 1])
               blade(q.clone().lerp(tip, u), up, ray(a + sign * 1.1), w * Math.sin(2.9 * u),
-                l * .52 / s.divided, w * .2, w * .14, c, { teeth: .26, rows: 8, cols: 2 })
+                l * .7 / s.divided, w * .2, w * .14, c, { teeth: .26, rows: 8, cols: 2 })
           }
           continue
         }
         if (s.trilobe && t < .55)
           for (const sign of [-1, 1])
             blade(off(q, d, l * .23), up, ray(a + sign * .8), .52 * l, .43 * w, .09 * l, .04 * l, c)
-        if (s.perfoliate && !j) bead(q, up, w, .002, c, 10, 2)
+        if (s.perfoliate) {
+          // Broad, joined bases wrap the stem before the opposite tips diverge.
+          blade(q, up, d, l * .48, w, .002, .003, c, { flare: -.8, shape: .25 })
+          if (!j) bead(q, up, w * .79, .002, c, 10, 2)
+        }
         const spec = nativeLeaf(p)
         if (spec && p.leafImages) {
           const value = c.g / Math.max(leaf.g, 0.001)
@@ -324,9 +328,9 @@ export function herb(p, s, batch, rng) {
         let last = base
         for (let k = 1; k <= 10; k++) {
           const u = k / 10
-          const q = off(base, dir, reach * u).addScaledVector(up, plume ? reach * u * (1.3 - 1.45 * u) : .078 * u)
+          const q = off(base, dir, reach * u).addScaledVector(up, plume ? reach * u * (1.35 - 1.59 * u) : .078 * u)
           twig(last, q, .001)
-          bead(off(q, up, .004), up, s.radius * (.42 + rng() * .32), .011, tips, 5, 3)
+          bead(off(q, up, .008), up, s.radius * (.42 + rng() * .32), .011, tips, 5, 3)
           last = q
         }
       }
@@ -335,7 +339,7 @@ export function herb(p, s, batch, rng) {
     if (s.head === 'spire') {
       for (let j = 0; j < 6; j++) {
         const base = point(1 - s.spike), dir = ray(a + j * turn)
-        const tip = j ? off(base, dir, .15).addScaledVector(up, .19 + .1 * rng()) : end
+        const tip = j ? off(base, dir, .09).addScaledVector(up, .18 + .13 * rng()) : end
         twig(base, tip, .0018)
         for (let k = 0; k < 80; k++) {
           const u = k / 80, w = s.radius * (1 - .76 * u)
@@ -346,17 +350,19 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
-      for (let j = 0; j < 14; j++) {
-        const base = point(1 - s.spike * j / 14), dir = ray(a + j * turn)
-        const q = off(base, dir, button ? .012 : .043).addScaledVector(up, .012)
+      const heads = button ? 10 : 18
+      for (let j = 0; j < heads; j++) {
+        const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
+        const q = off(base, dir, button ? .017 : .037).addScaledVector(up, .012)
         twig(base, q, .0018)
         if (button) {
           bead(q, up, .013, .014, shade(tips, .58))
           for (let k = 0; k < 28; k++)
-            blade(q, up, ray(k * turn), rng() * .019, .0016, .013 + rng() * .013, .004, tips, { panel: 1, rows: 3, cols: 1 })
+            blade(q, up, ray(k * turn), rng() * .022, .002, .013 + rng() * .013, .004, tips, { panel: 1, rows: 3, cols: 1 })
         } else {
-          tube(off(q, dir, -.024), q, .004, .01, tips, 8)
-          bead(q, dir, .01, .004, tips)
+          tube(off(q, dir, -.024), q, .005, .012, tips, 8)
+          for (let k = 0; k < 5; k++)
+            bead(off(q, frame(dir)(k * 1.257), .008), dir, .006, .006, tips)
         }
       }
       return
