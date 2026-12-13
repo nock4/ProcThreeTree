@@ -2379,6 +2379,7 @@ export function rules(input = {}) {
       r[key] = v
     else throw Error('Invalid ' + key)
   }
+  if (species === 'Mayapple' && input.sterile === true) r.sterile = true
   if (species === 'Little Bluestem' && input.arching === true) r.arching = true
   if (woody && r.leafSource !== 'native') r.shape = presets[r.leafSource].shape ?? 'oak'
   // Full recipes saved by v2.4 used a single surface roughness, with a

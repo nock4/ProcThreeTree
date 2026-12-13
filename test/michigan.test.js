@@ -33,7 +33,7 @@ test('Michigan library matches the native region across catalog generations', ()
   const names = findSpecies({ tags: ['michigan'] }).map((s) => s.name)
   assert.deepEqual(Object.keys(collections.michigan), names)
   assert.equal(names.length, 123)
-  for (const [selected, alternate] of [[653, 1015], [1017, 654], [1011, 954], [1009, 958]]) {
+  for (const [selected, alternate] of [[1015, 653], [1017, 654], [1011, 954], [1009, 958]]) {
     const chosen = assetCatalog[selected]
     assert.equal(chosen.botanicalName, assetCatalog[alternate].botanicalName)
     assert.ok(names.includes(chosen.name))
@@ -62,7 +62,7 @@ test('Michigan woody presets follow sedge without shifting its ID or seed', () =
   names.forEach((name, i) => {
     const entry = assetCatalog[1008 + i]
     assert.equal(entry.name, name)
-    assert.equal(entry.regions.includes('michigan'), entry.id !== 1015)
+    assert.equal(entry.regions.includes('michigan'), true)
     assert.equal(entry.kind, i === 0 || i >= 6 ? 'tree' : 'shrub')
   })
 })

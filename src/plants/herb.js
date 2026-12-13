@@ -316,6 +316,12 @@ export function herb(p, s, batch, rng) {
     }
     if (kind === 'mayapple' || kind === 'jack') {
       const jack = kind === 'jack', fork = point(jack ? .16 : .68)
+      // Sterile shoots have a single umbrella and no flower-bearing fork.
+      if (!jack && p.sterile) {
+        twig(base, end, .005)
+        lobes(end, a, 8, .175, .068, -.069)
+        return true
+      }
       twig(base, fork, .006)
       for (const side of [-1, 1]) {
         const q = off(point(side > 0 ? .99 : .89), d, side * (jack ? .124 : .125))
@@ -323,7 +329,7 @@ export function herb(p, s, batch, rng) {
         if (jack) {
           for (const angle of [-1.1, 0, 1.1])
             blade(q, up, ray(-.3 + angle + (side < 0 ? Math.PI : 0)), .161, .051, -.076, .052, leaf)
-        } else lobes(q, a, 8, .142, .048, -.063)
+        } else lobes(q, a, 8, .152, .059, -.063)
       }
       if (!jack) {
         const q = off(fork, up, -.022).addScaledVector(ray(1.2), .036)

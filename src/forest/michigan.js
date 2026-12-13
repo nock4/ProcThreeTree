@@ -21,6 +21,16 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
     const rng = random(recipe.seed)
     const scale = .85 + .3 * rng()
+    // Fill the centre instead of inheriting forest clearings and lanes.
+    if (ids.length === 1 && (species === 'Mayapple' || species === 'Swamp Milkweed')) {
+      const colony = species === 'Mayapple'
+      if (colony && i && rng() < .58) recipe.sterile = true
+      const radius = spacing * Math.sqrt(i) * (colony ? .48 : .52) * (.84 + .31 * rng())
+      const angle = seed + i * 2.39996 + .48 * (rng() - .5)
+      const taper = colony ? .19 * (i / count) ** 3 : 0
+      return { recipe, yaw: p.yaw, scale: scale - taper,
+        x: radius * Math.cos(angle), z: radius * Math.sin(angle) * (colony ? .83 : 1.19) }
+    }
     if (species === 'Little Bluestem') {
       recipe.arching = true
       recipe.leaf = ['#537f70', '#63856a', '#889052', '#a56843'][Math.floor(rng() * 4)]
@@ -45,7 +55,7 @@ export function community(site) {
   if (site === 'wood') return [
     ...drift([1007, 1042, 1045, 1047], 242, 79614, .25),
     ...drift([1041, 1040, 1038, 1002, 1039], 60, 23751, .49),
-    ...drift([653, 1016, 1017], 3, 21362, 12).map(p => ({ ...p, z: p.z - 14 })),
+    ...drift([1015, 1016, 1017], 3, 21362, 12).map(p => ({ ...p, z: p.z - 14 })),
   ]
   throw RangeError('Unknown Michigan community')
 }
