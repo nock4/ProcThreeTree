@@ -21,6 +21,20 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
     const rng = random(recipe.seed)
     const scale = .85 + .3 * rng()
+    if (species === 'Black Cherry' && ids.length === 1) {
+      // A mature seed tree and younger recruits, separated even in small beds.
+      const age = i ? 5 + Math.floor(33 * rng()) : 46
+      const angle = seed + i * 2.39996 + .22 * rng()
+      const radius = spacing * .68 * Math.sqrt(i)
+      return { recipe: { ...recipe, growth: { age } }, yaw: p.yaw, scale,
+        x: radius * Math.cos(angle), z: radius * Math.sin(angle) }
+    }
+    if (ids.length === 1 && species === 'Blue Flag Iris') {
+      const angle = seed + i * 2.39996 + .7 * rng()
+      const radius = spacing * Math.sqrt(i) * (.47 + .15 * rng())
+      return { recipe, yaw: p.yaw, scale: scale * (.81 + .24 * rng()),
+        x: 1.42 * radius * Math.cos(angle), z: .61 * radius * Math.sin(angle) }
+    }
     // Fill the centre instead of inheriting forest clearings and lanes.
     if (ids.length === 1 && (species === 'Mayapple' || species === 'Swamp Milkweed')) {
       const colony = species === 'Mayapple'

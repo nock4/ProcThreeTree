@@ -341,6 +341,18 @@ function foliage(brush, stem, plant, index) {
   if (plant.wild) return wildLeaves(brush, stem, plant, index)
   if (plant.s.stems) return fieldLeaves(brush, stem, plant, index)
   const { form, leaf, rng, p } = plant
+  if (p.species === 'Blue Flag Iris') {
+    // Interleaved sheaths in one plane per rhizome, shorter at either edge.
+    const root = stem(.015), angle = index * .23 + .22 * rng()
+    for (let j = -4; j <= 4; j++) {
+      const side = radial(angle + (j < 0 ? PI : 0) + .06 * rng())
+      const edge = Math.abs(j) / 4
+      brush.blade(shifted(root, side, .029 * edge), up, side,
+        .025 + .29 * edge ** 1.5, .014 + .003 * rng(), .94 - .29 * edge + .07 * rng(),
+        .08 * edge, tint(leaf, .78 + .39 * rng()), { shape: .34, flare: -.83, fold: .19, rows: 14 })
+    }
+    return
+  }
   const fan = ['iris', 'bells', 'torch'].includes(form),
     broad = form === 'bract',
     marsh = form === 'marsh' || form === 'fiveSpot'
@@ -430,8 +442,8 @@ function foliage(brush, stem, plant, index) {
         up,
         side,
         fan ? (form === 'torch' ? 0.13 + 0.34 * rng() : 0.054 + 0.21 * rng()) : 0.23,
-        form === 'torch' ? 0.019 : plant.p.species === 'Blue Flag Iris' ? .017 : fan ? 0.012 : 0.071,
-        fan ? (plant.p.species === 'Blue Flag Iris' ? .55 : form === 'iris' ? 0.44 : 0.19) + 0.43 * rng() : 0.31,
+        form === 'torch' ? 0.019 : fan ? 0.012 : 0.071,
+        fan ? (form === 'iris' ? 0.44 : 0.19) + 0.43 * rng() : 0.31,
         form === 'torch' ? 0.17 : 0.075,
         c,
         { fold: 0.24, rows: 12 },
@@ -521,7 +533,7 @@ function drawFlowers(p, batch, rng) {
     const curve = (rng() - 0.5) * (wild ? 0.183 : 0.093) * p.variation
     const bend = radial(i * turn + phase + PI / 2)
     const stem = (t) => {
-      const extent = wild ? 0.23 + (form === 'spire' ? 0.4 : 0.42) * t : 0.25 + 0.54 * t
+      const extent = wild ? 0.23 + (form === 'spire' ? 0.4 : 0.42) * t : p.species === 'Blue Flag Iris' ? .37 + .065 * t : 0.25 + 0.54 * t
       const point = dir.clone().multiplyScalar(spread * extent + 0.026 * sin(t * PI))
       point.addScaledVector(bend, curve * sin(PI * t))
       point.y = height * t - 0.014

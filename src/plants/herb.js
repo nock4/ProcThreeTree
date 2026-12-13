@@ -410,14 +410,18 @@ export function herb(p, s, batch, rng) {
     if (blue || s.head === 'phlox') {
       for (let k = 0; k < 8; k++) {
         const d = ray(a + k * turn), base = point(.83 + .02 * k)
-        const neck = off(end, d, (.023 + rng() * .045) * (blue ? 1 : .66)).addScaledVector(up, -.007 * k)
-        twig(base, neck, .0011)
+        const neck = off(end, d, (.023 + rng() * .045) * (blue ? .72 : .66)).addScaledVector(up, blue ? -.016 - .004 * k : -.007 * k)
+        if (blue) {
+          const bend = off(base.clone().lerp(neck, .6), up, .032)
+          twig(base, bend, .0014)
+          twig(bend, neck, .0011)
+        } else twig(base, neck, .0011)
         const axis = d.clone().addScaledVector(up, blue ? -1.8 : 1.6).normalize()
         const q = off(neck, axis, .022)
-        if (blue && k < 3) bead(neck, axis, .005, .009, new Color('#dd8fb6'))
+        if (blue && k < 3) bead(neck, axis, .007, .011, new Color('#ed86aa'))
         else {
-          tube(neck, q, .002, blue ? .008 : .002, tips, 8)
-          flower(q, axis, blue ? .009 : .013, 5)
+          tube(neck, q, .002, blue ? .011 : .002, tips, 8)
+          flower(q, axis, blue ? .012 : .013, 5)
         }
       }
       return true
