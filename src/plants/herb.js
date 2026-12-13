@@ -176,6 +176,8 @@ export function herb(p, s, batch, rng) {
       return off(q, d, length * .96).addScaledVector(up, length * (2.6 + 1.7 * rng()))
     // Outer blades are lower; inner blades rise through the rosette.
     const tier = rng()
+    if (p.species === 'Wild Geranium')
+      return off(q, d, length * (2.7 - 1.7 * tier)).addScaledVector(up, H * (.12 + .71 * tier))
     return off(q, d, length * (2.4 - 1.65 * tier)).addScaledVector(up, H * (.06 + .62 * tier))
   }
   function foliage(point, nodes, angle, scale, basal = false) {
@@ -193,13 +195,16 @@ export function herb(p, s, batch, rng) {
           c = shade(leaf, 0.76 + 0.53 * rng())
         if (typeof s.divided === 'number') {
           // Paired pinnae taper along an inclined rachis, leaving deep sinuses.
-          const tip = off(q, d, l * .79).addScaledVector(up, l * (.33 + .45 * rng()))
+          const upright = basal && p.species === 'Compass Plant'
+          const tip = off(q, d, l * (upright ? .51 : .79)).addScaledVector(
+            up, l * (upright ? .71 + .18 * rng() : .33 + .45 * rng()),
+          )
           twig(q, tip, .014 * l)
           for (let k = 1; k <= s.divided; k++) {
             const u = k / (s.divided + 1)
             for (const sign of [-1, 1])
               blade(q.clone().lerp(tip, u), up, ray(a + sign * 1.1), w * Math.sin(2.9 * u),
-                l * .7 / s.divided, w * .2, w * .14, c, { serration: .26, rows: 8, cols: 2 })
+                l * (upright ? .49 : .7) / s.divided, w * .2, w * .14, c, { serration: .26, rows: 8, cols: 2 })
           }
           continue
         }
@@ -345,18 +350,18 @@ export function herb(p, s, batch, rng) {
       const berry = kind === 'strawberry'
       if (i) twig(new Vector3(), base, .0013)
       for (const sign of [-1, 1]) {
-        const angle = a + sign * 1.39, q = off(point(.55 + .2 * rng()), ray(angle), .054)
+        const angle = a + sign * 1.39
+        const q = berry ? off(point(.55 + .2 * rng()), ray(angle), .054)
+          : off(point(.83 + .11 * rng()), ray(angle), .013)
         twig(base, q, .0017)
         if (berry) {
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
               { serration: .22, flare: .58, rows: 24 })
         } else {
-          for (const side of [-1, 1]) {
-            const v = ray(angle + side * .32)
-            blade(off(q, v, -.027), up, v, .091, .051, -.024, .022, leaf,
-              { shape: .54, flare: -.78, ripple: .055 })
-          }
+          const v = ray(angle)
+          blade(off(q, v, -.025), up, v, .094, .055, -.023, .016, leaf,
+            { shape: .44, flare: -.34, ripple: .022, rows: 20, cols: 12 })
         }
       }
       const q = point(berry ? .79 : .07)
@@ -368,11 +373,14 @@ export function herb(p, s, batch, rng) {
       const blood = kind === 'bloodroot'
       twig(base, end, .002)
       if (blood) {
-        const q = off(point(.29), d, .019)
+        const q = off(point(.31), d, -.017)
         twig(base, q, .003)
-        for (let k = -3; k <= 3; k++)
-          blade(q, up, ray(a + k * .66), .061, .023, .072 - .016 * Math.abs(k), .012,
-            leaf, { shape: .44, flare: .58, ripple: .09, rows: 14 })
+        // One pleated fan wrapping the scape; outside lobes remain lower.
+        for (let k = -3; k <= 3; k++) {
+          const edge = Math.abs(k) / 3
+          blade(q, up, ray(a + k * .73), .057 - .022 * edge, .024,
+            .096 - .044 * edge, -.012, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
+        }
       } else {
         for (let j = 0; j < 3; j++) {
           const q = off(point(.35 + .18 * rng()), ray(a + j * turn), .094)
@@ -487,15 +495,15 @@ export function herb(p, s, batch, rng) {
     }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
-      const heads = button ? 10 : 18
+      const heads = button ? 9 + Math.floor(3 * rng()) : 18
       for (let j = 0; j < heads; j++) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
-        const q = off(base, dir, button ? .017 : .037).addScaledVector(up, .012)
-        twig(base, q, .0018)
+        const q = off(base, dir, button ? .008 : .037).addScaledVector(up, button ? .003 : .012)
+        if (!button) twig(base, q, .0018)
         if (button) {
-          bead(q, up, .013, .014, shade(tips, .58))
+          bead(q, up, .0105, .009, shade(tips, .9))
           for (let k = 0; k < 28; k++)
-            blade(q, up, ray(k * turn), rng() * .022, .002, .013 + rng() * .013, .004, tips, { panel: 1, rows: 3, cols: 1 })
+            blade(q, up, ray(k * turn), rng() * .012, .0015, .009 + rng() * .008, .002, tips, { panel: 1, rows: 3, cols: 1 })
         } else {
           tube(off(q, dir, -.024), q, .005, .012, tips, 8)
           for (let k = 0; k < 5; k++)

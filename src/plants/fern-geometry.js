@@ -110,7 +110,7 @@ function drawFern(batch, p, s, rng) {
       for (let i = 0; i <= cols; i++) {
         const x = (2 * i) / cols - 1
         const notch = fan ? 0.31 * x * x * t + 0.108 * pow(0.5 + 0.5 * cos(x * 4 * PI), 3) * t ** 4 : 0
-        const lobule = style === 'small' ? 1 + 0.12 * sin(j * PI * 0.92 + x * 1.74 + roll * 4) : 1
+        const lobule = f === 'sensitive' && round ? 1 + .14 * sin(5 * PI * t) : style === 'small' ? 1 + 0.12 * sin(j * PI * 0.92 + x * 1.74 + roll * 4) : 1
         const ear = p.species === 'Christmas Fern' && x > 0 && j === 2 ? 2.4 : 1
         const edge = ear * width * x * span * lobule * (1 + 0.078 * twist * sin(9 * t + x))
         const point = offset(
@@ -299,7 +299,8 @@ function drawFern(batch, p, s, rng) {
   for (let i = 0; i < count; i++) {
     const indexStart = batch.pos ? batch.triangles * 3 : 0
     const age = (i + 0.28) / count
-    const fertile = (f === 'sensitive' || f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * (p.species === 'Cinnamon Fern' ? .24 : .19))
+    const fertile = f === 'sensitive' ? i === 0 && rng() < .45
+      : (f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * (p.species === 'Cinnamon Fern' ? .24 : .19))
     const az = start + i * turn + jitter() * 0.25
     const d = new Vector3(sin(az), 0, cos(az)),
       side = new Vector3(cos(az), 0, -sin(az))
@@ -308,16 +309,16 @@ function drawFern(batch, p, s, rng) {
     const vigor = 1 + 0.115 * jitter()
     const base = d
       .clone()
-      .multiplyScalar((f === 'bracken' ? 0.244 : f === 'nest' ? 0.099 : 0.055) * sqrt(age))
+      .multiplyScalar((f === 'sensitive' ? .23 : f === 'bracken' ? 0.244 : f === 'nest' ? 0.099 : 0.055) * sqrt(age))
     const vase = f === 'ostrich' || f === 'royal'
     const wide = f === 'boston' || f === 'deer' || f === 'tongue'
     const reach =
       s.spread *
-      (maiden ? 0.54 : fine ? 0.75 : 0.86) *
+      (f === 'sensitive' ? .43 : maiden ? 0.54 : fine ? 0.75 : 0.86) *
       (fertile ? 0.19 : 0.14 + 0.86 * pow(age, 0.68)) *
       (0.25 + 0.75 * open) *
       vigor
-    const slope = fertile
+    const slope = f === 'sensitive' ? .37 : fertile
       ? 0.15
       : maiden
         ? 0.38
@@ -412,7 +413,7 @@ function drawFern(batch, p, s, rng) {
             const shape =
               f === 'ostrich'
                 ? pow(sin(PI * v), 0.58) * (0.48 + 0.94 * v)
-                : f === 'bracken' || f === 'leather'
+                : f === 'bracken' || f === 'leather' || (f === 'sensitive' && !fertile)
                   ? 1.32 - 1.19 * v
                   : f === 'deer'
                     ? pow(sin(PI * v), 0.43)
