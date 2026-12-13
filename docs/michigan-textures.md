@@ -1,24 +1,19 @@
 # Michigan blade sources
 
-Only the sumac uses photographic pixels. Other blades are synthetic scanner-style fallbacks; reference-only photographs are not distributed. Generated output offered with this fork under MIT to the extent applicable. No external requests. Indexed sRGB plus transparent index zero, base row first. Height and transmission derived at bake time.
+Indexed sRGB with transparent index zero, base row first. No external requests. Derived height and transmission at bake time. Photo credits apply to the embedded derivatives, independently of the MIT code.
 
 ## Sassafras
 
-AI-generated, checked against references below
+Live leaf photographs cropped, reoriented, colour and contrast adjusted, fitted to smooth modelled outlines with extended petioles and palette quantized. Not scans or measured contours.
 
-- [Famartin](<https://commons.wikimedia.org/wiki/File:2020-10-22_12_14_21_Sassafras_leaf_in_autumn_along_a_walking_path_in_the_Franklin_Glen_section_of_Chantilly,_Fairfax_County,_Virginia.jpg>) — CC BY-SA 4.0
-- [Famartin](<https://commons.wikimedia.org/wiki/File:2020-04-20_17_11_50_New_leaves_and_spent_flowers_on_a_Sassafras_along_Virginia_Willow_Drive_in_the_Franklin_Glen_section_of_Chantilly,_Fairfax_County,_Virginia.jpg>) — CC BY-SA 4.0
-
-OpenAI GPT Image 2, local generation 9088d5bb-d883-49fc-b453-e60654466a49 (no public URL).
+- [hikerbuddy](https://www.inaturalist.org/photos/735580187) — [CC0](https://creativecommons.org/publicdomain/zero/1.0/), entire
+- [Alan Prather](https://www.inaturalist.org/photos/722229820) — [CC BY](https://creativecommons.org/licenses/by/4.0/), mitten and three-lobed
 
 ## Common Milkweed
 
-AI-generated, checked against references below
+Live leaf photographs cropped, reoriented, colour and contrast adjusted, fitted to smooth modelled outlines with extended petioles and palette quantized. Not scans or measured contours.
 
-- [Paul Henjum](<https://commons.wikimedia.org/wiki/File:Milk3.jpg>) — Public domain
-- [U.S. Fish and Wildlife Service - Midwest Region](<https://commons.wikimedia.org/wiki/File:Oleander_aphids_on_common_milkweed_(44199221601).jpg>) — Public domain
-
-OpenAI GPT Image 2, local generation 88577b5b-261f-4d18-806e-15bc0d76efa8 (no public URL).
+- [jacob_mullin](https://www.inaturalist.org/photos/762184985) — [CC0](https://creativecommons.org/publicdomain/zero/1.0/), underside detail; tip outside frame
 
 ## Wild Geranium
 
