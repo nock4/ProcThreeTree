@@ -306,7 +306,7 @@ export function herb(p, s, batch, rng) {
     const ring = frame(axis)
     for (let k = 0; k < petals; k++)
       blade(q, axis, ring(k * 2 * Math.PI / petals), r, r * (petals === 9 ? .25 : .43), r * .22, r * .08,
-        color, { panel: 1, shape: .48, flare: .64, rows: 6 })
+        color, { panel: 1, shape: .48, flare: .64, rows: 6, notch: s.head === 'phlox' ? .21 : 0 })
     bead(q, axis, r * .24, r * .26, core)
     if (!focus) focus = [...q.clone().multiplyScalar(p.height / H), r * 2 * p.height / H, .35, .5, .79]
   }
@@ -410,7 +410,7 @@ export function herb(p, s, batch, rng) {
     if (blue || s.head === 'phlox') {
       for (let k = 0; k < 8; k++) {
         const d = ray(a + k * turn), base = point(.83 + .02 * k)
-        const neck = off(end, d, (.023 + rng() * .045) * (blue ? .72 : .66)).addScaledVector(up, blue ? -.016 - .004 * k : -.007 * k)
+        const neck = off(end, d, (.023 + rng() * .045) * (blue ? .72 : .66)).addScaledVector(up, blue ? -.016 - .004 * k : -.002 * k)
         if (blue) {
           const bend = off(base.clone().lerp(neck, .6), up, .032)
           twig(base, bend, .0014)
@@ -631,6 +631,13 @@ export function herb(p, s, batch, rng) {
       H * (0.96 - f * (habit?.variation ?? 0.16) * rng()),
     )
     end.x += H * (p.lean + (p.variant === 'windswept' ? 0.18 : 0))
+    if (s.head === 'phlox') {
+      // Non-flowering runners root beneath the flowering shoots.
+      const tip = off(base, d, .12 + .07 * rng()).addScaledVector(up, .026)
+      twig(base, tip, .0016)
+      foliage(t => base.clone().lerp(tip, t), 5, a, .89)
+      end.addScaledVector(ray(a + 1.57), .11 * (rng() - .5))
+    }
     if (!s.tuft) {
       if (!woodland(base, end, a, i)) shoot(base, end, a, false)
       continue

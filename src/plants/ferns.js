@@ -35,7 +35,7 @@ export const fernRows = profiles.map(([name, latin, regions, habitats, traits]) 
 const nativeFronds = [
   ['Sensitive Fern',,,,, 'sensitive', .55, 1.05, '#79ab41', '#b2ca61', 3, .36, 7, .22],
   ['Cinnamon Fern',,,,, 'ostrich', 1.24, .76, '#598134', '#b0c455', 15, .24, 25, .12],
-  ['Christmas Fern',,,,, 'sword', .57, .94, '#346c36', '#669144', 17, .22, 27, .11],
+  ['Christmas Fern',,,,, 'sword', .59, 1.02, '#194932', '#497535', 23, .22, 23, .136],
 ]
 export const fernCover = Object.fromEntries(
   profiles.concat(nativeFronds).map(([name, , , , , form, height, spread, leaf, tips, count, stipe, pairs, width]) => [

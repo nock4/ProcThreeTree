@@ -315,7 +315,7 @@ function drawFern(batch, p, s, rng) {
     const reach =
       s.spread *
       (f === 'sensitive' ? .43 : maiden ? 0.54 : fine ? 0.75 : 0.86) *
-      (fertile ? 0.19 : 0.14 + 0.86 * pow(age, 0.68)) *
+      (fertile ? 0.19 : p.species === 'Christmas Fern' ? .42 + .64 * age : 0.14 + 0.86 * pow(age, 0.68)) *
       (0.25 + 0.75 * open) *
       vigor
     const slope = f === 'sensitive' ? .37 : fertile
@@ -329,7 +329,7 @@ function drawFern(batch, p, s, rng) {
             : wide
               ? 0.89
               : 0.765
-    const end = (0.899 - slope * age * min(1.04, p.frondArch) * open) * vigor * (0.69 + 0.31 * open)
+    const end = ((p.species === 'Christmas Fern' ? .72 : .899) - slope * age * min(1.04, p.frondArch) * open) * vigor * (0.69 + 0.31 * open)
     const lift =
       (fertile
         ? 0.041
@@ -458,7 +458,7 @@ function drawFern(batch, p, s, rng) {
               )
             } else {
               const width =
-                (f === 'sensitive' ? 0.044 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
+                (f === 'sensitive' ? 0.044 : p.species === 'Christmas Fern' ? .019 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
                 scale *
                 (0.56 + 0.44 * shape)
               segment(
