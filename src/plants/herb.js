@@ -38,17 +38,32 @@ export function herb(p, s, batch, rng) {
       bead(q, up, r * 0.25, r * 0.36, leaf)
       return
     }
-    if (s.head === 'globe' || s.head === 'smoke') {
-      const globe = s.head === 'globe'
-      bead(q, up, r * (globe ? .72 : .19), r * (globe ? .78 : .24), globe ? color : leaf)
+    if (s.head === 'smoke') {
+      // Spring: three recurved pedicels, with the cream petals barely exposed.
+      const phase = rng() * 6.28
+      for (let j = 0; j < 3; j++) {
+        const d = ray(phase + j * 2.0944), reach = .034 + rng() * .021
+        let prev = q
+        for (let k = 1; k <= 8; k++) {
+          const t = k / 8
+          const next = off(q, d, reach * Math.sin(t * 1.57)).addScaledVector(up, reach * t * (2 - 1.7 * t))
+          twig(prev, next, .00095, color)
+          prev = next
+        }
+        const axis = d.clone().multiplyScalar(.34).sub(up).normalize()
+        bead(off(prev, axis, r), axis, .72 * r, r, color, 8, 5)
+        bead(off(prev, axis, 1.95 * r), axis, .37 * r, .24 * r, core)
+        for (let k = 0; k < 5; k++)
+          blade(prev, axis, frame(axis)(k * 1.257), .56 * r, .22 * r, 2 * r, .21 * r, color)
+      }
+      return
+    }
+    if (s.head === 'globe') {
+      bead(q, up, r * .72, r * .78, color)
       for (let i = 0; i < 64; i++) {
         const y = 1 - i / 32, d = ray(i * turn)
-        if (globe) {
-          const axis = d.multiplyScalar(Math.sqrt(1 - y * y)).addScaledVector(up, y)
-          bead(off(q, axis, .76 * r), axis, r * .15, r * .28, shade(color, .8 + rng() * .45), 4, 2)
-        } else {
-          blade(q, up, d, r * rng(), r * .014, r * (1 + 1.2 * rng()), r * .21, color, { panel: 1, rows: 4, cols: 1 })
-        }
+        const axis = d.multiplyScalar(Math.sqrt(1 - y * y)).addScaledVector(up, y)
+        bead(off(q, axis, .76 * r), axis, r * .15, r * .28, shade(color, .8 + rng() * .45), 4, 2)
       }
       return
     }

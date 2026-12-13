@@ -20,7 +20,7 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     const species = models[p.model].species
     const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
     const rng = random(recipe.seed)
-    const scale = .85 + .3 * rng()
+    const scale = species === 'Boneset' ? .52 + .33 * rng() : .85 + .3 * rng()
     if (species === 'Black Cherry' && ids.length === 1) {
       // A mature seed tree and younger recruits, separated even in small beds.
       const age = i ? 5 + Math.floor(33 * rng()) : 46
@@ -87,7 +87,8 @@ export function community(site) {
   ]
   if (site === 'wet') return [
     ...wetMatrix(),
-    ...drift([999, 1024, 1034, 995, 1004, 1033, 1045], 55, 51846, .58),
+    ...drift([999, 1024, 1034, 995, 1004, 1033, 1045], 55, 51846, .58).map(p =>
+      p.recipe.species === 'Blue Flag Iris' ? { ...p, z: 2.95 + .38 * p.z } : p),
   ]
   if (site === 'wood') return [
     ...drift([1007, 1042, 1045, 1047], 242, 79614, .25),

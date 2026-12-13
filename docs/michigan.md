@@ -192,7 +192,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 | [Foxglove Beardtongue](https://plants.ces.ncsu.edu/plants/penstemon-digitalis/) | [*Penstemon digitalis*](https://michiganflora.net/record/1957) N | 2-4 × 1.5-2 | 11 × 3.6, opposite | `#f2f5fe` | spring bloom |
 | [Rattlesnake Master](https://plants.ces.ncsu.edu/plants/eryngium-yuccifolium/) | [*Eryngium yuccifolium*](https://michiganflora.net/record/122) N | 4-6 × 3-6 | 48 × 3.2, alternate | `#dae6d0` | summer bloom |
 | [Compass Plant](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=f580) | [*Silphium laciniatum*](https://michiganflora.net/record/446) N | 5-9 × 1.5-3 | 48 × 24, alternate | `#eedb07` | summer bloom |
-| [Prairie Smoke](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=286420) | [*Geum triflorum*](https://michiganflora.net/record/2489) N | .5-1.5 × .5-1 | 12 × 4, basal | `#e6a4ac` | spring seed plumes |
+| [Prairie Smoke](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=286420) | [*Geum triflorum*](https://michiganflora.net/record/2489) N | .5-1.5 × .5-1 | 12 × 4, basal | `#ae414e` | spring flowering, nodding urns in threes |
 | [Sweet Black-eyed Susan](https://plants.ces.ncsu.edu/plants/rudbeckia-subtomentosa/) | [*Rudbeckia subtomentosa*](https://michiganflora.net/record/438) N | 3-5 × 1-2 | 16 × 8, alternate | `#f6d126` | summer bloom |
 
 ## Wetland and woodland additions
