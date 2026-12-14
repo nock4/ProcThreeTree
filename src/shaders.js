@@ -71,6 +71,12 @@ flat varying mat3 rotation;
 flat varying vec3 eyeCenter;
 flat varying float extent;
 flat varying vec3 tint;
+#ifdef PLANT_CARD
+// Nearest-view garden cards have one capture frame for the whole quad.
+flat varying vec2 plantTile;
+flat varying vec3 plantAxis;
+varying vec3 plantPoint;
+#endif
 mat3 basis(vec3 d){
  vec3 right=abs(d.y)>.99999?vec3(1,0,0):normalize(cross(vec3(0,1,0),d));
  return mat3(right,cross(d,right),d);
@@ -109,6 +115,16 @@ void main(){
  #endif
  float zoom=isOrthographic?1.:inversesqrt(max(.5,1.-extent*extent/dot(eyeCenter,eyeCenter)));
  point=basis(towardEye)*vec3(position.xy*zoom/radius,0.);
+ #ifdef PLANT_CARD
+ // bakePlant uses a zero-yaw hemisphere with eight inclined views and a pole.
+ vec3 dir=vec3(towardEye.x,max(0.,towardEye.y)+.00001,towardEye.z);
+ dir/=dot(abs(dir),vec3(1));
+ plantTile=floor((.5+.5*vec2(dir.x+dir.z,dir.x-dir.z))*(grid-1.)+.5);
+ vec2 k=plantTile/(grid-1.);
+ vec2 h=vec2(k.x+k.y-1.,k.x-k.y);
+ plantAxis=dot(h,h)==0.?vec3(0,1,0):normalize(vec3(normalize(h).x,.42,normalize(h).y));
+ plantPoint=transpose(basis(plantAxis))*point;
+ #endif
  gl_Position=projectionMatrix*vec4(eyeCenter+rotation*point*extent,1.);
 }`
 export const viewFragment =
@@ -164,8 +180,19 @@ void tap(vec2 id,float weight,vec3 ray){
  #endif
  mat3 frame=transpose(basis(d));
  vec3 q=frame*point,v=frame*ray;
+ #ifdef PLANT_CARD
+ q=plantPoint;
+ v.z=dot(plantAxis,ray);
+ vec2 uv=coord(plantTile,q.xy);
+ vec4 c=texture2D(pigment,uv);
+ // Save the surface fetch on empty texels. Preserve mip gradients across discard.
+ vec2 dx=dFdx(uv),dy=dFdy(uv);
+ if(c.a<.004)discard;
+ vec4 s=textureGrad(details,uv,dx,dy);
+ #else
  vec2 uv=coord(id,q.xy);
  vec4 c=texture2D(pigment,uv),s=texture2D(details,uv);
+ #endif
  float denom=max(.35,v.z);
  #if PARALLAX_STEPS > 0
  #ifdef ADAPTIVE_VIEW
