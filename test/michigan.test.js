@@ -32,7 +32,7 @@ test('Michigan woody attachments, seasonal organs and size survive close-up gene
 test('Michigan library matches the native region across catalog generations', () => {
   const names = findSpecies({ tags: ['michigan'] }).map((s) => s.name)
   assert.deepEqual(Object.keys(collections.michigan), names)
-  assert.equal(names.length, 153)
+  assert.equal(names.length, 168)
   for (const [selected, alternate] of [[1463, 653], [1465, 654], [1459, 954], [1457, 958]]) {
     const chosen = assetCatalog[selected]
     assert.equal(chosen.botanicalName, assetCatalog[alternate].botanicalName)
@@ -121,6 +121,36 @@ test('woodland specimens have native ranges and measured heights', () => {
     assert.ok(entry.regions.includes('michigan'))
     assert.ok(nativeCountries(entry.botanicalName).includes('usa'))
     const { foliage } = grow({ species })
+    foliage.computeBoundingBox()
+    const height = foliage.boundingBox.max.y
+    assert.ok(height >= min && height <= max, `${species}: ${height}`)
+  })
+})
+
+test('woody edge and aquatic specimens have native ranges and measured heights', () => {
+  const bounds = [
+    ["Northern White Cedar", 9.0, 15.6],
+    ["American Witch-hazel", 3.15, 5.46],
+    ["Pagoda Dogwood", 4.125, 7.15],
+    ["American Cranberrybush", 2.25, 3.9],
+    ["Nannyberry", 3.375, 5.85],
+    ["American Hazelnut", 1.875, 3.25],
+    ["Pussy Willow", 2.7, 4.68],
+    ["Chokecherry", 3.6, 6.24],
+    ["Gray Dogwood", 1.8, 3.12],
+    ["Northern Bush-honeysuckle", 0.6, 1.04],
+    ["White Turtlehead", 0.637, 1.105],
+    ["Southern Blue Flag", 0.562, 0.975],
+    ["Michigan Lily", 0.975, 1.69],
+    ["Broad-leaved Arrowhead", 0.54, 0.936],
+    ["Fragrant White Water Lily", 0.068, 0.117],
+  ]
+  bounds.forEach(([species, min, max], i) => {
+    const entry = assetCatalog[1526 + i]
+    assert.equal(entry.name, species)
+    assert.ok(entry.regions.includes('michigan'))
+    assert.ok(nativeCountries(entry.botanicalName).includes('usa'))
+    const { foliage } = grow({ species, detail: 'closeup' })
     foliage.computeBoundingBox()
     const height = foliage.boundingBox.max.y
     assert.ok(height >= min && height <= max, `${species}: ${height}`)

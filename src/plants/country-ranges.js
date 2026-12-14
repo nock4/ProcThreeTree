@@ -4,6 +4,21 @@
 // Botanical name -> accepted POWO identifier and space-separated country tags.
 // prettier-ignore
 export const ranges = {
+  "Thuja occidentalis": ["263956-1","usa canada"],
+  "Hamamelis virginiana": ["430697-1","usa canada mexico"],
+  "Cornus alternifolia": ["271502-1","usa canada"],
+  "Viburnum trilobum": ["264986-2","usa canada"],
+  "Viburnum lentago": ["326266-2","usa canada"],
+  "Corylus americana": ["295439-1","usa canada"],
+  "Salix discolor": ["284528-2","usa canada"],
+  "Prunus virginiana": ["30003056-2","usa canada mexico"],
+  "Cornus foemina": ["271575-1","usa"],
+  "Diervilla lonicera": ["148473-1","usa canada"],
+  "Chelone glabra": ["274468-2","usa canada"],
+  "Iris virginica": ["439249-1","usa canada"],
+  "Lilium michiganense": ["140138-2","usa canada"],
+  "Sagittaria latifolia": ["225280-2","usa canada mexico"],
+  "Nymphaea odorata": ["171201-2","usa canada mexico"],
   // Michigan woodland (accepted names linked in docs/michigan.md).
   "Polygonatum pubescens": ["540213-1","usa canada"],
   "Maianthemum racemosum": ["538037-1","usa canada mexico"],

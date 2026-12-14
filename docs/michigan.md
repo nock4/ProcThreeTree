@@ -2,7 +2,7 @@
 
 For garden beds, pan to the planting you want to inspect in Forest and select **Near plants → Full detail · 24**. This replaces nearby cards with specimen geometry without moving the plants. In Studio the detail follows the camera across the bed. The [Forest guide](forest.md#garden-detail) explains the limits and `planForest` / `createForest` option `nearDetail: { x: 0, z: 0, cap: 24 }` (off by default).
 
-The 153 Michigan taxa use 68 existing presets and all 85 local recipes at IDs 1441–1525 (formerly 993–1047 and 640–694). All 1,526 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
+The 168 Michigan taxa use 68 existing presets and all 100 local recipes at IDs 1441–1540 (formerly 993–1047 and 640–694). All 1,541 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
 
 | Taxon | Michigan collection | Reason | Alternate ID |
 |---|---|---|---|
@@ -120,6 +120,21 @@ These are the 55 local recipes. Season describes the preset, not a calendar simu
 | Big-leaved Aster | 1523 | Fall | Basal foliage; lavender flowers. |
 | Jacob's Ladder | 1524 | Spring | Pinnate foliage; blue flowers. |
 | Virginia Waterleaf | 1525 | Spring | Alternate foliage; lavender flowers. |
+| Northern White Cedar | 1526 | Summer | Opposite foliage; sprays. |
+| American Witch-hazel | 1527 | Fall | Alternate foliage; flowers. |
+| Pagoda Dogwood | 1528 | Spring | Alternate foliage; cymes. |
+| American Cranberrybush | 1529 | Spring | Opposite foliage; lacecaps. |
+| Nannyberry | 1530 | Fall | Opposite foliage; fruit. |
+| American Hazelnut | 1531 | Fall | Alternate foliage; nuts. |
+| Pussy Willow | 1532 | Spring | Alternate foliage; catkins. |
+| Chokecherry | 1533 | Summer | Alternate foliage; fruit. |
+| Gray Dogwood | 1534 | Fall | Opposite foliage; fruit. |
+| Northern Bush-honeysuckle | 1535 | Summer | Opposite foliage; flowers. |
+| White Turtlehead | 1536 | Summer | Opposite foliage; turtle. |
+| Southern Blue Flag | 1537 | Spring | Basal foliage; iris. |
+| Michigan Lily | 1538 | Summer | Whorled foliage; lily. |
+| Broad-leaved Arrowhead | 1539 | Summer | Basal foliage; arrow. |
+| Fragrant White Water Lily | 1540 | Summer | Floating foliage; pad. |
 
 ## Close-up leaf panels
 
@@ -303,7 +318,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 
 ## Wetland and woodland additions
 
-153 Michigan entries. [Hoary Vervain](https://michiganflora.net/record/2773) is A, so Wild Blue Phlox takes its place. Virginia Wild Strawberry distinguishes the native taxon from the existing Wild Strawberry (*F. vesca*).
+168 Michigan entries. [Hoary Vervain](https://michiganflora.net/record/2773) is A, so Wild Blue Phlox takes its place. Virginia Wild Strawberry distinguishes the native taxon from the existing Wild Strawberry (*F. vesca*).
 
 The first link gives mature height and spread (NC State or Missouri Botanical Garden); spread can include colonies. Blade dimensions are in cm, with ⁎ marking modelling estimates where a source does not give both dimensions. Samples are nearest pixels to the intended swatch in Commons photographs, not calibrated colours; the last three are fertile frond or foliage samples.
 
@@ -370,3 +385,25 @@ Michigan Flora N (state names retained); POWO accepted records and native region
 | [Eurybia macrophylla](https://michiganflora.net/record/326) N | [Eurybia macrophylla](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1032470-2) | 72 × 54 | 18 × 14 / basal | #ceb8f7 | fall |
 | [Polemonium reptans](https://michiganflora.net/record/2263) N | [Polemonium reptans](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:690014-1) | 36 × 36 | 15 × 5 / pinnate | #8491ef | spring |
 | [Hydrophyllum virginianum](https://michiganflora.net/record/575) N | [Hydrophyllum virginianum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:432277-1) | 47 × 45 | 15 × 11 / alternate | #c8b6eb | spring |
+
+## Woodland edges and open water (1526–1540)
+
+Michigan Flora N only. Kew WCVP accepted records with native US distributions. Dimensions in cm are design targets for one adult, not population limits; colours are illustrative. Habit links point to species profiles for comparison. Water lily height measures emergence above the water, not rooting depth. Michigan Flora's Viburnum trilobum excludes introduced V. opulus; Cornus foemina follows the state treatment.
+
+| Michigan Flora | POWO | Height × spread | Leaf length × width / arrangement | Seasonal colour | Habit |
+|---|---|---|---|---|---|
+| [Thuja occidentalis](https://michiganflora.net/record/890) N | [Thuja occidentalis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:263956-1) | 1200 × 350 | .3 × .2 / opposite | #93ab53 summer sprays | [profile](https://plants.ces.ncsu.edu/plants/thuja-occidentalis/) |
+| [Hamamelis virginiana](https://michiganflora.net/record/1433) N | [Hamamelis virginiana](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:430697-1) | 420 × 440 | 12 × 8 / alternate | #ffc928 fall flowers | [profile](https://plants.ces.ncsu.edu/plants/hamamelis-virginiana/) |
+| [Cornus alternifolia](https://michiganflora.net/record/863) N | [Cornus alternifolia](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:271502-1) | 550 × 650 | 11 × 6 / alternate | #fff8d5 spring cymes | [profile](https://plants.ces.ncsu.edu/plants/cornus-alternifolia/) |
+| [Viburnum trilobum](https://michiganflora.net/record/2824) N | [Viburnum trilobum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:264986-2) | 300 × 300 | 10 × 10 / opposite | #fffff5 spring lacecaps | [profile](https://plants.ces.ncsu.edu/plants/viburnum-trilobum/) |
+| [Viburnum lentago](https://michiganflora.net/record/18) N | [Viburnum lentago](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:326266-2) | 450 × 350 | 9 × 5 / opposite | #27243b fall fruit | [profile](https://plants.ces.ncsu.edu/plants/viburnum-lentago/) |
+| [Corylus americana](https://michiganflora.net/record/556) N | [Corylus americana](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:295439-1) | 250 × 300 | 11 × 9 / alternate | #b59b49 fall nuts | [profile](https://plants.ces.ncsu.edu/plants/corylus-americana/) |
+| [Salix discolor](https://michiganflora.net/record/2625) N | [Salix discolor](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:284528-2) | 360 × 320 | 9 × 3 / alternate | #e1e0d8 spring catkins | [profile](https://plants.ces.ncsu.edu/plants/salix-discolor/) |
+| [Prunus virginiana](https://michiganflora.net/record/2530) N | [Prunus virginiana](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30003056-2) | 480 × 380 | 10 × 5 / alternate | #611531 summer fruit | [profile](https://plants.ces.ncsu.edu/plants/prunus-virginiana/) |
+| [Cornus foemina](https://michiganflora.net/record/868) N | [Cornus foemina](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:271575-1) | 240 × 310 | 10 × 4 / opposite | #fffce4 fall fruit | [profile](https://plants.ces.ncsu.edu/plants/cornus-foemina/) |
+| [Diervilla lonicera](https://michiganflora.net/record/1169) N | [Diervilla lonicera](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:148473-1) | 80 × 120 | 9 × 4 / opposite | #ffd221 summer flowers | [profile](https://plants.ces.ncsu.edu/plants/diervilla-lonicera/) |
+| [Chelone glabra](https://michiganflora.net/record/1935) N | [Chelone glabra](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:274468-2) | 85 × 45 | 14 × 3 / opposite | #fffbf7 summer turtle | [profile](https://plants.ces.ncsu.edu/plants/chelone-glabra/) |
+| [Iris virginica](https://michiganflora.net/record/1479) N | [Iris virginica](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:439249-1) | 75 × 52 | 60 × 3 / basal | #7262c9 spring iris | [profile](https://plants.ces.ncsu.edu/plants/iris-virginica/) |
+| [Lilium michiganense](https://michiganflora.net/record/1628) N | [Lilium michiganense](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:140138-2) | 130 × 45 | 12 × 2 / whorled | #f97422 summer lily | [profile](https://plants.ces.ncsu.edu/plants/lilium-michiganense/) |
+| [Sagittaria latifolia](https://michiganflora.net/record/33) N | [Sagittaria latifolia](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:225280-2) | 72 × 56 | 23 × 15 / basal | #fffefa summer arrow | [profile](https://plants.ces.ncsu.edu/plants/sagittaria-latifolia/) |
+| [Nymphaea odorata](https://michiganflora.net/record/1730) N | [Nymphaea odorata](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:171201-2) | 9 × 75 | 22 × 21 / floating | #fffef7 summer pad | [profile](https://plants.ces.ncsu.edu/plants/nymphaea-odorata/) |

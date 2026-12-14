@@ -435,6 +435,80 @@ export function herb(p, s, batch, rng) {
     if (!focus) focus = [...q.clone().multiplyScalar(p.height / H), r * 2 * p.height / H, .35, .5, .79]
   }
   // Woodland herbs: all joints use the same metre-space coordinates as their leaves.
+  if (s.wetland) {
+    const origin = new Vector3(), type = s.wetland
+    const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
+    if (type === 'pad') {
+      // A shallow pool, with radial sectors leaving an open basal sinus.
+      bead(origin, up, .43, .002, new Color('#225766'), 48, 2)
+      for (let j = 0; j < 7; j++) {
+        const a = phase + j * turn, r = .081 + rng() * .04
+        const q = point(origin, a, .14 + .021 * j, .004 + j * .001)
+        const tone = shade(leaf, .74 + .48 * rng())
+        for (let k = 0; k < 32; k++)
+          blade(q, up, ray(a - 2.91 + k * .187), r, r * .119, .002, -.002, tone,
+            {shape: .08, flare: 1.95, rows: 5, cols: 2})
+      }
+      const q = point(origin, phase, .025, .012)
+      for (let i = 0; i < 30; i++)
+        blade(q, up, ray(i * turn), .081 - .002 * i, .018, .025 + i * .0017, -.012, tips)
+      bead(q, up, .022, .038, core)
+    } else if (type === 'iris' || type === 'arrow') {
+      const iris = type === 'iris'
+      for (let j = 0; j < 12; j++) {
+        const a = phase + j * (iris ? 3.24 : turn), rise = .28 + .32 * rng()
+        if (iris) blade(origin, up, ray(a), .08 + rng() * .23, .019, rise, .073, leaf, {shape: .44, flare: -.7})
+        else {
+          const q = point(origin, a, .12 + .11 * rng(), rise * .77)
+          twig(origin, q, .004)
+          blade(q, up, ray(a), .095, .069, .19, .015, leaf, {flare: -1.35})
+          for (const sign of [-1, 1]) blade(q, up, ray(a + sign * 1.36), .074, .033, -.094, .006, leaf)
+        }
+      }
+      for (let j = 0; j < 2; j++) {
+        const q = point(origin, phase + j * Math.PI, .086, H - .06 - .12 * j)
+        twig(origin, q, .005)
+        for (let k = 0; k < 3; k++) {
+          const a = phase + k * 2.094
+          if (iris) {
+            blade(q, up, ray(a), .063, .024, -.033, .033, tips, {flare: .91})
+            blade(q, up, ray(a), .039, .007, .002, .016, core)
+            blade(q, up, ray(a + 1), .026, .014, .052, .012, tips)
+          } else for (let l = 0; l < 4; l++) {
+            const base = off(q, up, -.042 * l), tip = point(base, a + l, .04, .033)
+            twig(base, tip, .0015)
+            flower(tip, point(up, a + l, 1, 0).normalize(), .017, 3)
+          }
+        }
+      }
+    } else {
+      const lily = type === 'lily'
+      for (let i = 0; i < (lily ? 1 : 3); i++) {
+        const tip = point(origin, phase + i * turn, lily ? .04 : .091, H - .05 - .064 * i)
+        twig(origin, tip, .005)
+        for (let j = 1; j <= 10; j++) {
+          const q = origin.clone().lerp(tip, .08 * j), n = lily ? 6 : 2
+          for (let k = 0; k < n; k++)
+            blade(q, up, ray(phase + j * 1.57 + k * 6.283 / n), .153 - j * .005, lily ? .011 : .019, .025, .032, leaf)
+        }
+        for (let j = 0; j < (lily ? 5 : 10); j++) {
+          const a = phase + j * turn, base = off(tip, up, -j * (lily ? .049 : .012))
+          const q = point(base, a, lily ? .142 : .018, lily ? .017 : .016)
+          twig(base, q, .0027)
+          if (lily) for (let k = 0; k < 6; k++) {
+            const b = a + k * 1.047
+            blade(q, up, ray(b), .049, .014, .039, -.042, tips)
+            twig(q, point(q, b, .014, -.056), .0012, core)
+            bead(point(q, b, .014, -.056), up, .003, .007, new Color('#70311a'))
+          } else {
+            bead(q, point(up, a, .86, 0).normalize(), .013, .023, tips)
+            bead(point(q, a, .006, -.006), up, .011, .012, tips)
+          }
+        }
+      }
+    }
+    return { count: 1, bloomFocus: focus ?? [0, p.height * .9, 0, .08, .35, .5, .79] }
+  }
   if (s.understory) {
     const type = s.understory, L = s.length, W = s.width / 2
     const origin = new Vector3(), down = up.clone().negate()

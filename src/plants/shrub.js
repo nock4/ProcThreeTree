@@ -252,6 +252,16 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
       )
       const light = 0.68 + 0.3 * v + 0.15 * r()
       const sparse = p.variant === 'sparse'
+      if (kind === 'catkin') {
+        if (!p.density) continue
+        // Bare spring shoots: alternate silver buds seated directly on wood.
+        for (let n = 0; n < 5; n++) {
+          const joint = at(shoot, .23 + n * .18)
+          const dir = radial(angle + n * 2.4).addScaledVector(up, 1.8).normalize()
+          blade(joint, dir, radial(angle + n * 2.4 + Math.PI / 2), h * .014, base, 1.22, .36, true, 1)
+        }
+        continue
+      }
       if (kerda) {
         // Mature caper shoots photosynthesise without a leaf canopy.
         // Spring flowers are the only cards. Keep the fine green stems

@@ -158,6 +158,21 @@ export const michiganRows = [
   ["Big-leaved Aster", 'Eurybia macrophylla', 'Flower', 'north-america usa canada great-lakes michigan', 'woodland forest', 'lavender fall perennial'],
   ["Jacob's Ladder", 'Polemonium reptans', 'Flower', 'north-america usa canada great-lakes michigan', 'woodland forest', 'blue spring perennial'],
   ["Virginia Waterleaf", 'Hydrophyllum virginianum', 'Flower', 'north-america usa canada great-lakes michigan', 'woodland forest', 'lavender spring perennial'],
+  ['Northern White Cedar', 'Thuja occidentalis', 'Conifer', 'north-america usa canada great-lakes michigan', 'woodland edge', 'summer sprays evergreen'],
+  ['American Witch-hazel', 'Hamamelis virginiana', 'Shrub', 'north-america usa canada mexico great-lakes michigan', 'woodland edge', 'fall flowers deciduous'],
+  ['Pagoda Dogwood', 'Cornus alternifolia', 'Broadleaf', 'north-america usa canada great-lakes michigan', 'woodland edge', 'spring cymes deciduous'],
+  ['American Cranberrybush', 'Viburnum trilobum', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland edge', 'spring lacecaps deciduous'],
+  ['Nannyberry', 'Viburnum lentago', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland edge', 'fall fruit deciduous'],
+  ['American Hazelnut', 'Corylus americana', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland edge', 'fall nuts deciduous'],
+  ['Pussy Willow', 'Salix discolor', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland edge', 'spring catkins deciduous'],
+  ['Chokecherry', 'Prunus virginiana', 'Shrub', 'north-america usa canada mexico great-lakes michigan', 'woodland edge', 'summer fruit deciduous'],
+  ['Gray Dogwood', 'Cornus foemina', 'Shrub', 'north-america usa great-lakes michigan', 'woodland edge', 'fall fruit deciduous'],
+  ['Northern Bush-honeysuckle', 'Diervilla lonicera', 'Shrub', 'north-america usa canada great-lakes michigan', 'woodland edge', 'summer flowers deciduous'],
+  ['White Turtlehead', 'Chelone glabra', 'Flower', 'north-america usa canada great-lakes michigan', 'wetland aquatic', 'summer turtle perennial'],
+  ['Southern Blue Flag', 'Iris virginica', 'Flower', 'north-america usa canada great-lakes michigan', 'wetland aquatic', 'spring iris perennial'],
+  ['Michigan Lily', 'Lilium michiganense', 'Flower', 'north-america usa canada great-lakes michigan', 'wetland aquatic', 'summer lily perennial'],
+  ['Broad-leaved Arrowhead', 'Sagittaria latifolia', 'Flower', 'north-america usa canada mexico great-lakes michigan', 'wetland aquatic', 'summer arrow perennial'],
+  ['Fragrant White Water Lily', 'Nymphaea odorata', 'Flower', 'north-america usa canada mexico great-lakes michigan', 'wetland aquatic', 'summer pad perennial'],
 ]
 
 // prettier-ignore
@@ -234,4 +249,9 @@ export const michiganCover = {
   "Big-leaved Aster": {height: 0.72, spread: 0.54, leaf: '#547b39', tips: '#ceb8f7', core: '#efaf22', form: 'eye', count: 2, stems: 2, size: .02, arrangement: 'basal', nodes: 8, length: 0.18, width: 0.14, understory: 'big'},
   "Jacob's Ladder": {height: 0.36, spread: 0.36, leaf: '#447336', tips: '#8491ef', core: '#efaf22', form: 'eye', count: 3, stems: 3, size: .02, arrangement: 'pinnate', nodes: 6, length: 0.15, width: 0.05, understory: 'ladder'},
   "Virginia Waterleaf": {height: 0.47, spread: 0.45, leaf: '#528247', tips: '#c8b6eb', core: '#efaf22', form: 'eye', count: 3, stems: 3, size: .02, arrangement: 'alternate', nodes: 6, length: 0.15, width: 0.11, understory: 'water'},
+  'White Turtlehead': {height: 0.85, spread: 0.45, leaf: '#386333', tips: '#fffbf7', core: '#ffc526', form: 'eye', count: 1, size: .02, arrangement: 'opposite', wetland: 'turtle'},
+  'Southern Blue Flag': {height: 0.75, spread: 0.52, leaf: '#49794d', tips: '#7262c9', core: '#ffc526', form: 'eye', count: 1, size: .02, arrangement: 'basal', wetland: 'iris'},
+  'Michigan Lily': {height: 1.3, spread: 0.45, leaf: '#447231', tips: '#f97422', core: '#ffc526', form: 'eye', count: 1, size: .02, arrangement: 'whorled', wetland: 'lily'},
+  'Broad-leaved Arrowhead': {height: 0.72, spread: 0.56, leaf: '#477d38', tips: '#fffefa', core: '#ffc526', form: 'eye', count: 1, size: .02, arrangement: 'basal', wetland: 'arrow'},
+  'Fragrant White Water Lily': {height: 0.09, spread: 0.75, leaf: '#306f44', tips: '#fffef7', core: '#ffc526', form: 'eye', count: 1, size: .02, arrangement: 'floating', wetland: 'pad'},
 }

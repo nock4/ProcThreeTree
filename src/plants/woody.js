@@ -4,6 +4,8 @@ import { pinnate, shrub, simple } from './profiles.js'
 // Open-grown specimens; see docs/michigan.md for habit and seasonal cues.
 // prettier-ignore
 export const woodyTrees = {
+  'Northern White Cedar': tree(95001,[12.0,0.21,0.04,0.24,.19,37,8,.16,.24,.1],['lance',0.24,1.36,'#345c38','#93ab53'],['furrowed','#766053',1.1,.9,.11]),
+  'Pagoda Dogwood': tree(95003,[5.5,0.12,0.19,0.56,.15,12,8,.16,.24,.1],['bloom',0.16,1.36,'#456a32','#fff8d5'],['furrowed','#766053',1.1,.9,.11]),
   Serviceberry: tree(93107,[6,.103,.11,.475,.86,6,10,.41,.58,.13],['bloom',.119,1.24,'#a58052','#fffdf2'],['fine','#595752',.78,.86,.18]),
   'Staghorn Sumac': tree(93113,[4.5,.149,.29,.48,.76,6,4,.59,.79,.12],['bloom',.4,.94,'#609439','#c71834'],['fine','#625749',.97,.74,.08]),
   'American Beech (Michigan)': tree(93127,[22,.75,.26,.46,.34,26,10,.16,.32,.22],['oval',.228,1.45,'#739b40','#c7d65a'],['fine','#a0988d',.32,1.21,.046]),
@@ -13,6 +15,8 @@ export const woodyTrees = {
 
 // prettier-ignore
 export const woodyCrowns = {
+  'Northern White Cedar': crown(.98,[1,.84,.64,.38,.09],0.26,.32,false,5),
+  'Pagoda Dogwood': crown(.98,[.98,1,.86,.81,.52],-0.06,.32,false,5),
   Serviceberry: crown(.039,[.61,.83,1,.91,.51],.19,1.22),
   'Staghorn Sumac': crown(.036,[.95,1,.89,.74,.43],-.22,1.37),
   'American Beech (Michigan)': crown(.86,[.96,1,.94,.71,.26],.06,.47,false,7),
@@ -35,6 +39,14 @@ export const woodyLeaves = {
 
 // prettier-ignore
 export const woodyShrubs = {
+  'American Witch-hazel': { ...shrub(4.2,0.5,10,0.25,'#d6a52c','#ffc928','bloom','globe',0.82), forks:6, start:.08, twist:.52, bark:'#6b5845' },
+  'American Cranberrybush': { ...shrub(3.0,0.48,12,0.25,'#467e36','#fffff5','bloom','lacecap',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845' },
+  'Nannyberry': { ...shrub(4.5,0.37,13,0.25,'#345c2b','#27243b','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
+  'American Hazelnut': { ...shrub(2.5,0.58,9,0.25,'#658539','#b59b49','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
+  'Pussy Willow': { ...shrub(3.6,0.43,10,0.25,'#804936','#e1e0d8','bloom','catkin',0.82), forks:6, start:.08, twist:.52, bark:'#793e30' },
+  'Chokecherry': { ...shrub(4.8,0.38,11,0.25,'#386031','#611531','bloom','berries',0.82), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
+  'Gray Dogwood': { ...shrub(2.4,0.62,12,0.25,'#557735','#fffce4','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#88837d', nodes:3, berries:4, fruitScale:1.1 },
+  'Northern Bush-honeysuckle': { ...shrub(0.8,0.72,13,0.16,'#587635','#ffd221','bloom','trumpets',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845' },
   Ninebark: { ...shrub(2,.43,13,.4,'#669149','#ffece4','bloom','globe',.44), forks:7, start:.1, twist:.58, bark:'#684637', barkType:'paper' },
   'American Elderberry': { ...shrub(2.6,.59,11,.4,'#659442','#fffce5','bloom','flat',.61), forks:5, start:.21, twist:.47, bark:'#887361' },
   Spicebush: { ...shrub(3,.52,9,.345,'#739342','#ffd52e','bloom','globe',.69), forks:7, start:.18, twist:.79, bark:'#75634f' },
