@@ -272,7 +272,8 @@ function populate(points, groups, config, site, rng, species) {
     // Rhizomatous understory: draw neighbours inward around each mother.
     const pull = config.bed === 'wood' && closest === group ? 0.3 : 0
     const x = point.x + (group.x - point.x) * pull
-    const z = point.z + (group.z - point.z) * pull
+    const edge = config.bed === 'wood' && species[group.species].name === 'Northern Bush-honeysuckle'
+    const z = edge ? -.78 * site.radius + .14 * point.z : point.z + (group.z - point.z) * pull
     const rotation = rng()
     // Neighbouring windswept trees share a prevailing wind.
     const yaw = species[group.species].tags.includes('windswept')
