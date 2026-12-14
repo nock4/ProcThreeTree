@@ -1705,6 +1705,8 @@ export function grow(input = {}) {
     if (silverBirch) rise = (h - base.y) * (p.lift * (0.54 + 0.36 * u) + 0.145 * r())
     if (birch) rise = (h - base.y) * (p.lift * (0.39 + 0.35 * u) + 0.077 * r())
     if (aspen) rise = (h - base.y) * (0.38 * p.lift + 0.22 * u + 0.086 * r())
+    // Open-grown beeches carry long, nearly horizontal lower scaffolds.
+    if (p.species === 'American Beech (Michigan)') rise *= 0.29 + 0.85 * u
     if (ginkgo) rise = (h - base.y) * (0.41 * p.lift + 0.047 * r() + 0.29 * u)
     if (quadrijuga) rise = (h * (0.64 + 0.29 * u + 0.105 * r()) - base.y) * (0.47 + p.lift)
     // Preserve branch indices and random draws as the crown fills out. Stagger

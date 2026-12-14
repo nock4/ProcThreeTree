@@ -6,7 +6,7 @@ import { pinnate, shrub, simple } from './profiles.js'
 export const woodyTrees = {
   Serviceberry: tree(93107,[6,.103,.11,.475,.86,6,10,.41,.58,.13],['bloom',.119,1.24,'#a58052','#fffdf2'],['fine','#595752',.78,.86,.18]),
   'Staghorn Sumac': tree(93113,[4.5,.128,.29,.48,.76,6,4,.59,.79,.12],['bloom',.4,.94,'#609439','#791a31'],['fine','#625749',.97,.74,.08]),
-  'American Beech (Michigan)': tree(93127,[22,.75,.26,.46,.34,26,10,.16,.32,.22],['oval',.228,1.45,'#739b40','#c7d65a'],['fine','#a0988d',.32,1.21,.046]),
+  'American Beech (Michigan)': tree(93127,[22,.68,.12,.37,.23,24,9,.16,.32,.16],['oval',.21,1.25,'#739b40','#c7d65a'],['fine','#999296',.23,1.21,.022]),
   'Black Cherry': tree(93131,[22,.49,.33,.365,.42,16,8,.083,.53,.16],['lance',.184,.94,'#386331','#78a149'],['plate','#403736',2,1.18,.12]),
   'Sassafras (Michigan)': tree(93133,[12,.33,.21,.38,.12,16,7,.34,.48,.09],['oval',.283,1.21,'#72a23e','#bed760'],['furrowed','#605649',1.64,.95,.16]),
 }
@@ -15,7 +15,7 @@ export const woodyTrees = {
 export const woodyCrowns = {
   Serviceberry: crown(.039,[.61,.83,1,.91,.51],.19,1.22),
   'Staghorn Sumac': crown(.036,[.95,1,.89,.74,.43],-.22,1.37),
-  'American Beech (Michigan)': crown(.86,[.96,1,.94,.71,.26],.06,.47,false,7),
+  'American Beech (Michigan)': crown(.97,[1.12,.97,.85,.68,.26],.025,.51,false,8),
   'Black Cherry': crown(.91,[.74,1,.96,.88,.48],.105,.85),
   'Sassafras (Michigan)': crown(.97,[.82,1,.89,.79,.44],.015,.21,false,4),
 }
