@@ -567,7 +567,8 @@ function drawFlowers(p, batch, rng) {
     foliage(brush, stem, plant, i)
     const head = stem(1)
     const r =
-      s.size * (0.9 + rng() * 0.34) * (form === 'wool' ? 1.32 : wild && form === 'daisy' ? 1.14 : 1)
+      // In the surveyed bed a Monarda head spans about 35 mm, not 14 cm.
+      (p.prairieMesh ? 0.017 : s.size) * (0.9 + rng() * 0.34) * (form === 'wool' ? 1.32 : wild && form === 'daisy' ? 1.14 : 1)
     const colour = tint(tips, 1 + (rng() - 0.5) * p.variation * 0.68)
     if (wild && (form === 'cup' || form === 'fringe') && i % 3 === 1) {
       const origin = stem(0.59)

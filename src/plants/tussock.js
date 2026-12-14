@@ -50,6 +50,18 @@ function draw(batch, p, rng) {
     axis.y = 0.77 + 0.21 * rng()
     const c = tip.clone().multiplyScalar(0.53 + 0.51 * rng())
     tube(foot, foot.clone().add(axis), 0.0024, 0.00053, c, 5)
+    if (p.prairieMesh) {
+      // One-sided pendant spikelets versus three upright turkey-foot racemes.
+      const oats = s.form === 'pennant'
+      const n = oats ? 15 : 3
+      for (let j = 0; j < n; j++) {
+        const base = foot.clone().addScaledVector(axis, oats ? 1 - j * .015 : 1)
+        const end = base.clone().add(radial(oats ? a : a + j * turn, oats ? .016 : .029))
+        end.y += oats ? -.033 : .076
+        tube(base, end, oats ? .005 : .003, .001, c, 5)
+      }
+      continue
+    }
     for (let j = 0; j < 9; j++) {
       const t = j / 9
       const start = foot.clone().addScaledVector(axis, 0.72 + 0.26 * t)

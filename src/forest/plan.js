@@ -361,6 +361,11 @@ export function planForest(query = {}, options = {}) {
     const colour = new Map([[188, '#af966c'], [307, '#d2b376'], [1453, '#b78d65']])
     for (const [i, item] of species.entries()) {
       if (colour.has(item.id)) models[i].tips = colour.get(item.id)
+      // The three legacy prairie assets otherwise draw fixed star planes.
+      if ([188, 299, 307].includes(item.id)) {
+        models[i].prairieMesh = true
+        models[i].detail = 'closeup'
+      }
       if (item.id === 1475) models[i].height = 1.4
     }
   }
