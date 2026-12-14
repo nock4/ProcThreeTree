@@ -44,7 +44,7 @@ export const woodyShrubs = {
   'Nannyberry': { ...shrub(4.5,0.37,13,0.25,'#345c2b','#27243b','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
   'American Hazelnut': { ...shrub(2.5,0.58,9,0.25,'#658539','#b59b49','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
   'Pussy Willow': { ...shrub(3.6,0.43,10,0.25,'#804936','#e1e0d8','bloom','catkin',0.82), forks:6, start:.08, twist:.52, bark:'#793e30' },
-  'Chokecherry': { ...shrub(4.8,0.38,11,0.25,'#386031','#611531','bloom','berries',0.82), forks:6, start:.08, twist:.52, bark:'#6b5845', nodes:3, berries:4, fruitScale:1.1 },
+  'Chokecherry': { ...shrub(4.8,.42,6,.19,'#39673a','#651636','bloom','berries',.88), architecture:'vase', forks:5, start:.18, twist:.69, bark:'#6b5845', nodes:2, berries:13, fruitScale:.24 },
   'Gray Dogwood': { ...shrub(2.4,0.62,12,0.25,'#557735','#fffce4','bloom','berries',0.55), forks:6, start:.08, twist:.52, bark:'#88837d', nodes:3, berries:4, fruitScale:1.1 },
   'Northern Bush-honeysuckle': { ...shrub(0.8,0.72,13,0.16,'#587635','#ffd221','bloom','trumpets',0.55), forks:6, start:.08, twist:.52, bark:'#6b5845' },
   Ninebark: { ...shrub(2,.43,13,.4,'#669149','#ffece4','bloom','globe',.44), forks:7, start:.1, twist:.58, bark:'#684637', barkType:'paper' },

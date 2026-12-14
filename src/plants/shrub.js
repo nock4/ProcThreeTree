@@ -442,6 +442,14 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
         if (m < 3 || leafRand() > 0.81 * p.density * (sparse ? 0.45 : 1)) continue
         for (let n = 0; n < profile.nodes; n++) {
           const joint = at(shoot, 1 - n * 0.205)
+          // Fruits alternate along a hanging rachis rather than a terminal ball.
+          const raceme = p.species === 'Chokecherry'
+            ? [joint, joint.clone().addScaledVector(radial(angle + n), .027).addScaledVector(up, -.125)]
+            : null
+          if (raceme) {
+            const axis = raceme[1].clone().sub(joint)
+            blade(joint, axis.normalize(), radial(angle + n + Math.PI / 2), .128, tip, light, .016, true, 0)
+          }
           for (let k = 0; k < profile.berries; k++) {
             const bearing = angle + 2.4 * k + n
             const dir = radial(bearing)
@@ -451,7 +459,7 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
             const side = radial(bearing + Math.PI / 2)
             for (let plane = 0; plane < 2; plane++)
               blade(
-                joint,
+                raceme ? at(raceme, (k + 1) / profile.berries) : joint,
                 dir,
                 side.clone().applyAxisAngle(dir, (plane * Math.PI) / 2),
                 size,
