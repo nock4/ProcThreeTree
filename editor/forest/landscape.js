@@ -84,9 +84,13 @@ export function forestScene(forest, settings) {
     hemi.intensity = 1.8
     sun.intensity = 3.55
   }
+  if (plan.config.placements) {
+    sun.position.set(-1.4, 1.05, .65).multiplyScalar(r)
+    sun.color.set(0xffe4bb)
+  }
   sun.castShadow = true
   const shadow = sun.shadow
-  const resolution = plan.config.bed ? 1024 : 2048
+  const resolution = plan.config.placements ? 2048 : plan.config.bed ? 1024 : 2048
   shadow.mapSize.set(resolution, resolution)
   shadow.bias = -0.00027
   shadow.normalBias = Math.min(0.033, plan.site.spacing * 0.008)
@@ -108,6 +112,7 @@ export function forestScene(forest, settings) {
     if (floor) {
       scene.remove(floor)
       floor.traverse(mesh => {
+        if (plan.config.placements) mesh.material.map?.dispose()
         mesh.geometry.dispose()
         mesh.material.dispose()
       })
@@ -119,7 +124,7 @@ export function forestScene(forest, settings) {
   }
   scene.setGround = (plan, p = defaultGround(plan)) => {
     clearGround()
-    floor = terrain(plan, random(p.seed + 32), p, plan.config.bed)
+    floor = plan.config.placements ? prairieFloor() : terrain(plan, random(p.seed + 32), p, plan.config.bed)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null
@@ -186,4 +191,53 @@ export function forestView(forest, camera, mode) {
   camera.updateProjectionMatrix()
   camera.lookAt(target)
   return target
+}
+
+// Seeded tile grain and short straw fibres, independent of frame time.
+function prairieFloor() {
+  const rng = random(2525)
+  function surface(geometry, colour, repeat, straw = false) {
+    const tile = document.createElement('canvas')
+    tile.width = tile.height = 512
+    const ctx = tile.getContext('2d')
+    ctx.fillStyle = colour
+    ctx.fillRect(0, 0, 512, 512)
+    for (let i = 0; i < 44000; i++) {
+      ctx.fillStyle = rng() < .5 ? '#24190844' : '#fff5cd40'
+      const x = rng() * 512, y = rng() * 512
+      if (straw) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(Math.PI * rng())
+        ctx.fillRect(0, 0, rng() * 22, 1.4)
+        ctx.restore()
+      } else ctx.fillRect(x, y, 1 + rng() * 4, 1 + rng() * 4)
+    }
+    const map = new T.CanvasTexture(tile)
+    map.colorSpace = T.SRGBColorSpace
+    map.wrapS = map.wrapT = T.RepeatWrapping
+    map.repeat.set(...repeat)
+    const mesh = new T.Mesh(geometry, new T.MeshStandardMaterial({ map }))
+    mesh.receiveShadow = true
+    return mesh
+  }
+  const lawn = surface(new T.PlaneGeometry(220, 220).rotateX(-Math.PI / 2), '#84905a', [70, 70])
+  lawn.position.y = -.025
+  const soil = surface(new T.PlaneGeometry(25, 15).rotateX(-Math.PI / 2), '#755933', [12, 7], true)
+  soil.position.y = .02
+  lawn.add(soil)
+  // Offset both banks along the unit normal to maintain 1.30 m through bends.
+  const strip = new T.PlaneGeometry(1, 1, 1, 256).rotateX(-Math.PI / 2)
+  const k = 2 * Math.PI * .85 / 25
+  for (let i = 0; i <= 256; i++) {
+    const x = i * 25 / 256, angle = k * x + .4, slope = 3.2 * k * Math.cos(angle)
+    for (let j = 0; j < 2; j++) {
+      const d = (.5 - j) * 1.3 / Math.hypot(1, slope)
+      strip.attributes.position.setXYZ(2 * i + j, x - 12.5 - slope * d, .028, 3.2 * Math.sin(angle) + d)
+    }
+  }
+  const path = surface(strip, '#c9b891', [1, 20])
+  path.name = 'Gravel'
+  lawn.add(path)
+  return lawn
 }

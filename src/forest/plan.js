@@ -50,8 +50,22 @@ export function forestSettings(input) {
     config[key] = value
   }
   if (input.bed != null) {
-    if (!['wet', 'wood', 'prairie'].includes(input.bed)) throw RangeError('Invalid bed')
+    if (!['wet', 'wood', 'prairie', 'oudolf'].includes(input.bed)) throw RangeError('Invalid bed')
     config.bed = input.bed
+    if (config.bed === 'oudolf') {
+      const points = input.placements
+      if (!Array.isArray(points) || points.length !== 1156 || config.count !== points.length ||
+          config.variants !== 1 || config.speciesLimit !== 18 || config.relief || config.trail)
+        throw RangeError('Expected the fixed Michigan prairie layout')
+      config.placements = points.map(({ id, x, z }) => {
+        if (!Number.isInteger(id) || ![188, 299, 307, 1442, 1444, 1451, 1453, 1454, 1469,
+          1470, 1471, 1475, 1477, 1485, 1497, 1499, 1500, 1507].includes(id) ||
+          !Number.isFinite(x) || !Number.isFinite(z) || x < 0 || x > 25 || z < 0 || z > 15)
+          throw RangeError('Invalid Michigan prairie placement')
+        return { id, x, z }
+      })
+      if (new Set(points.map(p => p.id)).size !== 18) throw RangeError('Incomplete prairie palette')
+    }
   }
   if (input.epiphytes != null && input.epiphytes !== false)
     config.epiphytes = epiphyteSettings(input.epiphytes)
@@ -313,7 +327,7 @@ export function planForest(query = {}, options = {}) {
   )
   const site = makeSite(species, config, rng)
   const groupCount = Math.max(species.length, Math.round(Math.sqrt(config.count) * 0.91))
-  const points = scatter(site, config, groupCount, rng)
+  const points = config.placements ?? scatter(site, config, groupCount, rng)
   const groups = points.slice(0, groupCount).map((centre, id) => ({
     ...centre,
     id,
@@ -338,7 +352,18 @@ export function planForest(query = {}, options = {}) {
       seed: Math.floor(genes() * 1000000),
     }))
   })
-  const instances = populate(points, groups, config, site, rng, species)
+  // Survey coordinates are in metres from the upper left. Centre them only
+  // at the scene boundary; keep the serialised project in survey space.
+  if (config.placements) site.radius = 15
+  const instances = config.placements ? points.map(({ id, x, z }) => {
+    const model = species.findIndex(s => s.id === id)
+    if (model < 0) throw RangeError('Missing prairie species')
+    const height = 1 + signed(rng) * .12 * config.variation
+    const width = height * ([1454, 1453, 307].includes(id) ? 1.65 : 1)
+    const value = 1 + .12 * signed(rng)
+    return { group: model, model, x: x - 12.5, y: 0, z: z - 7.5, height, width, depth: width,
+      yaw: rng() * Math.PI * 2, tint: [value, value, value] }
+  }) : populate(points, groups, config, site, rng, species)
   // Bounded garden plots only; never run small-bed packing on forest-scale plans.
   if (config.bed && !site.amplitude && !site.trailWidth && instances.length <= 512 &&
       species.every(s => Object.hasOwn(michiganPresets, s.name) ||

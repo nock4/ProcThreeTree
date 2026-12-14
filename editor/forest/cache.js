@@ -136,6 +136,8 @@ export function modelCache() {
       revision++
     },
     load(plan, options, progress) {
+      // The fixed prairie is viewed both vertically and from within the grasses.
+      if (plan.config.placements) options = { ...options, prairieMesh: true }
       const id = ++revision
       async function run() {
         const models = []
@@ -144,7 +146,7 @@ export function modelCache() {
         for (const index of indices) {
           if (revision !== id) return
           const model = plan.models[index]
-          const input = plantCard(model, options) ? { ...model, detail: 'closeup' } : model
+          const input = !plan.config.placements && plantCard(model, options) ? { ...model, detail: 'closeup' } : model
           const key = JSON.stringify([input, options])
           progress(++i, indices.size)
           if (!cache.has(key)) cache.set(key, await generate(input, options))

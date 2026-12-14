@@ -178,7 +178,8 @@ export function forestController({
           (i, n) => ($('busy').textContent = 'Growing model ' + i + ' / ' + n),
         )
         if (id !== revision) return
-        const atlases = needsForestAtlas(plan) || plan.models.some(m=>plantCard(m,quality[preset]))
+        const atlases = !plan.config.placements &&
+          (needsForestAtlas(plan) || plan.models.some(m => plantCard(m, quality[preset])))
           ? await cache.bake(
               renderer,
               models,
@@ -257,6 +258,7 @@ export function forestController({
       schedule()
     })
     for (const [label, key, step, min, max] of fields) {
+      if (config.placements && key !== 'variation') continue
       const limit = config.bed && key === 'speciesLimit' ? 10 : max
       slider(layout, label, key, step, '', config, [min, limit], (v) => {
         config[key] = v
@@ -283,7 +285,7 @@ export function forestController({
         layout.append(presets)
       }
     }
-    choice(
+    if (!config.placements) choice(
       layout,
       'Path',
       config.trail,
@@ -436,6 +438,7 @@ export function forestController({
     },
     enter(file, initialSeed, initialCount) {
       delete config.bed
+      delete config.placements
       ground = file?.ground
       if (file) {
         const { tags, species, preset: qualityName, config: settings } = file
