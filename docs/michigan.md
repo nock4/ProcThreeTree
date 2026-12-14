@@ -17,6 +17,70 @@ Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`
 
 Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem, Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
 
+## Status
+
+In Forest, choose **Near plants → Full detail** and a number. That number caps how many nearby plants can use full 3D models. More distant plants use flat views baked from the models. Thin stems and small flowers can disappear at the switch. Choose a lower number or Off if moving the camera feels slow.
+
+These are the 55 local recipes. Season describes the preset, not a calendar simulation. Close-up leaves are illustrative.
+
+| Species | ID | Season | Known limit |
+|---|---:|---|---|
+| Common Milkweed | 993 | Summer | Flower hoods are simplified. |
+| Butterfly Milkweed | 994 | Summer | Orange heads can merge at a distance. |
+| Swamp Milkweed | 995 | Summer | Small flowers read as a pink mass. |
+| New England Aster | 996 | Fall | Discs are small and distant stems can disappear. |
+| Stiff Goldenrod | 997 | Late summer | Individual florets blend together. |
+| Marsh Blazing Star | 998 | Summer | Spikes show a single flowering stage. |
+| Spotted Joe Pye Weed | 999 | Late summer | Stem spots are hard to see at garden scale. |
+| Golden Alexanders | 1000 | Spring | Fine umbel branches simplify at distance. |
+| Wild Lupine | 1001 | Spring | Individual leaflets can overlap. |
+| Wild Geranium | 1002 | Spring | Leaf lobes are approximate. |
+| Virginia Mountain Mint | 1003 | Summer | Small blooms blend into pale clusters. |
+| Great Blue Lobelia | 1004 | Late summer | Flower throats are simplified. |
+| Little Bluestem | 1005 | Fall | Fine hairs on seed heads are approximate. |
+| Prairie Dropseed | 1006 | Late summer | Thin sprays can vanish on distant cards. |
+| Pennsylvania Sedge | 1007 | Spring | A single tuft does not show colony spread. |
+| Serviceberry | 1008 | Spring | Flowering view omits mature berries. |
+| Ninebark | 1009 | Early summer | Peeling bark is suggested by shading. |
+| American Elderberry | 1010 | Early summer | Flowering view omits ripe fruit. |
+| Spicebush | 1011 | Early spring | Bare flowering twigs, not summer foliage. |
+| Black Chokeberry | 1012 | Late summer | Dark fruit can blend into shade. |
+| Winterberry | 1013 | Winter | Leafless fruiting female only. |
+| Staghorn Sumac | 1014 | Late summer | Cones become red dots at distance. |
+| American Beech (Michigan) | 1015 | Summer | Lower crown density changes on distant cards. |
+| Black Cherry | 1016 | Summer | Distant cards fill some crown gaps. |
+| Sassafras (Michigan) | 1017 | Summer | Leaf shapes are illustrative. |
+| Showy Goldenrod | 1018 | Fall | Plumes lose detail at distance. |
+| Canada Goldenrod | 1019 | Late summer | Small sprays blend into bands. |
+| Smooth Aster | 1020 | Fall | Ray counts are approximate. |
+| Rough Blazing Star | 1021 | Late summer | Bracts are simplified. |
+| Gray-headed Coneflower | 1022 | Summer | Cone texture is illustrative. |
+| Missouri Ironweed | 1023 | Late summer | Florets read as tufts. |
+| Boneset | 1024 | Late summer | Joined leaf bases are hard to see. |
+| Lance-leaved Coreopsis | 1025 | Early summer | Ray notches are simplified. |
+| Ohio Spiderwort | 1026 | Early summer | Blooms stay open throughout the view. |
+| Culver's Root | 1027 | Summer | Tiny flowers merge along spikes. |
+| Foxglove Beardtongue | 1028 | Early summer | Throat hairs are not resolved. |
+| Rattlesnake Master | 1029 | Summer | Head spines are simplified. |
+| Compass Plant | 1030 | Summer | Basal leaves are too small. |
+| Prairie Smoke | 1031 | Spring | Fine seed hairs blend together. |
+| Sweet Black-eyed Susan | 1032 | Late summer | Disc texture is illustrative. |
+| Blue Flag Iris | 1033 | Early summer | Petal markings are approximate. |
+| Blue Vervain | 1034 | Summer | Small blooms merge along spikes. |
+| Wild Blue Phlox | 1035 | Spring | Petal edges are simplified. |
+| Obedient Plant | 1036 | Late summer | Flower positions are fixed. |
+| Indian Grass | 1037 | Fall | Fine awns fade at distance. |
+| Virginia Bluebells | 1038 | Spring | Bud-to-flower color changes are static. |
+| Bloodroot | 1039 | Early spring | Leaves do not expand after bloom. |
+| Mayapple | 1040 | Spring | Flowers can hide beneath leaves. |
+| Jack-in-the-pulpit | 1041 | Spring | Hood can obscure the central spike. |
+| Wild Ginger | 1042 | Spring | Ground-level flowers are hard to see. |
+| Virginia Wild Strawberry | 1043 | Spring | Flowering view does not show runner growth. |
+| Canada Anemone | 1044 | Late spring | Leaf divisions are approximate. |
+| Sensitive Fern | 1045 | Summer | Frond edges simplify at distance. |
+| Cinnamon Fern | 1046 | Late spring | Fertile fronds show a single stage. |
+| Christmas Fern | 1047 | Summer | Fine leaflet teeth are illustrative. |
+
 ## Close-up leaf panels
 
 These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. The default remains procedural. In this fork, try `createTree({ species: 'Sassafras', detail: 'closeup', leafImages: true, resolution: 1024 })` to use experimental [image blades](michigan-textures.md) on these five species. Sassafras, Common Milkweed and sumac are photo-derived; beech and geranium retain generated scan-style images. The alpha contour cuts the folded grid, and green-channel detail drives normals and a directional transmission mask in ORM alpha. The atlas is synchronous and self-contained; the indexed data adds to bundle size even when disabled. Recreate the tree to toggle. Balanced detail and unselected compound cards retain procedural shading. The table describes the procedural baseline, not measured image features.
