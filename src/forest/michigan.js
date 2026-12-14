@@ -78,18 +78,9 @@ export function communityGround(site) {
 }
 
 function wetMatrix() {
-  return drift([143, 618], 226, 35762, .31, .35).map(p => {
-    const rng = random(p.recipe.seed + 113)
-    if (p.recipe.species === 'Tufted Hairgrass') {
-      p.recipe.tips = ['#a89159', '#baac75', '#958c55'][Math.floor(3 * rng())]
-      p.recipe.density = .42 + .84 * rng()
-      // Keep the seed clouds in the interior, with a fringe of rushes.
-      p.x *= .76
-      p.z *= .76
-      p.scale *= .39 + .43 * rng()
-    } else p.scale *= .69 + .2 * rng()
-    return p
-  })
+  return drift([618], 226, 35762, .31, .35).map(p => ({
+    ...p, scale: p.scale * (.69 + .2 * random(p.recipe.seed + 113)()),
+  }))
 }
 
 // Overlap independent strata instead of laying out a grid of species blocks.

@@ -4,7 +4,7 @@ import { community, communityGround, drift } from '../src/forest/michigan.js'
 import { rules } from '../src/rules.js'
 
 test('Michigan beds mix every layer with deterministic, distinct sibling seeds', () => {
-  for (const [site, count] of [['prairie', 10], ['wet', 9], ['wood', 12]]) {
+  for (const [site, count] of [['prairie', 10], ['wet', 8], ['wood', 12]]) {
     const bed = community(site)
     assert.deepEqual(bed, community(site))
     assert.equal(new Set(bed.map(p => p.recipe.species)).size, count)
@@ -20,12 +20,10 @@ test('Michigan beds mix every layer with deterministic, distinct sibling seeds',
 })
 
 
-test('colony centres are occupied and wet seed clouds vary', () => {
+test('colony centres are occupied and wet matrix excludes plumes', () => {
   const bed = drift([1488], 32, 614, .29)
   assert.equal(Math.hypot(bed[0].x, bed[0].z), 0)
   assert.ok(bed.some(p => p.recipe.sterile) && bed.some(p => !p.recipe.sterile))
   assert.ok(communityGround('prairie').dryness > .6)
-  const clouds = community('wet').filter(p => p.recipe.species === 'Tufted Hairgrass')
-  assert.ok(new Set(clouds.map(p => p.recipe.tips)).size > 1)
-  assert.ok(new Set(clouds.map(p => p.recipe.density)).size > 3)
+  assert.ok(!community('wet').some(p => p.recipe.species === 'Tufted Hairgrass'))
 })

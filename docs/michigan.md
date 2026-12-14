@@ -19,13 +19,13 @@ The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 14
 
 Download the raw [prairie](beds/prairie.json), [wet meadow](beds/wet.json) or [woodland floor](beds/wood.json) JSON and use **Open** in the editor. These are separate Forest projects, not changes to automatic ground. Pan to a patch and set **Near plants → Full detail · 24**.
 
-Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass over dry thatch; wet meadow uses rush and hairgrass over sedges and mud; woodland combines sedge, strawberry and fern over patchy litter. The fine grass layer is a preview effect, not additional exported specimens. Use **New layout** for different drifts.
+Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass over dry thatch; wet meadow uses rush and fern over sedges and mud; woodland combines sedge, strawberry and fern over patchy litter. The fine grass layer is a preview effect, not additional exported specimens. Use **New layout** for different drifts.
 
 ### Optional mixed beds
 
 Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`, `community('wet')` or `community('wood')`; pass each `recipe` to `createTree`, set `position.set(x, 0, z)`, `rotation.y = yaw` and `scale.setScalar(scale)`. For individual patches use `drift([1490], 32, 183009, 0.192)` (IDs, count, seed, target mean nearest distance in metres before jitter). These small beds trade instancing for unique meshes. Use `planForest` for larger scenes.
 
-Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem (Michigan), Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem (Michigan) spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
+Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem (Michigan), Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem (Michigan) spreads finer outer blades. Wet meadow uses a Soft Rush matrix. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
 
 ## Status
 
