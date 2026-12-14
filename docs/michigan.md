@@ -47,7 +47,7 @@ These are the 55 local recipes. Season describes the preset, not a calendar simu
 | Black Chokeberry | 1012 | Late summer | Dark fruit can blend into shade. |
 | Winterberry | 1013 | Winter | Leafless fruiting female only. |
 | Staghorn Sumac | 1014 | Late summer | Cones become red dots at distance. |
-| American Beech (Michigan) | 1015 | Summer | Lower crown density changes on distant cards. |
+| American Beech (Michigan) | 1015 | Summer | Broad oval crown restored; check density on distant cards. |
 | Black Cherry | 1016 | Summer | Distant cards fill some crown gaps. |
 | Sassafras (Michigan) | 1017 | Summer | Leaf shapes are illustrative. |
 | Showy Goldenrod | 1018 | Fall | Plumes lose detail at distance. |
