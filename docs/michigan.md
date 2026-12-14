@@ -357,7 +357,7 @@ Michigan Flora N (state names retained); POWO accepted records and native region
 |---|---|---|---|---|---|
 | [Polygonatum pubescens](https://michiganflora.net/record/836) N | [Polygonatum pubescens](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:540213-1) | 52 × 48 | 10 × 4 / alternate | #e2edb3 | spring |
 | [Maianthemum racemosum](https://michiganflora.net/record/830) N | [Maianthemum racemosum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:538037-1) | 65 × 58 | 13 × 5 / alternate | #fff9dc | spring |
-| [Uvularia grandiflora](https://michiganflora.net/record/842) N | [Uvularia grandiflora](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:543399-1) | 43 × 33 | 10 × 4 / perfoliate | #ffd333 | spring |
+| [Uvularia grandiflora](https://michiganflora.net/record/842) N | [Uvularia grandiflora](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:543399-1) | 43 × 33 | 10 × 4 / perfoliate | #ffe266 | spring |
 | [Erythronium americanum](https://michiganflora.net/record/1625) N | [Erythronium americanum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:276827-2) | 19 × 24 | 14 × 4 / basal | #ffcb22 | spring |
 | [Dicentra cucullaria](https://michiganflora.net/record/1891) N | [Dicentra cucullaria](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:672639-1) | 26 × 30 | 13 × 10 / basal | #fffef6 | spring |
 | [Hepatica acutiloba](https://michiganflora.net/record/2376) N | [Hepatica americana var. acuta](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:77330585-1) | 13 × 22 | 6 × 7 / basal | #d7bdfc | spring |
@@ -366,7 +366,7 @@ Michigan Flora N (state names retained); POWO accepted records and native region
 | [Packera aurea](https://michiganflora.net/record/413) N | [Packera aurea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1016222-2) | 51 × 34 | 7 × 6 / basal | #ffd119 | spring |
 | [Solidago flexicaulis](https://michiganflora.net/record/455) N | [Solidago flexicaulis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:240229-2) | 74 × 39 | 11 × 7 / alternate | #ffcf14 | fall |
 | [Solidago caesia](https://michiganflora.net/record/453) N | [Solidago caesia](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:240139-2) | 83 × 70 | 10 × 2.4 / alternate | #ffce17 | fall |
-| [Symphyotrichum cordifolium](https://michiganflora.net/record/479) N | [Symphyotrichum cordifolium](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981790-1) | 99 × 63 | 10 × 6 / alternate | #b6bafa | fall |
+| [Symphyotrichum cordifolium](https://michiganflora.net/record/479) N | [Symphyotrichum cordifolium](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981790-1) | 99 × 63 | 10 × 6 / alternate | #a5a9f3 | fall |
 | [Eurybia macrophylla](https://michiganflora.net/record/326) N | [Eurybia macrophylla](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:1032470-2) | 72 × 54 | 18 × 14 / basal | #ceb8f7 | fall |
 | [Polemonium reptans](https://michiganflora.net/record/2263) N | [Polemonium reptans](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:690014-1) | 36 × 36 | 15 × 5 / pinnate | #8491ef | spring |
 | [Hydrophyllum virginianum](https://michiganflora.net/record/575) N | [Hydrophyllum virginianum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:432277-1) | 47 × 45 | 15 × 11 / alternate | #c8b6eb | spring |

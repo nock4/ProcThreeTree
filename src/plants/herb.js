@@ -440,7 +440,11 @@ export function herb(p, s, batch, rng) {
     const origin = new Vector3(), down = up.clone().negate()
     const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
     function lamina(q, a, scale = 1, rise = 0, lobes = 1) {
-      const length = L * scale, width = W * scale
+      const length = L * scale, width = W * scale * (type === 'plume' || type === 'seal' ? 1.38 : 1)
+      if (['big', 'heart', 'gold'].includes(type)) {
+        for (const sign of [-1, 1]) blade(q, up, ray(a + sign * 1.13), width, width * .66,
+          rise * .5, length * .042, leaf, {shape: .46, rows: 8, cols: 4})
+      }
       for (let l = 0; l < lobes; l++) {
         const u = l - (lobes - 1) / 2, angle = a + u * (lobes === 3 ? .78 : .51)
         const extent = length * (1 - .14 * Math.abs(u))
@@ -452,7 +456,7 @@ export function herb(p, s, batch, rng) {
             const t = .16 + rng() * .66
             const mark = point(q, angle, extent * t, rise * t + extent * .68 * t * (1 - t))
             mark.addScaledVector(ray(angle + 1.57), width * (rng() - .5) * (lobes > 1 ? .42 : 1))
-            bead(mark, up, extent * (.019 + .035 * rng()), .001, pigment, 5, 2)
+            bead(mark, up, extent * (.024 + .047 * rng()), .001, pigment, 5, 2)
           }
         }
       }
@@ -462,7 +466,7 @@ export function herb(p, s, batch, rng) {
       tube(q, rim, r * .42, r, color, 7)
       for (let j = 0; j < 6; j++)
         blade(q, down, ray(a + j * 1.047), r * 1.28, r * .55, length * 1.1, -.003, color,
-          {rows: 7, cols: 3, panel: 1, twist: .65})
+          {rows: 7, cols: 3, panel: 1, torsion: 1.45})
       focus ??= [...rim.clone().multiplyScalar(p.height / H), length * 1.5, .35, .5, .79]
     }
     function spray(q, n, reach, rise, size, petals) {
@@ -470,16 +474,23 @@ export function herb(p, s, batch, rng) {
         const a = phase + k * turn, t = (k + rng()) / n
         const tip = point(q, a, reach * Math.sqrt(t), rise * (1 - t * .34 + .25 * rng()))
         twig(q, tip, .00065)
-        flower(tip, point(up, a, .65, 0).normalize(), size, petals)
+        if (type === 'ladder' || type === 'water') {
+          pendant(tip, a, size * 1.26, size * .72)
+          if (type === 'water') twig(tip, point(tip, a, .004, -.018), .0004, tips)
+        } else {
+          flower(tip, point(up, a, .65, 0).normalize(), size, petals)
+          if (type === 'beauty') for (let j = 0; j < 5; j++)
+            twig(tip, point(tip, j * 1.257, .007, .002), .00039, new Color('#dc7092'))
+        }
       }
     }
     function compound(q, a, fern) {
-      const end = point(q, a, L, .018)
+      const end = point(q, a, L, fern ? .07 * (rng() - .5) : .018)
       twig(q, end, .001)
       for (let j = 1; j <= 6; j++) {
         const joint = q.clone().lerp(end, j / 7)
         for (const side of [-1, 1]) {
-          const b = a + side * 1.18, len = W * (1.25 - .09 * j)
+          const b = a + side * (1 + .41 * rng()), len = W * (1.25 - .09 * j)
           if (!fern) blade(joint, up, ray(b), len, .007, .006, .005, leaf)
           else {
             const pinna = point(joint, b, len, .01)
@@ -490,6 +501,14 @@ export function herb(p, s, batch, rng) {
         }
       }
     }
+    // Non-flowering ramets outnumber paired flowering shoots in a trout-lily patch.
+    if (type === 'trout' || type === 'foam') {
+      for (let i = 0; i < (type === 'trout' ? 5 : 2); i++) {
+        const a = phase + turn * i, q = point(origin, a, s.spread * (.22 + .22 * rng()), .002)
+        if (type === 'foam') twig(origin, q, .0012)
+        lamina(q, a + rng(), .54 + .39 * rng(), .044, type === 'trout' ? 1 : 5)
+      }
+    }
     const basal = s.arrangement === 'basal', trout = type === 'trout'
     if (basal || type === 'ladder') {
       const leaves = trout ? 2 : type === 'big' ? 8 : 6
@@ -498,20 +517,25 @@ export function herb(p, s, batch, rng) {
         const q = point(origin, a, trout ? .009 : s.spread * .19 * scale, trout ? .008 : Math.min(.14, H * .39) * (.5 + rng()))
         twig(origin, q, .0014)
         if (type === 'breeches' || type === 'ladder') compound(q, a, type === 'breeches')
-        else lamina(q, a, scale, trout ? .072 : .009, type === 'hepatic' ? 3 : type === 'foam' ? 5 : 1)
+        else lamina(q, a, scale, trout ? .091 : .009, type === 'hepatic' ? 3 : type === 'foam' ? 5 : 1)
       }
     }
     const arch = ['seal', 'plume', 'bell', 'blue', 'breeches'].includes(type)
     const daisy = ['gold', 'heart', 'big'].includes(type)
     for (let i = 0; i < number; i++) {
-      const a = phase + i * turn, h = H * (i ? .66 + .34 * rng() : 1)
+      const a = phase + i * turn, h = H * (i ? (type === 'gold' ? .93 + .07 * rng() : .64 + .34 * rng()) : 1)
       const reach = s.spread * (arch ? .81 : .13 + .19 * rng())
       const nodes = s.nodes, stalk = type === 'blue' ? new Color('#604a6c') : leaf
       let prev = origin
       for (let j = 1; j <= nodes; j++) {
         const t = j / nodes, side = j % 2 ? 1 : -1, b = a + side * 1.29
-        const q = point(origin, a, reach * t ** 1.75, h * (arch ? 2.18 * t - 1.31 * t * t : t))
-        if (type === 'zig' || type === 'plume') q.addScaledVector(ray(b), .012)
+        const q = point(origin, a, reach * t ** (arch ? 1.34 : 1.72), h * (arch ? 2.18 * t - 1.31 * t * t : t))
+        if (type === 'zig' || type === 'plume') q.addScaledVector(ray(b), type === 'zig' ? .024 : .008)
+        if (type === 'big' && j % 2 && t < .76) lamina(q, b, .48 * (1 - t), .013)
+        if (type === 'hepatic') for (let k = 0; k < 9; k++) {
+          const root = prev.clone().lerp(q, k / 9)
+          twig(root, point(root, k * turn, .0018, .0009), .00011, tips)
+        }
         twig(prev, q, H > .4 ? .0022 : .0011, stalk)
         prev = q
         if (t > .22 && !basal && type !== 'beauty') {
@@ -519,7 +543,7 @@ export function herb(p, s, batch, rng) {
             if (j % 3 === 0) compound(q, b, false)
           } else if (!daisy || t < .68) {
             const base = type === 'bell' ? off(q, ray(b), -.014) : q
-            lamina(base, b, 1.2 - .54 * t, type === 'bell' ? -.055 : .014, type === 'water' ? 5 : 1)
+            lamina(base, b, 1.34 - .47 * t, type === 'bell' ? -.055 : .014, type === 'water' ? 5 : 1)
           }
         }
         if (type === 'seal' && t > .32 && t < .89) {
@@ -532,31 +556,31 @@ export function herb(p, s, batch, rng) {
           const lip = point(q, b, .008, -.018)
           twig(q, lip, .00065)
           for (const sign of [-1, 1]) tube(lip, point(lip, a, .008 * sign, .016), .005, .002, tips, 7)
-          bead(lip, up, .004, .003, core)
-        } else if (type === 'foam' && t > .61) spray(q, 5, .019 * (1.4 - t), .012, .005, 5)
-        else if ((type === 'blue' || type === 'zig') && t > .38) spray(q, 9, .022, .019, .005, 6)
+          bead(lip, up, .005, .005, core)
+        } else if (type === 'foam' && t > .55) spray(q, 3, .028 * (1.4 - t), .012, .005, 5)
+        else if ((type === 'blue' || type === 'zig') && t > .26) spray(q, 10, .022, .019, .005, 6)
         else if (type === 'beauty' && j === 3) {
           lamina(q, a, 1, .043)
           lamina(q, a + Math.PI, 1, .035)
         } else if (type === 'heart' && t > .54) {
           const branch = point(q, j * turn + a, .27 * (1.27 - t), .105)
           twig(q, branch, .0012)
-          spray(branch, 8, .068, .055, .008, 10)
+          spray(branch, 8, .068, .055, .009, 10)
         } else if (type === 'water' && j === nodes - 2) spray(q, 17, .035, .052, .008, 5)
       }
       if (trout) {
         const q = point(prev, a, .026, -.021)
         twig(prev, q, .0013)
-        for (let j = 0; j < 6; j++) blade(q, up, ray(j * 1.047), .026, .007, .027, -.019, tips, {panel: 1})
+        for (let j = 0; j < 6; j++) blade(q, up, ray(j * 1.047), .021, .006, .034, -.024, tips, {panel: 1})
         bead(off(q, down, .012), down, .004, .013, core)
       } else if (type === 'plume') {
         for (let j = 0; j < 9; j++) {
           const q = point(prev, a, .011, .006)
           twig(prev, q, .0015)
-          spray(q, 8, .042 - .004 * j, .013, .004, 6)
+          spray(q, 8, .056 - .005 * j, .013, .004, 6)
           prev = q
         }
-      } else if (type === 'bell') pendant(prev, a, .048, .011)
+      } else if (type === 'bell') pendant(prev, a, .062, .009)
       else if (type === 'hepatic') flower(prev, up, .015, 8)
       else if (type === 'beauty') spray(prev, 4, .024, .016, .009, 5)
       else if (type === 'gold' || type === 'big') spray(prev, 15, s.spread * .24, .044, .012, 11)

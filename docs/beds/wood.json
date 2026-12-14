@@ -5,16 +5,16 @@
   "tags": [],
   "species": [
     "Pennsylvania Sedge",
-    "Virginia Wild Strawberry",
-    "Christmas Fern",
-    "Mayapple",
-    "Virginia Bluebells",
-    "Wild Blue Phlox"
+    "Foamflower",
+    "Trout Lily",
+    "Dutchman's Breeches",
+    "Solomon's Seal",
+    "Virginia Bluebells"
   ],
   "config": {
     "count": 180,
-    "spacing": 0.96,
-    "grouping": 0.94,
+    "spacing": 1.12,
+    "grouping": 0.81,
     "variation": 0.89,
     "variants": 1,
     "speciesLimit": 6,
