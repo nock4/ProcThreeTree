@@ -32,6 +32,25 @@ export function treeBloom(
   const form = p.shape
   const start = shift(base, dir, len * 0.2)
   tube(base, start, 0.018 * len, 0.012 * len, green)
+  // Cane templates are built at unit length, then scaled to the actual shoot.
+  const elder = p.species === 'American Elderberry'
+  const choke = p.species === 'Black Chokeberry'
+  if (form === 'bloom' && (elder || choke || p.species === 'Ninebark')) {
+    const count = choke ? 7 : elder ? 43 : 17
+    const radius = len * (elder ? 0.42 : choke ? 0.2 : 0.19)
+    const size = len * (elder ? 0.066 : choke ? 0.059 : 0.046)
+    const fork = shift(start, dir, len * (elder ? 0.36 : 0.1))
+    tube(start, fork, 0.012 * len, 0.009 * len, green, 4)
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const rise = elder ? 0.24 - 0.05 * t : choke ? 0.33 - 0.19 * t : 0.22 - 0.13 * t
+      const q = shift(shift(fork, dir, len * rise), around(i * turn), radius * Math.sqrt(t))
+      tube(fork, q, len * 0.005, len * 0.003, green, 3)
+      // Small adjoining floret groups read as one broad, nearly level cyme.
+      bead(q, dir, size, size * (choke ? 1 : 0.62), colour, compact ? 4 : 7, compact ? 2 : 4)
+    }
+    return
+  }
   if (form === 'cone') {
     const core = shift(base, dir, len * 0.54)
     bead(core, dir, len * 0.177, len * 0.398, colour, compact ? 8 : 16, compact ? 5 : 10, 'cone')
