@@ -133,6 +133,9 @@ export function trailDistance(site, x, z) {
 function makeSite(species, config, rng) {
   const widths = species.map(({ name, kind, tags }) => {
     const p = rules({ species: name })
+    // Arching leaves span the clump diameter, not height times diameter.
+    if (name === "Dutchman's Breeches") return .31
+    if (name === 'Sharp-lobed Hepatica') return .17
     // Prostrate shrubs extend laterally from long, low canes. Their
     // measured crown diameter is about three times the usual spacing.
     if (
