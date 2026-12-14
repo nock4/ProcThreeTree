@@ -101,7 +101,10 @@ export function herb(p, s, batch, rng) {
           .addScaledVector(up, 0.55 + rng())
           .normalize(),
         radial = frame(axis)
-      bead(q, axis, r * (p.species === 'Smooth Aster' ? .41 : .32), r * 0.17, core)
+      // Raise the disc above the overlapping bases of the ray florets.
+      if (p.species === 'New England Aster')
+        bead(off(q, axis, r * .15), axis, r * .45, r * .22, core, 10, 4)
+      else bead(q, axis, r * (p.species === 'Smooth Aster' ? .41 : .32), r * 0.17, core)
       for (let i = 0; i < (p.species === 'Smooth Aster' ? 27 : 54); i++)
         blade(
           q,
