@@ -159,7 +159,7 @@ Open one model, click **Compare** beside the scale menu, then select a second mo
 
 [![Garden Strawberry and Bell Pepper rendered in two linked viewports](docs/compare.webp)](docs/studio.md#compare-presets)
 
-Open [**Details**](https://samg-coder.github.io/ProcThreeTree/?library=details&sort=updated-desc) to sort 1,496 models by creation time, last update, category, region, height, foliage or triangle counts. On desktop, **Workspace → Compare statistics** expands the table. Drag a panel by its title bar to move it, or drag its edge to resize it. On mobile, tap the tree or sliders icon to open a resizable drawer. [Workspace controls and preset measurements](docs/studio.md#arrange-your-workspace)
+Open [**Details**](https://samg-coder.github.io/ProcThreeTree/?library=details&sort=updated-desc) to sort 1,511 models by creation time, last update, category, region, height, foliage or triangle counts. On desktop, **Workspace → Compare statistics** expands the table. Drag a panel by its title bar to move it, or drag its edge to resize it. On mobile, tap the tree or sliders icon to open a resizable drawer. [Workspace controls and preset measurements](docs/studio.md#arrange-your-workspace)
 
 ## Grow a tree over time
 
@@ -221,7 +221,7 @@ Choose a finish, cut fractures into the surface, adjust the mineral colours and 
 
 ## 1,417 plant presets
 
-[Michigan Natives](docs/michigan.md) includes 123 plants: 55 Michigan presets and 68 existing natives.
+[Michigan Natives](docs/michigan.md) includes 138 plants: 70 Michigan presets and 68 existing natives.
 
 [**Browse the 13 country collections**](docs/countries.md) for 448 new plants in 67 groups. Each entry links to its model, visual reference and native range. **All categories → Countries** includes cultivated and introduced plants. Choose **Native range · Kew** for a recorded native distribution, or **Country additions** to isolate a habitat.
 

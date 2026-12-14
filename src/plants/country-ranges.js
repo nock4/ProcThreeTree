@@ -4,6 +4,22 @@
 // Botanical name -> accepted POWO identifier and space-separated country tags.
 // prettier-ignore
 export const ranges = {
+  // Michigan prairie records (POWO links and taxonomy notes in docs/michigan.md).
+  "Silphium perfoliatum": ["236461-2","usa canada"],
+  "Silphium terebinthinaceum": ["30257140-2","usa canada"],
+  "Heliopsis helianthoides": ["213534-1","usa canada"],
+  "Dalea purpurea": ["490847-1","usa canada"],
+  "Allium cernuum": ["527801-1","usa canada"],
+  "Coreopsis tripteris": ["65938-2","usa canada"],
+  "Liatris cylindracea": ["230560-1","usa canada"],
+  "Asclepias verticillata": ["94722-1","usa canada"],
+  "Penstemon hirsutus": ["808137-1","usa canada"],
+  "Symphyotrichum oolentangiense": ["981870-1","usa canada"],
+  "Carex stricta": ["30020383-2","usa canada"],
+  "Koeleria macrantha": ["406615-1","usa canada"],
+  "Solidago ohioensis": ["249754-1","usa canada"],
+  "Phlox pilosa": ["193620-2","usa canada"],
+  "Senna hebecarpa": ["234488-2","usa canada"],
   "Quercus robur": ["304293-2","uk"],
   "Betula pendula": ["295174-1","usa canada japan china uk"],
   "Acer rubrum": ["1867-2","usa canada"],

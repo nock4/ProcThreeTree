@@ -2,7 +2,7 @@
 
 For garden beds, pan to the planting you want to inspect in Forest and select **Near plants → Full detail · 24**. This replaces nearby cards with specimen geometry without moving the plants. In Studio the detail follows the camera across the bed. The [Forest guide](forest.md#garden-detail) explains the limits and `planForest` / `createForest` option `nearDetail: { x: 0, z: 0, cap: 24 }` (off by default).
 
-The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 1441–1495 (formerly 993–1047 and 640–694). All 1,496 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
+The 138 Michigan taxa use 68 existing presets and all 70 local recipes at IDs 1441–1510 (formerly 993–1047 and 640–694). All 1,511 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
 
 | Taxon | Michigan collection | Reason | Alternate ID |
 |---|---|---|---|
@@ -90,6 +90,21 @@ These are the 55 local recipes. Season describes the preset, not a calendar simu
 | Sensitive Fern | 1493 | Summer | Frond edges simplify at distance. |
 | Cinnamon Fern | 1494 | Late spring | Fertile fronds show a single stage. |
 | Christmas Fern | 1495 | Summer | Fine leaflet teeth are illustrative. |
+| Cup Plant | 1496 | Summer | Opposite foliage; yellow flowers. |
+| Prairie Dock | 1497 | Summer | Basal foliage; yellow flowers. |
+| Oxeye Sunflower | 1498 | Summer | Opposite foliage; yellow flowers. |
+| Purple Prairie Clover | 1499 | Summer | Alternate foliage; purple flowers. |
+| Nodding Wild Onion | 1500 | Summer | Basal foliage; pink flowers. |
+| Tall Coreopsis | 1501 | Summer | Whorled foliage; yellow flowers. |
+| Cylindrical Blazing Star | 1502 | Summer | Alternate foliage; purple flowers. |
+| Whorled Milkweed | 1503 | Summer | Whorled foliage; white flowers. |
+| Hairy Beardtongue | 1504 | Summer | Opposite foliage; lavender flowers. |
+| Sky-blue Aster | 1505 | Fall | Alternate foliage; blue flowers. |
+| Tussock Sedge | 1506 | Summer | Basal foliage; green tuft. |
+| June Grass | 1507 | Spring | Basal foliage; silver tuft. |
+| Ohio Goldenrod | 1508 | Fall | Alternate foliage; yellow flowers. |
+| Prairie Phlox | 1509 | Spring | Opposite foliage; pink flowers. |
+| Maryland Senna | 1510 | Summer | Alternate foliage; yellow flowers. |
 
 ## Close-up leaf panels
 
@@ -273,7 +288,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 
 ## Wetland and woodland additions
 
-123 Michigan entries. [Hoary Vervain](https://michiganflora.net/record/2773) is A, so Wild Blue Phlox takes its place. Virginia Wild Strawberry distinguishes the native taxon from the existing Wild Strawberry (*F. vesca*).
+138 Michigan entries. [Hoary Vervain](https://michiganflora.net/record/2773) is A, so Wild Blue Phlox takes its place. Virginia Wild Strawberry distinguishes the native taxon from the existing Wild Strawberry (*F. vesca*).
 
 The first link gives mature height and spread (NC State or Missouri Botanical Garden); spread can include colonies. Blade dimensions are in cm, with ⁎ marking modelling estimates where a source does not give both dimensions. Samples are nearest pixels to the intended swatch in Commons photographs, not calibrated colours; the last three are fertile frond or foliage samples.
 
@@ -294,3 +309,27 @@ The first link gives mature height and spread (NC State or Missouri Botanical Ga
 | [Sensitive Fern](https://plants.ces.ncsu.edu/plants/onoclea-sensibilis/) | [Onoclea sensibilis](https://michiganflora.net/record/532) N | 1–2 × 2–3 | 50 × 24⁎ once divided | `#733b2a` | late summer beads |
 | [Cinnamon Fern](https://plants.ces.ncsu.edu/plants/osmundastrum-cinnamomeum/) | [Osmundastrum cinnamomeum](https://michiganflora.net/record/1874) N | 2–6 × 2–4 | 120 × 30⁎ pinnate vase | `#89523e` | early summer fertile |
 | [Christmas Fern](https://plants.ces.ncsu.edu/plants/polystichum-acrostichoides/) | [Polystichum acrostichoides](https://michiganflora.net/record/1189) N | 1–3 × 1–3 | 55 × 12⁎ evergreen crown | `#27572f` | summer frond |
+
+## Prairie additions
+
+Michigan Flora status N; links in the next column are Kew records. Dimensions are working bounds and recipe targets, not diagnostic limits. Spread is the nominal planting envelope (height × spread factor); colours are model swatches. Coreopsis tripteris is listed under alternative taxonomy at Kew; retained under Michigan Flora's name. Ohio Goldenrod uses Solidago ohioensis rather than Oligoneuron ohioense.
+
+Excluded: [Agastache foeniculum](https://michiganflora.net/record/1532) A, [Liatris ligulistylis](https://michiganflora.net/) no N record, [Parthenium integrifolium](https://michiganflora.net/record/419) A. Replacements in order: Ohio Goldenrod, Prairie Phlox and Maryland Senna.
+
+| Michigan Flora | POWO | Height m | Spread m | Blade cm / arrangement | Tips | Season |
+|---|---|---|---|---|---|---|
+| [Silphium perfoliatum](https://michiganflora.net/record/447) N | [Silphium perfoliatum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:236461-2) | 1.5–2.5 | 0.81 | 29 × 15, opposite | #ffc720 | summer |
+| [Silphium terebinthinaceum](https://michiganflora.net/record/448) N | [Silphium terebinthinaceum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30257140-2) | 1.5–3 | 0.80 | 50 × 24, basal | #ffc91f | summer |
+| [Heliopsis helianthoides](https://michiganflora.net/record/360) N | [Heliopsis helianthoides](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:213534-1) | 1–1.5 | 0.72 | 13 × 6, opposite | #ffbd19 | summer |
+| [Dalea purpurea](https://michiganflora.net/record/1286) N | [Dalea purpurea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:490847-1) | .3–.9 | 0.46 | 5 × 0.35, alternate | #b93299 | summer |
+| [Allium cernuum](https://michiganflora.net/record/39) N | [Allium cernuum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:527801-1) | .25–.6 | 0.28 | 31 × .6, basal | #e594bf | summer |
+| [Coreopsis tripteris](https://michiganflora.net/record/299) N | [Coreopsis tripteris](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:65938-2) | 1.5–2.5 | 0.78 | 12 × 2, whorled | #ffce26 | summer |
+| [Liatris cylindracea](https://michiganflora.net/record/397) N | [Liatris cylindracea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:230560-1) | .25–.65 | 0.26 | 9 × .6, alternate | #b94cb7 | summer |
+| [Asclepias verticillata](https://michiganflora.net/record/164) N | [Asclepias verticillata](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:94722-1) | .3–.9 | 0.42 | 8 × .23, whorled | #fff9dd | summer |
+| [Penstemon hirsutus](https://michiganflora.net/record/1960) N | [Penstemon hirsutus](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:808137-1) | .3–.75 | 0.34 | 7 × 2, opposite | #c1a2df | summer |
+| [Symphyotrichum oolentangiense](https://michiganflora.net/record/489) N | [Symphyotrichum oolentangiense](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981870-1) | .55–1.2 | 0.65 | 9 × 3, alternate | #999dea | fall |
+| [Carex stricta](https://michiganflora.net/record/1057) N | [Carex stricta](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30020383-2) | .5–1.2 | 0.88 | 75 × .45, basal | #729461 | summer |
+| [Koeleria macrantha](https://michiganflora.net/record/2140) N | [Koeleria macrantha](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:406615-1) | .25–.7 | 0.33 | 20 × .32, basal | #bdc89c | spring |
+| [Solidago ohioensis](https://michiganflora.net/record/462) N | [Solidago ohioensis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:249754-1) | .5–1.2 | 0.50 | 12 × 2, alternate | #ffd330 | fall |
+| [Phlox pilosa](https://michiganflora.net/record/2260) N | [Phlox pilosa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:193620-2) | .25–.6 | 0.31 | 6 × .8, opposite | #e582b2 | spring |
+| [Senna hebecarpa](https://michiganflora.net/record/1345) N | [Senna hebecarpa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:234488-2) | 1–2 | 1.12 | 22 × 2.3, alternate | #ffca18 | summer |
