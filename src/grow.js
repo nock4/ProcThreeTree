@@ -1655,6 +1655,8 @@ export function grow(input = {}) {
     if (p.species === 'Black Tupelo') profile = pow(1 - u, 0.61) * (0.79 + 0.41 * sin(PI * u))
     if (p.species === 'Tawa') profile = 0.37 + 0.67 * pow(sin(PI * (0.1 + 0.89 * u)), 0.68)
     if (crownForm) profile = branchReach(crownForm, u)
+    // Unequal scaffolds leave windows between terminal sprays.
+    if (p.species === 'Black Cherry') profile *= 0.94 + 0.32 * sin(3 * a + 7 * u)
     if (riverBirch) profile *= 0.76
     if (broadleaf) profile *= broadleaf.lower + (broadleaf.upper - broadleaf.lower) * u
     const reach = h * p.spread * profile * (0.87 + (0.11 + 0.28 * p.irregularity) * r())
@@ -1796,8 +1798,8 @@ export function grow(input = {}) {
             : oak || gum || olive || banyan
               ? 0.35
               : 0.17
-      // Keep the inner scaffold bare between sassafras terminal fans.
-      const firstFork = p.species === 'Sassafras (Michigan)' ? 0.57 : begin
+      // Keep the inner scaffold bare between terminal fans.
+      const firstFork = p.species === 'Black Cherry' ? 0.66 : p.species === 'Sassafras (Michigan)' ? 0.57 : begin
       const anchor = at(main, firstFork + (1 - firstFork) * v)
       // The last fork continues the parent axis. The others grow out to either side.
       const phi =
