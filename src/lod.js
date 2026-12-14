@@ -1,3 +1,4 @@
+import { mountPoint } from './attachments.js'
 import { sortLeafDraw } from './leaf-opacity.js'
 import { leafWind } from './leaf-wind.js'
 import { reducedLeafWriter } from './leaf-transforms.js'
@@ -42,21 +43,22 @@ function grids(tree, factor, emit, emitLeaf) {
   let triangles = 0,
     vertices = 0,
     leaves = 0
-  function grid(start, rows, cols, h, w, scale = 1, support) {
-    emit?.(start, rows, cols, h, w, scale, support)
+  function grid(start, rows, cols, h, w, scale = 1, support, translation) {
+    emit?.(start, rows, cols, h, w, scale, support, translation)
     vertices += (h + 1) * (w + 1)
     triangles += 2 * h * w
   }
-  const wood = tree.children[0].geometry.lodGrids
+  const { lodGrids: wood, rigLinks, userData } = tree.children[0].geometry
   const crown = tree.children[1].geometry
   const anchors =
     emit && (crown.userData?.coniferShoots || crown.userData?.anchorShoots) && crown.rigLinks
       ? shootAnchors(tree.children[0].geometry, crown)
       : null
+  const supports = emit && crown.userData?.epiphytes ? [] : null
   const step = Math.sqrt(factor)
   const distant = factor < 0.03
   // Two segments turn the crooked Polylepis forks into straight poles.
-  const forkRows = tree.recipe.species === 'Polylepis' ? 6 : distant ? 2 : 3
+  const forkRows = tree.recipe.species?.startsWith('Polylepis') ? 6 : distant ? 2 : 3
   const minRows = [distant ? 5 : 9, forkRows]
   const minSides = distant ? [5, 3] : [8, 5]
   let start = 0
@@ -69,8 +71,15 @@ function grids(tree, factor, emit, emitLeaf) {
     if (!distant || level < 3) {
       // The six rock charts share edges even where a row meets a column.
       const stone = tree.recipe.asset === 'rock'
-      const h = Math.min(rows, Math.max(stone ? 2 : (minRows[level] ?? 1), Math.round(rows * step)))
-      const w = stone ? h : Math.min(cols, Math.max(minSides[level] ?? 3, Math.round(cols * step)))
+      let h = Math.min(rows, Math.max(stone ? 2 : (minRows[level] ?? 1), Math.round(rows * step)))
+      let w = stone ? h : Math.min(cols, Math.max(minSides[level] ?? 3, Math.round(cols * step)))
+      if (tree.recipe.surfaceRoots && userData?.rootFocus && rigLinks[i] < 0) {
+        // Preserve the ground seam, opposite crest and centre fork anchor.
+        // Odd ring counts skip the fork on curved roots at low detail.
+        h = level === 1 ? Math.max(6, h + (h % 2)) : Math.max(3, h)
+        w = Math.max(4, w - (w % 2))
+      }
+      if (supports && level === 1) supports[i / 3] = { h, w }
       if (anchors) anchors.paths[i / 3] = { start, rows, cols, h }
       grid(start, rows, cols, h, w)
     }
@@ -80,13 +89,12 @@ function grids(tree, factor, emit, emitLeaf) {
   vertices = triangles = 0
   const total =
     isPatchMesh(tree.recipe) && tree.stats.leaves ? cardLayouts[tree.recipe.planes] : tree.stats.leaves
-  if (tree.recipe.asset === 'nature') {
-    const patches = tree.children[1].geometry.lodGrids
+  function patchesAt(offset, first, end, translation, host) {
+    const patches = crown.lodGrids
     // Thin small details at mobile distances. Closed stems still need three sides,
     // and an arched blade or sphere needs a middle row to retain its silhouette.
     const sampling = factor < 0.009 ? 0.48 : factor < 0.065 ? 0.7 : 1
-    let offset = 0
-    for (let k = 0; k < patches.length; k += 3) {
+    for (let k = first; k < end; k += 3) {
       const rows = patches[k],
         cols = patches[k + 1],
         flags = patches[k + 2]
@@ -95,11 +103,14 @@ function grids(tree, factor, emit, emitLeaf) {
         const minCols = Math.max(flags & 8192 ? 3 : 1, Math.floor((flags & 63) * sampling))
         const h = Math.min(rows, Math.max(minRows, Math.round(rows * step)))
         const w = Math.min(cols, Math.max(minCols, Math.round(cols * step)))
-        grid(offset, rows, cols, h, w)
-        leaves++
+        grid(offset, rows, cols, h, w, 1, undefined, translation)
+        if (host) leaves++
       }
       offset += (rows + 1) * (cols + 1)
     }
+  }
+  if (tree.recipe.asset === 'nature') {
+    patchesAt(0, 0, crown.lodGrids.length, null, true)
   } else if (tree.recipe.planes) {
     // A single card is already two triangles. Retain the cross at range
     // before dropping to a single plane in the lowest mobile level.
@@ -114,21 +125,41 @@ function grids(tree, factor, emit, emitLeaf) {
     // A thin palm leaflet occupies a single rank along the frond. Keeping
     // more pairs avoids compensating with oversized, isolated blades.
     const paired = crown.userData.pairedLeaflets
-    const keep = fan ? 1 : Math.min(1, paired ? factor ** 0.27 * 1.65 : factor ** 0.65 * 1.3)
-    const h = Math.max(1, Math.round(rows * step))
+    // The Traveller’s Tree has one broad paddle at the end of each
+    // stalk. Dropping blades here leaves a fan of bare petioles.
+    const rosette = crown.userData.rosettes
+    const keep =
+      fan || crown.userData.keepBlades
+        ? 1
+        : Math.min(
+            1,
+            paired ? factor ** 0.27 * 1.65 : rosette ? factor ** 0.34 * 1.12 : factor ** 0.65 * 1.3,
+          )
+    const h = Math.max(fan ? 2 : 1, Math.round(rows * step))
     const w = fan ? Math.max(6, Math.round(cols * step)) : factor > 0.35 ? 2 : 1
     // Compensate projected area as sprays are thinned. Limit enlargement
     // at the last two levels to keep individual cards inside the crown.
-    const scale = Math.min(2.52, keep ** -0.43)
+    const scale = Math.min(rosette ? 1.24 : 2.52, keep ** -0.43)
     for (let i = 0; i < total; i++) {
       // Nested subsets preserve both seed layout and atlas quadrant choices.
       const sample = paired ? Math.floor(i / 2) : i
-      if ((sample * 0.61803398875) % 1 >= keep) continue
+      // Sampling at the same angle as the rosette spiral keeps just
+      // one wedge of each tuft. Use an independent sequence instead.
+      if ((sample * (rosette ? 0.754877666 : 0.61803398875)) % 1 >= keep) continue
       const support = anchors?.at(i)
       grid(i * stride, rows, cols, h, w, scale, support)
       emitLeaf?.(i, scale, support)
       leaves++
     }
+  }
+  // Move each entire plant with its support when a branch loses bends.
+  for (const site of crown.userData?.epiphytes ?? []) {
+    const sampled = supports?.[site.branch],
+      pos = tree.children[0].geometry.attributes.position
+    const offset = sampled
+      ? mountPoint(pos, site, sampled.h, sampled.w).sub(mountPoint(pos, site))
+      : null
+    patchesAt(site.first, site.gridStart, site.gridEnd, offset, false)
   }
   return {
     bark,
@@ -158,7 +189,7 @@ function writer(source, counts, stone = false) {
   g.setIndex(new T.BufferAttribute(idx, 1))
   let cursor = 0,
     vertex = 0
-  function write(start, rows, cols, h, w, scale, support) {
+  function write(start, rows, cols, h, w, scale, support, translation) {
     const anchor = (start + 1) * 3
     for (let y = 0; y <= h; y++) {
       const row = start + (stone ? gridIndex(y, rows, h) : Math.round((y * rows) / h)) * (cols + 1)
@@ -169,6 +200,7 @@ function writer(source, counts, stone = false) {
           const [input, output, n] = attr[j]
           for (let k = 0; k < n; k++) output[id * n + k] = input[pick * n + k]
         }
+        if (translation) for (let k = 0; k < 3; k++) pos[id * 3 + k] += translation.getComponent(k)
         if (scale !== 1 || support)
           for (let k = 0; k < 3; k++) {
             const base = src[anchor + k]

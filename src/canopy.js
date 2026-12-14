@@ -2,6 +2,7 @@ import { nativeLeaf, folded, compound } from './plants/native-leaves.js'
 import { organShape, customOrgan } from './designer.js'
 import { Vector3 as V, Color } from 'three'
 import { bladeContours } from './maps.js'
+import { atlasColour, autumnMix } from './autumn.js'
 import { foliageProfile } from './foliage.js'
 import { meshConifer, coniferShoot } from './conifer.js'
 import { surfaces } from './plants/surfaces.js'
@@ -28,6 +29,7 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     fruit = !customOrgan(p) && fruitShape(form),
     mixed = customOrgan(p) || fruit || floweringShape(form)
   const profile = foliageProfile(p)
+  const season = autumnMix(p)
   const point = (i) => new V().fromArray(crown.pos, i * 3)
   const root = fan ? 48 : 1
   const tipOffset = stride - 1 - root
@@ -80,6 +82,7 @@ export function detailCanopy(p, crown, count, stride, Batch, regions = []) {
     const tint = new Color().fromArray(crown.tint, start * 3)
     const green = new Color(p.leaf)
     if (!mixed) green.lerp(new Color(p.tips), 0.29)
+    if (season && !(mixed && tile === 2)) atlasColour(green, season)
     green.multiply(tint)
     return {
       base,

@@ -14,14 +14,14 @@ test('Michigan beds mix every layer with deterministic, distinct sibling seeds',
       assert.equal(rules(recipe).seed, recipe.seed)
     }
   }
-  const [{ recipe }] = drift([1005], 5, 219, .5)
+  const [{ recipe }] = drift([1453], 5, 219, .5)
   assert.equal(rules(recipe).arching, true)
   assert.equal(rules({ species: recipe.species }).arching, undefined)
 })
 
 
 test('colony centres are occupied and wet seed clouds vary', () => {
-  const bed = drift([1040], 32, 614, .29)
+  const bed = drift([1488], 32, 614, .29)
   assert.equal(Math.hypot(bed[0].x, bed[0].z), 0)
   assert.ok(bed.some(p => p.recipe.sterile) && bed.some(p => !p.recipe.sterile))
   assert.ok(communityGround('prairie').dryness > .6)

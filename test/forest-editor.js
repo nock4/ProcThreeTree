@@ -67,7 +67,28 @@ window.addEventListener('load', async () => {
   slider('Variants each', 1)
   await idle()
   check(el('mix').children.length === 2 && models === 2, 'Incorrect forest palette ' + models)
-  const tick = () => new Promise(requestAnimationFrame)
+  const selected = Array.from(el('trees').querySelectorAll('[aria-pressed=true]'))
+  const mixNames = Array.from(el('mix').querySelectorAll('span'), (span) => span.textContent)
+  check(
+    selected.length === 2 &&
+      selected.every((card) => mixNames.includes(card.querySelector('span').firstChild.textContent)),
+    'Library selection does not match the forest',
+  )
+  el('export').click()
+  check(
+    Array.from(el('exportMenu').querySelectorAll('button'))
+      .filter((button) => button.offsetWidth)
+      .map((button) => button.id)
+      .join(',') === 'forestGLB,forestBuffers,snap',
+    'Unexpected forest export options',
+  )
+  el('export').click()
+  // Give the capped editor a full frame even on high refresh displays.
+  // Three.js skips the uniform upload when the camera stays still.
+  const tick = async () => {
+    const until = performance.now() + 1000 / 60
+    while ((await new Promise(requestAnimationFrame)) < until) {}
+  }
   await tick()
   check(el('flyMode').getAttribute('aria-pressed') === 'true', 'Fly default')
   const key = (type, code, target = document.body) =>
@@ -117,6 +138,10 @@ window.addEventListener('load', async () => {
   el('related').click()
   await idle()
   check(el('mix').textContent === mix && models === 2, 'Lost related-seed cache')
+  check(
+    selected.every((card) => card.isConnected && card.ariaPressed === 'true'),
+    'Lost forest selection',
+  )
   let blob
   const create = URL.createObjectURL
   URL.createObjectURL = (b) => {
@@ -124,15 +149,37 @@ window.addEventListener('load', async () => {
     return create.call(URL, b)
   }
   HTMLAnchorElement.prototype.click = () => {}
+  const downloadFrom = async (button, label) => {
+    blob = null
+    button.click()
+    const deadline = Date.now() + 120000
+    while (!blob && Date.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 16))
+    check(blob, label)
+    return blob
+  }
   el('forestBuffers').click()
   check(new DataView(await blob.arrayBuffer()).getUint16(0, true) === 0x4b50, 'Meshlet ZIP')
+  const forestFile = await downloadFrom(el('forestGLB'), 'Missing Forest GLB')
+  const bytes = new Uint8Array(await forestFile.arrayBuffer())
+  const data = new DataView(bytes.buffer)
+  check(data.getUint32(0, true) === 0x46546c67, 'Invalid Forest GLB')
+  const json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + data.getUint32(12, true))))
+  check(json.extensionsRequired?.includes('EXT_mesh_gpu_instancing'), 'Missing instancing')
+  check(
+    json.nodes.some((node) => node.name === 'Ground'),
+    'Missing forest terrain',
+  )
+  check(!document.body.inert && !el('forestGLB').disabled, 'Export left the editor locked')
+  const viewport = await downloadFrom(el('snap'), 'Missing Forest viewport PNG')
+  const png = new Uint8Array(await viewport.arrayBuffer())
+  check(png[0] === 137 && png[1] === 80 && png[2] === 78 && png[3] === 71, 'Invalid Forest viewport PNG')
   el('save').click()
   const recipe = blob
   check(JSON.parse(await recipe.text()).config.seed === 735, 'Forest save')
   tag('tropical')
   await idle()
   check(
-    !el('mix').children.length && el('forestBuffers').disabled,
+    !el('mix').children.length && el('forestBuffers').disabled && el('forestGLB').disabled,
     'Stale result after conflicting tags',
   )
   await el('file').onchange({ target: { files: [recipe] } })

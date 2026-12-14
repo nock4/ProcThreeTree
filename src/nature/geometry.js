@@ -13,7 +13,31 @@ import { marshes } from './marsh.js'
 import { tideline } from './tideline.js'
 import { reef } from './reef.js'
 import { frailejon, paramoBamboo } from './paramo.js'
-const byForm = { espeletia: frailejon, chusquea: paramoBamboo }
+import { brazilForms } from './brazil.js'
+import { thicketForms } from './thicket.js'
+import { outcropForms } from './outcrops.js'
+import { flowerForms } from './madagascar-flowers.js'
+import { wetlandForms } from './madagascar-water.js'
+import { understoryForms } from './understory.js'
+import { groundForms } from './ecuador-ground.js'
+import { orchidForms } from './ecuador-orchids.js'
+import { epiphyticForms } from './ecuador-epiphytes.js'
+import { fernForms } from './ecuador-ferns.js'
+const byForm = {
+  ...fernForms,
+  ...epiphyticForms,
+  ...orchidForms,
+  ...groundForms,
+  ...understoryForms,
+  ...wetlandForms,
+  ...flowerForms,
+  ...outcropForms,
+  ...thicketForms,
+  ...brazilForms,
+  espeletia: frailejon,
+  pycnophylla: frailejon,
+  chusquea: paramoBamboo,
+}
 const special = { reef, tideline, marshes, woodlandFungi, carpets, epiphytes, berries, kitchen }
 const generators = {
   cactus,

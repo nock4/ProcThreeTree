@@ -1,10 +1,17 @@
 import { woodyTrees, woodyShrubs } from './woody.js'
 import { michiganRows, michiganCover } from './michigan.js'
+import {
+  countryPlants,
+  countryRows,
+  countryTrees,
+  countryShrubs,
+  countryFlowers,
+} from './countries/index.js'
 import { bushRows, bushes } from './bushes.js'
 import { meadowGrasses } from './meadow.js'
 import { colombiaTrees, colombiaGrass, colombiaRows } from './colombia.js'
 import { kutchRows, kutchTrees, kutchShrubs, kutchGrasses } from './kutch.js'
-import { natureVariants, isScenery } from '../nature/catalog.js'
+import { naturePresets, natureVariants, isScenery } from '../nature/catalog.js'
 import { fernCover, fernRows } from './ferns.js'
 import { cropRows, cropCover } from './crops.js'
 import { shrub } from './profiles.js'
@@ -140,8 +147,9 @@ const trees = {
   ...woodyTrees,
   ...kutchTrees,
   ...colombiaTrees,
+  ...countryTrees,
 }
-const allPlants = plantRows.concat(bushRows, kutchRows, colombiaRows, michiganRows)
+const allPlants = plantRows.concat(bushRows, kutchRows, colombiaRows, countryRows, michiganRows)
 export const plantKind = Object.fromEntries(
   allPlants.filter(([name]) => !trees[name]).map(([name, , type]) => [name, type.toLowerCase()]),
 )
@@ -173,6 +181,7 @@ export const isCard = (name) => ['grass', 'flower', 'crop', 'fern'].includes(pla
 export const shrubs = {
   ...woodyShrubs,
   ...kutchShrubs,
+  ...countryShrubs,
   ...floraShrubs,
   ...bushes,
   Salal: shrub(1.04, 0.71, 19, 0.383, '#254931', '#ffe1dd', 'bloom', 'bells', 0.58),
@@ -223,6 +232,7 @@ export const cover = {
   ...michiganCover,
   ...kutchGrasses,
   ...colombiaGrass,
+  ...countryFlowers,
   ...cropCover,
   ...fernCover,
   ...floraCover,
@@ -333,6 +343,11 @@ function plantPreset([name], id) {
   }
   return [name, { ...common, planes: 'star', shape: 'lance', lean: 0, variation: 0.58, radius: 0.005 }]
 }
+export const countryPresets = Object.fromEntries(
+  countryPlants.map(({ name, natureKind }, id) =>
+    natureKind ? [name, naturePresets[name]] : plantPreset([name], id),
+  ),
+)
 export const plantPresets = Object.fromEntries(plantRows.map(plantPreset))
 export const bushPresets = Object.fromEntries(
   bushRows.map((row, i) => plantPreset(row, plantRows.length + i)),

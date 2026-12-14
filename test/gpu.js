@@ -9,6 +9,7 @@ import { join } from 'node:path'
 const folder = mkdtempSync(join(tmpdir(), 'tree-test-'))
 const entry =
   process.env.ENTRY ||
+  (process.argv.includes('--forest-export') && 'test/forest-export.js') ||
   (process.argv.includes('--rig') && 'test/rig.js') ||
   (process.argv.includes('--roundtrip') && 'test/roundtrip.js') ||
   (process.argv.includes('--whole-plants') && 'test/whole-plants.js') ||
@@ -39,6 +40,9 @@ const server = createServer(async (req, res) => {
       res.end('ok')
       console.log(msg)
       done(msg.startsWith('PASS') ? 0 : 1)
+    } else if (req.url === '/progress') {
+      console.log(msg)
+      res.end('ok')
     } else if (/^\/[a-z0-9-]+$/.test(req.url)) {
       mkdirSync('dist/test', { recursive: true })
       writeFileSync('dist/test' + req.url + '.png', Buffer.from(msg.split(',')[1], 'base64'))
@@ -107,11 +111,16 @@ const proc = spawn(process.env.CHROME || 'chromium', args, { stdio: ['ignore', '
 let stderr = '',
   finished = false
 proc.stderr.on('data', (s) => (stderr = (stderr + s).slice(-1600)))
-// Allow time for the CPU-rendered forest and the full set of effect and export comparisons.
+// The full desktop fixture decodes the whole catalogue, then renders and
+// exports multiple specimens using software WebGL. Shorter checks run separately.
+const desktopEditor = process.argv.length === 3 && process.argv[2] === '--editor'
 const timeoutMs =
   process.argv.includes('--whole-plants') || process.argv.includes('--studies')
     ? 480000
-    : process.argv.includes('--forest') || process.argv.includes('--effects')
+    : desktopEditor ||
+        process.argv.includes('--forest') ||
+        process.argv.includes('--forest-export') ||
+        process.argv.includes('--effects')
       ? 300000
       : 150000
 const timer = setTimeout(() => {

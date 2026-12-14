@@ -1,6 +1,7 @@
 import { bladeImages } from './plants/blade-images.js'
 import { nativeLeaf, leafPanels } from './plants/native-leaves.js'
 import { customOrgan, organShape } from './designer.js'
+import { gumBlossom } from './plants/australian-trees.js'
 import { outlineWidth, veinPattern, edgeOffset } from './leaf-design.js'
 import { conditionMaterial } from './conditions.js'
 import { paintNature } from './nature/texture.js'
@@ -14,6 +15,7 @@ import * as T from 'three'
 import { noiseSource } from './noise.js'
 import { foliageProfile, leaflet, needles } from './foliage.js'
 import { paintConifer } from './conifer.js'
+import { autumnMix, parchment } from './autumn.js'
 import { paintBark } from './bark.js'
 import { random, rules } from './rules.js'
 const { abs, sin, cos, pow, floor, PI, exp } = Math
@@ -71,6 +73,22 @@ export function generateMaps(input = {}, kind = 'bark') {
       normal[i * 4 + 3] = 255
     }
   if (wood) bakeCavities(height, orm, n)
+  if (!wood && p.epiphytes) {
+    // Reserve the last eighth for vertex-coloured epiphytes. The same
+    // square texture and two material slots work in all mesh exporters.
+    const rows = (n * 7) / 8
+    for (const [map, sample] of [
+      [albedo, [255, 255, 255, 255]],
+      [normal, [128, 128, 255, 255]],
+      [orm, [255, 188, 0, 255]],
+    ]) {
+      for (let y = 0; y < rows; y++) {
+        const from = Math.floor(((y + 0.5) * n) / rows) * n * 4
+        map.copyWithin(y * n * 4, from, from + n * 4)
+      }
+      for (let k = n * rows * 4; k < map.length; k += 4) map.set(sample, k)
+    }
+  }
   return createMaps({ albedo, normal, orm }, n, p.asset === 'rock' ? 'stone' : kind)
 }
 // Compare the height with the surrounding surface at three physical scales.
@@ -130,8 +148,11 @@ export function bladeContours(p, rows) {
 }
 
 function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
+  const season = autumnMix(p)
   const organ = organShape(p),
     extra = customOrgan(p)
+  const shrubBloom = shrubs[p.species]?.bloom
+  const funnel = shrubs[p.species]?.funnel
   const berry = !extra && organ === 'bloom' && !!shrubs[p.species]?.berries
   const fruit = fruitShape(organ),
     mixed = fruit || floweringShape(organ) || organ === 'cone'
@@ -144,6 +165,7 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
     sample = {}
   const { form, ribs = 8, teeth = 0, bend = 0 } = profile
   const organTint = extra ? new T.Color(p.organColour).convertLinearToSRGB().toArray() : null
+  const gumFlowers = gumBlossom(p)
   const rng = random(p.seed)
   const tip = new T.Color(p.tips).convertLinearToSRGB().toArray()
   const conifer = profile.spruce || profile.pine || profile.branchlet
@@ -292,6 +314,8 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       vein = rib + 0.73 * exp(-dist * 23) * (1 - 0.78 * x) + 0.23 * exp(-network * 9)
       if (form === 'strap' || p.shape === 'frond')
         vein = rib + 0.43 * exp(-abs(sin(x * (1 + 0.5 * f) * ribs * PI)) * 7)
+      if (profile.blade === 'Outeniqua Yellowwood')
+        vein = 1.37 * rib + 0.36 * exp(-abs(x - 0.12) * 36) + 0.16 * exp(-abs(sin(19 * x + 1.2 * f)) * 6)
       if (p.shape === 'seagrape') {
         const a = Math.atan2(signed, (f - 0.209) * 1.68)
         const rad = Math.hypot(signed, (f - 0.209) * 1.68)
@@ -302,15 +326,22 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       }
       if (p.shape === 'paddle') {
         const cut = (f - 0.069 * x) * 27 + variant * 0.7 + 0.018 * sin(35 * x)
-        const edge = 0.94 * pow(lobes, 0.38) * (0.83 + 0.27 * f)
-        const tear =
-          abs(cut - Math.round(cut)) < 0.057 && x > 0.28 + 0.51 * cos(Math.round(cut) * 14.9 + variant)
+        const edge = profile.blade
+          ? 0.862 * pow(lobes, 0.24) * (1.05 - 0.16 * f + side * 0.055)
+          : 0.94 * pow(lobes, 0.38) * (0.83 + 0.27 * f)
+        const line = Math.round(cut)
+        const gap = cos(line * 14.9 + variant + side * 1.87)
+        const tear = profile.blade
+          ? gap > 0.14 && x > 0.18 + 0.46 * (1 - gap) && abs(cut - line) < (0.053 + 0.28 * x * x) * gap
+          : abs(cut - line) < 0.057 && x > 0.28 + 0.51 * cos(line * 14.9 + variant)
         alpha =
           (v > 0 && v < 0.83 && x < 0.058) || (f > 0 && f < 1 && x < edge && (x < 0.17 || !tear)) ? 1 : 0
         vein = 1.45 * rib + 0.47 * exp(-abs(sin(cut * PI)) * 8)
       }
       if (p.shape === 'succulent') {
-        const margin = 0.83 * (1 - f * f) * (0.69 + 0.74 * f) + serration * 0.3
+        const margin = profile.blade
+          ? 0.88 * (1 - f ** 1.6) * (0.96 + 0.31 * f) + serration * 0.72
+          : 0.83 * (1 - f * f) * (0.69 + 0.74 * f) + serration * 0.3
         alpha = v > 0 && v < 1 && x < margin ? 1 : 0
         vein = 0.4 * x + 0.48 * exp(-abs(margin - x) * 31)
       }
@@ -326,6 +357,21 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
             ? 1
             : 0
         vein = 0.73 * rib + 0.43 * exp(-d * 24)
+        if (profile.blade) {
+          // Each pinna has its own midrib and rows of smaller pinnules.
+          const silver = profile.blade === 'Silver Tree Fern'
+          const y =
+            (f - x * (silver ? 0.104 : 0.16)) * (profile.pairs ?? 14) +
+            side * 0.22 +
+            0.064 * sin(10 * x + variant)
+          const dist = abs(y - Math.round(y))
+          const len = pow(lobes, silver ? 0.5 : 0.41) * (1.2 - 0.73 * f)
+          const tip = x / Math.max(0.001, len)
+          const groove = pow(0.5 + 0.5 * cos((x - dist * 0.074) * (silver ? 61 : 79) + side + y), 3)
+          const edge = (silver ? 0.413 : 0.46) * (1 - tip ** 3) - (silver ? 0.13 : 0.22) * groove
+          alpha = v > 0 && v < 1 && (x < 0.037 || (y > 0.43 && x < len && dist < edge)) ? 1 : 0
+          vein = 0.91 * rib + 0.68 * exp(-dist * 16) + 0.18 * groove
+        }
       }
       if (p.shape === 'tulip') {
         // A shallow notch separates the two upper lobes. The lower pair
@@ -350,6 +396,15 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         const rim =
           0.941 + 0.024 * sin(13 * a + variant) - (profile.split ?? 0.3) * pow(split, 13) - 0.065 * split
         alpha = stem || (abs(a) < 1.47 && radius < rim) ? 1 : 0
+        if (profile.blade) {
+          // Split the outer folds at the pleats, with a second short
+          // notch along the midrib of each finger.
+          const segment = Math.round(phase / PI)
+          const tip = 0.924 + 0.029 * cos(4.7 * segment + variant) - 0.032 * abs(a)
+          const depth = (profile.split ?? 0.42) * (1 + 0.097 * cos(7.1 * segment))
+          const edge = tip - depth * pow(split, 9) - 0.056 * pow(split, 2) - 0.067 * exp(-split * 11)
+          alpha = stem || (abs(a) < 1.47 && radius < edge) ? 1 : 0
+        }
         vein = 0.57 * split + 0.34 * exp(-abs(sin(phase * 4)) * 7)
         t = 0.28 * split + 0.14 * radius
       }
@@ -404,6 +459,11 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
           ? 0.82 * pow(1 - f, form === 'strap' ? 0.34 : 0.63)
           : 0.91 * (1 - f) * (1 + f * 0.54)
         if (!sword && !profile.scales) outline *= 0.67 + 0.038 * ribs + 0.18 * sin(PI * f)
+        if (profile.blade === 'Monkey Puzzle') outline = 0.91 * pow(1 - f, 0.79) * (0.74 + 1.69 * f)
+        if (profile.blade === "Dragon's Blood Tree") outline = 0.831 * pow(1 - f ** 2.6, 0.64)
+        if (profile.blade === 'Joshua Tree') outline = 0.899 * pow(1 - f, 0.71) * (0.98 + 0.66 * f)
+        if (profile.blade === 'Cabbage Tree')
+          outline = 0.87 * pow(1 - f ** 2.2, 0.51) * (0.67 + 0.37 * sin(PI * f))
         if (teeth) outline += serration * 0.54
         alpha = v > 0 && v < 1 && x < outline ? 1 : 0
         vein = 0.54 * rib + 0.27 * exp(-abs(sin(x * 39 + 0.9 * f)) * 5)
@@ -415,6 +475,7 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       const flower = mixed && variant >= 2
       if (p.species === 'American Beech (Michigan)')
         vein = rib + 0.87 * exp(-abs(sin((f - 0.19 * x) * PI * 10)) * 11)
+      let pollen = 0
       if (form === 'cordate' || (!flower && p.shape === 'redbud')) {
         const a = Math.atan2(signed, (f - 0.24) * 1.27)
         const rad = Math.hypot(signed, (f - 0.24) * 1.27)
@@ -468,13 +529,29 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         const dy = (f - 0.54) * 2.19
         const rad = Math.hypot(signed, dy)
         const rim =
-          p.species === 'Surinam Cherry'
-            ? 0.86 + 0.046 * cos(f * 36)
-            : !extra && p.shape === 'apple'
-              ? 0.955 - 0.16 * exp(-x * 8) + 0.075 * sin(f * 6)
-              : 0.932
+          p.species === 'Indian Gooseberry'
+            ? 0.52 + 0.014 * cos(f * 22)
+            : p.species === 'Surinam Cherry'
+              ? 0.86 + 0.046 * cos(f * 36)
+              : !extra && p.shape === 'apple'
+                ? 0.955 - 0.16 * exp(-x * 8) + 0.075 * sin(f * 6)
+                : 0.932
         alpha = stem || (v > 0 && v < 1 && rad < rim) ? 1 : 0
         vein = 1.32 * sat(1 - rad * rad) + 0.22 * grain
+      } else if (gumFlowers && flower) {
+        // A cup and radiating, pollen-tipped stamens share the same
+        // silhouette as the individual filaments in the close-up mesh.
+        const y = (f - 0.27) * 1.92
+        const angle = Math.atan2(signed, y)
+        const radius = Math.hypot(signed, y)
+        const ray = Math.round(angle * 8)
+        const length = 1.14 - 0.21 * abs(angle) + 0.107 * sin(13 * ray + 1.43 * variant)
+        const offset = abs(angle * 8 - ray)
+        const cup = f > 0.055 && f < 0.31 && x < f * 0.9
+        pollen = abs(length - radius) < 0.048 && offset < 0.41 ? 0.69 : 0
+        const fan = abs(angle) < 1.49 && (pollen || (radius < length && offset < 0.5 - 0.29 * radius))
+        alpha = stem || cup || fan ? 1 : 0
+        vein = 0.39 + 0.32 * cos(50 * angle) + 0.18 * grain
       } else if (organ === 'wattle' && flower && p.species === 'Babul') {
         const radius = Math.hypot(signed, (f - 0.64) * 2.92)
         alpha = stem || (f > 0 && f < 1 && (x < 0.041 || radius < 0.79 + 0.2 * speck)) ? 1 : 0
@@ -495,8 +572,16 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
             ? 1
             : 0
         vein = 0.67 * exp(-abs(delta) * 16)
-      } else if (!extra && plume && flower && p.species === 'Coast Banksia') {
-        const edge = 0.77 + 0.09 * sin(f * 139 + variant) + 0.054 * grain
+      } else if (
+        !extra &&
+        plume &&
+        flower &&
+        (p.species === 'Coast Banksia' || p.species === 'Firewood Banksia')
+      ) {
+        const edge =
+          (p.species === 'Firewood Banksia' ? 0.93 - 0.34 * f * f : 0.77) +
+          0.09 * sin(f * 139 + variant) +
+          0.054 * grain
         alpha =
           stem || (f > 0.1 && f < 1 && x < edge * pow(sat(sin(((f - 0.1) * PI) / 0.9)), 0.16)) ? 1 : 0
         vein = 0.4 + 0.23 * cos(f * 163 + 3 * x) + 0.26 * (1 - x)
@@ -517,25 +602,31 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         flower &&
         organ === 'bloom' &&
         variant === 3 &&
-        (p.species === 'Japanese Pieris' || p.species === 'Brittlebush')
+        (shrubBloom === 'bells' || shrubBloom === 'lacecap' || p.species === 'Brittlebush')
       ) {
         alpha = v > 0 && v < 1 && x < 0.47 - 0.21 * f ? 1 : 0
         vein = rib
-      } else if (
-        flower &&
-        organ === 'bloom' &&
-        (p.species === 'Japanese Pieris' || p.species === 'Cape Honeysuckle')
-      ) {
-        const neck =
-          p.species === 'Japanese Pieris' ? 0.38 + 0.51 * pow(lobes, 0.67) : 0.26 + 0.62 * f ** 2
+      } else if (flower && organ === 'bloom' && (shrubBloom === 'bells' || shrubBloom === 'trumpets')) {
+        const neck = shrubBloom === 'bells' ? 0.38 + 0.51 * pow(lobes, 0.67) : 0.26 + 0.62 * f ** 2
         const lip = 0.048 * cos(signed * PI * 2.6 + variant)
         alpha = v > 0 && v < 0.955 + lip && x < neck ? 1 : 0
         vein = 0.39 * rib + 0.17 * cos(signed * 11)
+      } else if (flower && organ === 'bloom' && shrubBloom === 'pincushion') {
+        const rim = variant === 3 ? pow(lobes, 0.61) : 0.63 + 0.21 * lobes
+        alpha = v > 0 && v < 1 && x < rim ? 1 : 0
+        vein = rib * 0.6
+      } else if (flower && organ === 'bloom' && shrubBloom === 'forsythia') {
+        alpha = v > 0 && v < 1 && x < 0.82 * pow(lobes, 0.69) ? 1 : 0
+        vein = rib
       } else if (flower && organ === 'bloom' && p.species === 'Sickle Bush') {
         alpha = v > 0 && v < 1 && x < 0.68 * pow(lobes, 0.54) + 0.12 * speck ? 1 : 0
         vein = 0.43 * rib
-      } else if (flower && organ === 'bloom' && p.species === 'Magellan Fuchsia') {
-        const rim = variant === 2 ? 0.9 * pow(sin(PI * f), 0.78) : 0.92 * pow(sin(PI * f), 0.46)
+      } else if (flower && organ === 'bloom' && shrubBloom === 'pendant') {
+        const rim = funnel
+          ? 0.179 + 0.274 * f + 0.512 * f ** 4
+          : variant === 2
+            ? 0.9 * pow(sin(PI * f), 0.78)
+            : 0.92 * pow(sin(PI * f), 0.46)
         alpha = v > 0 && v < 1 && x < rim ? 1 : 0
         vein = 0.33 * rib
       } else if (flower && organ === 'bloom' && p.species === 'Buttonbush') {
@@ -546,6 +637,10 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
             ? 1
             : 0
         vein = 0.6 * rib
+      } else if (!extra && flower && p.species === 'Poinsettia' && organ === 'bloom') {
+        const breadth = pow(lobes, 0.761) * (1.15 - 0.41 * f) * (1 + 0.094 * sin(f * PI * 6))
+        alpha = stem || (v > 0 && v < 1 && x < breadth) ? 1 : 0
+        vein = exp(-x * 41) + 0.41 * exp(-abs(sin(f * 18 - x * 4)) * 8)
       } else if (flower && p.species === 'King Protea' && organ === 'bloom') {
         const core = variant === 3
         const rim = core ? 0.91 - 0.16 * f : 0.94 * pow(sin(PI * f), 0.7) * (1.3 - 0.72 * f)
@@ -689,6 +784,11 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       }
       if (p.species === 'Black Chokeberry' || p.species === 'Black Cherry') rough *= 0.63
       rust = freckles * 0.84
+      // Colour breaks unevenly between veins. Preserve the organ tiles.
+      const age =
+        season && !flower
+          ? smooth(sat(0.61 + mottle * 9 + (f - 0.65) * 0.67 + 0.38 * x - 1.65 * vein))
+          : 0
       for (let c = 0; c < 3; c++) {
         let colour = mix(tint[c], tip[c], t)
         if (p.shape === 'bloom' && flower)
@@ -698,6 +798,7 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
           if (berry) colour = tip[c] * (variant === 2 ? 0.85 : 1.12)
           if (profile.bracts && Math.hypot(signed, (f - 0.5) * 1.74) < 0.166)
             colour = [0.76, 0.72, 0.18][c]
+          if (shrubBloom === 'bracts' || shrubBloom === 'forsythia') colour = tip[c] * (0.85 + 0.28 * f)
           if (p.species === 'Sickle Bush') colour = variant === 3 ? [1, 0.73, 0.096][c] : tip[c]
           if (p.species === 'Kerda') colour = tip[c] * (0.88 + 0.42 * f)
           if (p.species === 'Aak') {
@@ -708,7 +809,7 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
               sat((radius - 0.38) * 3.4 + 0.87 * exp(-radius * 10)),
             )
           }
-          if (p.species === 'Japanese Pieris' && variant === 3) colour = tint[c]
+          if ((shrubBloom === 'bells' || shrubBloom === 'lacecap') && variant === 3) colour = tint[c]
           if (p.species === 'Brittlebush') {
             if (variant === 3) colour = tint[c]
             else if (Math.hypot(signed, (f - 0.5) * 1.74) < 0.235) colour = [0.66, 0.32, 0.042][c]
@@ -716,9 +817,19 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
           }
           if (p.species === 'Sage-leaved Rockrose' && Math.hypot(signed, (f - 0.5) * 1.74) < 0.22)
             colour = [0.98, 0.68, 0.075][c]
-          if (p.species === 'Cape Honeysuckle') colour = tip[c] * (0.75 + 0.39 * f)
-          if (p.species === 'Magellan Fuchsia' && variant === 3)
+          if (shrubBloom === 'trumpets') colour = tip[c] * (0.75 + 0.39 * f)
+          if (p.species === 'Andean Fuchsia') colour = tip[c] * (variant === 3 ? 0.67 : 1.1)
+          else if (funnel && shrubBloom === 'pendant')
+            colour = mix(
+              p.species === 'Red Angel’s Trumpet' ? [0.98, 0.745, 0.092][c] : tip[c] * 0.65,
+              tip[c],
+              smooth(sat(f * 1.65)),
+            )
+          else if (shrubBloom === 'pendant' && variant === 3)
             colour = mix(colour, [0.38, 0.045, 0.69][c], 0.91)
+          if (shrubBloom === 'pincushion')
+            colour = variant === 3 ? [1, 0.74, 0.14][c] : tip[c] * (0.76 + 0.35 * f)
+          if (p.species === 'Blushing Bride') colour = variant === 3 ? [0.65, 0.24, 0.28][c] : tip[c]
           if (p.species === 'King Protea' && variant === 3)
             colour = mix(colour, c === 0 ? 0.91 : c === 1 ? 0.89 : 1, 0.86)
           if (p.species === 'Mānuka')
@@ -726,9 +837,14 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         }
         if (plume && flower)
           colour = mix(colour, 1, (p.shape === 'silk' ? 0.75 : 0.27) * sat(1 - 1.53 * f))
-        if (extra && flower) colour = organTint[c]
+        if (extra && flower)
+          colour = pollen ? mix(organTint[c], [1, 0.78, 0.35][c], pollen) : organTint[c]
         if (!flower && profile.youth)
           colour = mix(colour, c === 2 ? 0.13 : c === 1 ? 0.71 : 0.67, profile.youth * 0.56)
+        if (season && !flower) {
+          const fade = c === 0 ? 0.91 + 0.12 * age : 1.19 - (c === 1 ? 0.46 : 0.61) * age
+          colour = mix(colour, parchment[c] * (0.93 + 0.17 * t + mottle) * fade, season)
+        }
         colour = mix(colour, c === 0 ? 0.47 : c === 1 ? 0.25 : 0.106, rust)
         albedo[i * 4 + c] = 255 * value * colour
       }

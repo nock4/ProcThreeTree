@@ -1,8 +1,12 @@
 # Colombia
 
-[Mountain forest](https://samg-coder.github.io/ProcThreeTree/?collection=colombia-forest&species=Quind%C3%ADo+Wax+Palm) · [Páramo](https://samg-coder.github.io/ProcThreeTree/?collection=colombia-paramo&species=Frailej%C3%B3n) · [All 52 plants](https://samg-coder.github.io/ProcThreeTree/?collection=colombia&species=Red+Mangrove)
+[Mountain forest](https://samg-coder.github.io/ProcThreeTree/?collection=colombia-forest&species=Quind%C3%ADo+Wax+Palm) · [Páramo](https://samg-coder.github.io/ProcThreeTree/?collection=colombia-paramo&species=Frailej%C3%B3n) · [All 194 plants](https://samg-coder.github.io/ProcThreeTree/?collection=colombia&species=Red+Mangrove)
 
-In **All categories → Regional palettes**, select a habitat to see its three models. Choose **Forest** and set the species limit to **3** to place them together. Open **Shape → Field references** on any of the six additions for a photo link and the features to check. **Colombia** includes plants from other habitats, such as the coastal Red Mangrove.
+For the eight newer models, see [Andean forest and tropical lowlands](countries.md#colombia). The full collection includes 194 plants. The **Native range · Kew** filter selects 193 of them.
+
+## Mountain forest and páramo
+
+In **All categories → Regional palettes**, choose the three mountain forest presets or the eight páramo presets. The latter include five species shared with the [Ecuador collection](ecuador.md). Choose **Forest** and set the species limit to **3** to place three models together. Open **Shape → Field references** on any of the six additions for a photo link and the features to check. **Colombia** includes plants from other habitats, such as the coastal Red Mangrove.
 
 Each image shows three separately framed procedural models. The heights are editable recipe settings in metres. The linked photographs guided the silhouettes, colours and branching. The photos are separate from the generated textures. The tables give triangle counts for the first mesh of each profile at the default seed.
 
@@ -38,7 +42,9 @@ The [field guide photographs on printed page 67](https://www.igac.gov.co/sites/d
 
 ## Country tags
 
-The six new presets occupy IDs 987–992. The 46 older presets below keep their IDs and recipes. The country tag refers to the botanical species’ native range. A cultivated variety can have a different origin.
+The original six presets occupy IDs 987–992. The 46 older presets below keep their IDs and recipes. Eight more models were added for Colombia, and Gumbo Limbo, Firebush and Tree Dahlia are also native here. The [Brazil additions](brazil.md) include another 41 species native to Colombia. [Black Speargrass](madagascar.md#grassland-and-margins) brings the country collection to 105.
+
+The **Native range · Kew** menu omits Páramo Grass because the checklist contains two different records under the name *Calamagrostis effusa*. The local sources above support keeping it in the Colombia and páramo collections.
 
 The audit matched existing botanical names to accepted species in [Kew’s World Checklist of Vascular Plants v16](https://kew.iro.bl.uk/entities/product/998399a0-4b87-4a93-8303-6abc8a2de281). It kept Colombian distribution records (area `CLM`) with the introduced, extinct and doubtful flags all clear. Three matches to different taxa with the same spelling were excluded. The list is limited to confirmed matches in this catalogue.
 
@@ -101,7 +107,7 @@ The audit matched existing botanical names to accepted species in [Kew’s World
 ```js
 import { findSpecies, planForest } from 'threejs-tree-gen'
 
-const country = findSpecies('colombia') // 52
+const country = findSpecies('colombia') // 104
 const forest = findSpecies(['colombia', 'mountain-forest']) // 3
 const paramo = findSpecies(['colombia', 'paramo']) // 3
 

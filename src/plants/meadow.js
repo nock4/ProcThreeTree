@@ -1,3 +1,4 @@
+import { countryGrasses } from './countries/index.js'
 import { Color, Vector3 } from 'three'
 import { surfaces, frame } from './surfaces.js'
 
@@ -12,6 +13,7 @@ function tuft(height, spread, leaf, tips, form, count, size, rise, arch, heads, 
   return { height, spread, leaf, tips, form, count, size, rise, arch, heads, panicle }
 }
 export const meadowGrasses = {
+  ...countryGrasses,
   'Blue Fescue': tuft(0.36, 0.74, '#769ba3', '#d8c898', 'fine', 740, 0.0054, 0.68, 0.067, 14, 0.193),
   'Mexican Feather Grass': tuft(
     0.78,
@@ -67,6 +69,14 @@ export function drawMeadow(batch, p, s, rng) {
     const a = i * turn + phase
     const outer = Math.sqrt((i + rng()) / blades)
     const foot = radial(a, spread * outer * (0.09 + 0.14 * rng()))
+    if (form === 'carpet') {
+      // Creeping stolons root at the nodes. Place leaf pairs along each
+      // runner, maintaining the same node spacing when density changes.
+      const bearing = (i % 9) * turn
+      const node = (Math.floor(i / 18) % 10) + 1
+      foot.copy(radial(bearing, node * 0.073 * spread))
+      if (i % 18 < 9) tube(radial(bearing, (node - 1) * 0.073 * spread), foot, 0.005, 0.004, leaf, 4)
+    }
     const age = outer ** (stiff ? 3.1 : 2.36)
     const reach = spread * (0.04 + outer ** 1.7 * (0.37 + 0.42 * rng()))
     const direction = radial(a + 0.63 * (rng() - 0.5))
@@ -95,7 +105,12 @@ export function drawMeadow(batch, p, s, rng) {
     const foot = radial(a, rng() * spread * 0.19)
     const length = s.panicle * (0.81 + 0.31 * rng())
     const lean = (stiff ? 0.34 : 0.58) * spread * (0.1 + 0.9 * Math.sqrt((i + 0.2) / heads))
-    const tall = form === 'silk' ? 0.61 + 0.39 * rng() - lean * 0.37 : 0.77 + 0.211 * rng()
+    const tall =
+      form === 'matRush'
+        ? 0.48 + 0.345 * rng()
+        : form === 'silk'
+          ? 0.61 + 0.39 * rng() - lean * 0.37
+          : 0.77 + 0.211 * rng()
     const c = seed.clone().multiplyScalar(variation())
     const stem = leaf.clone().lerp(c, form === 'cloud' ? 0.27 : 0.41)
     const nod = form === 'drooping'
@@ -111,6 +126,105 @@ export function drawMeadow(batch, p, s, rng) {
     const at = (t) => offset(base, axis, length * t)
     const radius = form === 'cloud' || form === 'silk' ? 0.0011 : 0.0023
     tube(foot, base, radius * 1.2, radius, stem, 4)
+    if (form === 'paspalum' || form === 'inflexa') {
+      // Rows of spikelets on separate racemes. The short bent spike
+      // of Echinolaena has a single row of pendant grains.
+      const single = form === 'inflexa'
+      const n = single ? 1 : p.species === 'Dallisgrass' ? 5 : p.species === 'Brownseed Paspalum' ? 6 : 9
+      if (!single) tube(base, at(1), 0.0021, 0.0008, stem, 4)
+      for (let k = 0; k < n; k++) {
+        const node = at(k / n)
+        const dir = single ? side : around(k * turn)
+        const tip = offset(node, dir, length * (single ? 0.88 : 0.53 - (0.17 * k) / n)).addScaledVector(
+          axis,
+          length * (single ? -0.23 : 0.35),
+        )
+        tube(node, tip, 0.0023, 0.0007, stem, 4)
+        for (let j = 0; j < 14; j++) {
+          const from = node.clone().lerp(tip, j / 14)
+          const grain = offset(from, dir, 0.008).addScaledVector(
+            axis,
+            single ? -0.027 : 0.012 * (j % 2 ? 1 : -1),
+          )
+          tube(from, grain, 0.0039, 0.0017, c, 4)
+        }
+      }
+      continue
+    }
+    if (form === 'carpet') {
+      for (const sign of [-1, 1]) {
+        const tip = offset(at(1), side, sign * 0.091)
+        tube(base, tip, 0.0024, 0.00087, stem, 4)
+        for (let j = 0; j < 15; j++) {
+          const n = base.clone().lerp(tip, j / 15)
+          const grain = offset(n, side, (j % 2 ? 1 : -1) * 0.008).addScaledVector(axis, 0.016)
+          tube(n, grain, 0.0039, 0.0016, c, 4)
+        }
+      }
+      continue
+    }
+    if (form === 'featherAwn') {
+      tube(base, at(1), 0.0023, 0.0008, c, 4)
+      const pale = c.clone().lerp(new Color('#fff7e8'), 0.64)
+      // Each awn coils back towards the ripe spike rather than sharing
+      // a flat plume with the rest of the stem.
+      for (let k = 0; k < 7; k++) {
+        const node = at(0.125 * k)
+        const ray = around(turn * k)
+        const root = offset(node, ray, 0.016).addScaledVector(axis, 0.056)
+        tube(node, root, 0.0039, 0.00094, c, 4)
+        let last = root
+        for (let j = 1; j <= 15; j++) {
+          const t = j / 15
+          const angle = 3 * Math.PI * t
+          const tip = offset(root, ray, 0.069 * t + 0.012 * Math.sin(angle))
+            .addScaledVector(axis, 0.099 * t * (1 - 1.4 * t) + 0.014 * (1 - Math.cos(angle)))
+            .addScaledVector(around(turn * k + Math.PI / 2), 0.009 * Math.sin(angle))
+          tube(last, tip, 0.00104 - 0.00058 * t, 0.00093 - 0.00058 * t, pale, 3)
+          last = tip
+        }
+      }
+      continue
+    }
+    if (form === 'matRush') {
+      // Small clusters at spaced nodes, each subtended by a pointed bract.
+      tube(base, at(1), 0.0034, 0.0012, stem, 5)
+      for (let j = 0; j < 7; j++) {
+        const node = at(j / 7)
+        const bearing = j * turn + a
+        const bract = offset(node, around(bearing), 0.023).addScaledVector(axis, 0.058)
+        tube(node, bract, 0.0047, 0.00025, stem, 4)
+        for (let k = 0; k < 8; k++) {
+          const end = offset(node, around(bearing + k * turn), 0.009 + 0.009 * rng())
+          end.addScaledVector(axis, 0.009 + 0.017 * rng())
+          tube(node, end, 0.0042, 0.0029, c, 5)
+        }
+      }
+      continue
+    }
+    if (form === 'bluestem') {
+      // Short, separated racemes along a rust-coloured upright culm.
+      const pale = c.clone().lerp(new Color('#ffefd8'), 0.62)
+      tube(base, at(1), 0.0019, 0.00067, c, 4)
+      for (let j = 0; j < 6; j++) {
+        const node = at(0.156 * j),
+          ray = around(turn * j)
+        const tip = offset(node, ray, 0.023).addScaledVector(axis, 0.081)
+        tube(node, tip, 0.0022, 0.00042, c, 4)
+        for (let h = 0; h < 9; h++) {
+          const root = node.clone().lerp(tip, h / 10)
+          tube(
+            root,
+            offset(root, around(h * turn), 0.0073).addScaledVector(axis, 0.023),
+            0.00116,
+            0.00027,
+            pale,
+            3,
+          )
+        }
+      }
+      continue
+    }
     if (nod) {
       // Drooping panicle with long awns hanging below individual spikelets.
       const curve = (t) =>

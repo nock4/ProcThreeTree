@@ -1,5 +1,6 @@
 import { woodyLeaves } from './plants/woody.js'
 const fruitProfiles = {
+  'Indian Gooseberry': ['gooseberry', 0.19, 0.178],
   'Surinam Cherry': ['ribbed', 0.425, 0.343],
   'American Persimmon': ['persimmon', 0.389, 0.371],
   'Pear Tree': ['pear', 0.303, 0.423],
@@ -13,6 +14,7 @@ const fruitProfiles = {
 import { Color } from 'three'
 import { frame } from './plants/surfaces.js'
 import { fruitShape } from './plants/catalog.js'
+import { gumBlossom } from './plants/australian-trees.js'
 
 const { PI, sin, cos } = Math
 const shift = (a, b, l) => a.clone().addScaledVector(b, l)
@@ -65,6 +67,44 @@ export function treeBloom(
       // Small adjoining floret groups read as one broad, nearly level cyme.
       bead(q, dir, size, size * (choke ? 1 : elder ? 0.62 : 0.85), colour, compact ? (choke ? 6 : 4) : 7, compact ? (choke ? 3 : 2) : 4)
     }
+    return
+  }
+  if (gumBlossom(p)) {
+    const cup = shift(start, dir, len * 0.064)
+    bead(cup, dir, len * 0.136, len * 0.14, colour, compact ? 5 : 9, 4)
+    const count = compact ? 12 : 52
+    for (let i = 0; i < count; i++) {
+      const t = Math.sqrt((i + 0.5) / count)
+      const radial = around(phase + i * turn)
+      const foot = shift(cup, radial, len * 0.096 * t)
+      const tip = shift(cup, radial, len * 0.47 * t).addScaledVector(
+        dir,
+        len * (0.63 - 0.42 * t ** 2 + 0.052 * sin(5 * i)),
+      )
+      tube(foot, tip, len * (compact ? 0.023 : 0.011), len * 0.008, colour, 3)
+      bead(tip, dir, len * 0.019, len * 0.026, pollen, compact ? 3 : 5, 3)
+    }
+    return
+  }
+  if (form === 'bloom' && p.species === 'Flame of the Forest') {
+    const keel = around(phase)
+    const calyx = shift(start, dir, len * 0.098)
+    bead(calyx, dir, len * 0.132, len * 0.16, new Color('#532c24'), 6, 3)
+    // The strongly curved keel stands above the two shorter wing petals.
+    for (const sign of [-1, 1]) {
+      const wing = around(phase + sign * 1.26)
+      blade(calyx, dir, wing, len * 0.273, len * 0.183, len * 0.449, len * 0.143, colour, {
+        rows: compact ? 3 : 7,
+        cols: compact ? 2 : 4,
+        fold: 0.62,
+      })
+    }
+    blade(calyx, dir, keel, len * 0.443, len * 0.156, len * 0.692, len * 0.243, colour, {
+      rows: compact ? 5 : 11,
+      cols: compact ? 3 : 6,
+      fold: 0.94,
+      flare: -0.45,
+    })
     return
   }
   if (form === 'cone') {
@@ -124,17 +164,63 @@ export function treeBloom(
       )
     return
   }
-  if (form === 'brush' && p.species === 'Coast Banksia') {
+  if (form === 'brush' && (p.species === 'Coast Banksia' || p.species === 'Firewood Banksia')) {
+    const firewood = p.species === 'Firewood Banksia'
+    const style = firewood ? colour.clone().lerp(new Color('#ffe1cf'), 0.77) : colour
     const end = shift(base, dir, len * 0.96)
     tube(start, end, len * 0.109, len * 0.094, colour, 9)
     for (let i = 0; i < 66; i++) {
       const t = (i + 0.5) / 66
       const foot = shift(start, dir, len * 0.74 * t)
       const ray = around(phase + i * turn)
-      const tip = shift(foot, ray, len * (0.22 + 0.024 * sin(i * 19))).addScaledVector(dir, len * 0.057)
+      const tip = shift(
+        foot,
+        ray,
+        len * ((firewood ? 0.25 - 0.102 * t * t : 0.22) + 0.024 * sin(i * 19)),
+      ).addScaledVector(dir, len * 0.057)
       tube(foot, tip, len * 0.037, len * 0.019, colour, 4)
-      bead(tip, ray, len * 0.024, len * 0.033, colour, 4, 2)
+      bead(tip, ray, len * 0.024, len * 0.033, style, 4, 2)
     }
+    return
+  }
+  if (form === 'brush' && p.species === 'Chinese Fringetree') {
+    for (let j = 0; j < 5; j++) {
+      const root = shift(start, around(phase + j * turn), len * 0.235).addScaledVector(
+        dir,
+        len * (0.25 + j * 0.055),
+      )
+      tube(start, root, len * 0.014, len * 0.009, green, 4)
+      for (let k = 0; k < 4; k++)
+        blade(
+          root,
+          dir,
+          around(phase + j * turn + (k * PI) / 2),
+          len * 0.364,
+          len * 0.041,
+          len * 0.215,
+          len * 0.094,
+          colour,
+          { rows: 5, cols: 2 },
+        )
+    }
+    return
+  }
+  if (form === 'raceme' && p.species === 'Chinese Wingnut') {
+    const seed = shift(start, dir, len * 0.24)
+    tube(start, seed, len * 0.021, len * 0.017, green, 4)
+    bead(seed, dir, len * 0.167, len * 0.171, colour, 6, 3)
+    for (let k = 0; k < 2; k++)
+      blade(
+        seed,
+        dir,
+        around(phase + k * PI),
+        len * 0.491,
+        len * 0.199,
+        len * 0.183,
+        -len * 0.095,
+        colour,
+        { rows: 4, cols: 3 },
+      )
     return
   }
   if (form === 'brush' || form === 'silk') {
@@ -234,8 +320,13 @@ export function treeBloom(
   const magnolia = form === 'magnolia',
     pea = form === 'raceme' || form === 'redbud' || p.species === 'Desert Ironwood'
   const trumpet =
-    ['Golden Trumpet Tree', 'Jacaranda', 'Illawarra Flame Tree'].includes(p.species) ||
-    form === 'rhododendron'
+    [
+      'Golden Trumpet Tree',
+      'Handroanthus chrysanthus',
+      'Pink Trumpet Tree',
+      'Jacaranda',
+      'Illawarra Flame Tree',
+    ].includes(p.species) || form === 'rhododendron'
   const fire = form === 'firebush'
   const throat = fire ? 0.5 : trumpet ? 0.36 : 0
   const hub = shift(start, dir, len * throat)

@@ -21,10 +21,10 @@ import { partKey } from '../editor/parts.js'
 
 test('plant types combine with regions, traits and compatible variants', () => {
   for (const [kind, count] of Object.entries({
-    tree: 512,
-    shrub: 110,
-    grass: 63,
-    flower: 96,
+    tree: 688,
+    shrub: 186,
+    grass: 97,
+    flower: 130,
     crop: 32,
     fern: 19,
   })) {
@@ -151,8 +151,8 @@ test('habitat filters cover all growth forms and preserve thumbnail order', () =
         ...(['boreal', 'wetland'].includes(tag) ? ['berry'] : []),
         ...(['tropical', 'wetland', 'south-america'].includes(tag) ? ['marsh'] : []),
         ...(['tropical', 'rainforest', 'south-america'].includes(tag) ? ['epiphyte'] : []),
-        ...(tag === 'alpine' ? ['succulent'] : []),
-        ...(tag === 'south-america' ? ['cactus'] : []),
+        ...(['alpine', 'south-america'].includes(tag) ? ['succulent'] : []),
+        ...(tag === 'south-america' ? ['cactus', 'scrub'] : []),
         ...(tag === 'south-america' ? ['crop'] : []),
         ...(['wetland', 'tropical', 'rainforest', 'south-america'].includes(tag) ? ['fern'] : []),
       ]),
@@ -178,9 +178,10 @@ test('cutout edges retain colour outside the alpha silhouette', () => {
 test('understorey regions mix three plant types in a seeded forest without shifting existing IDs', () => {
   assert.equal(speciesCatalog[170].name, 'Rubber Tree')
   const additions = speciesCatalog.slice(171, 186)
-  const names = additions.map((s) => s.name)
   const regions = ['uk', 'mediterranean', 'california', 'japan', 'south-africa']
-  for (const region of regions) {
+  for (const [i, region] of regions.entries()) {
+    // An original trio can now overlap another country, e.g. Wood Millet in Japan.
+    const names = additions.slice(i * 3, i * 3 + 3).map((s) => s.name)
     const matches = findSpecies(region).filter((item) => names.includes(item.name))
     assert.deepEqual(
       matches.map((s) => s.kind),

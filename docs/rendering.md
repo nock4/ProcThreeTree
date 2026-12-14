@@ -53,10 +53,13 @@ scene.add(tree)
 
 | Export | Use |
 | --- | --- |
-| `assetCatalog`, `findAssets(query)` | All 993 presets, including ISO timestamps `createdAt` and `updatedAt`. Sort by `created`, `created-desc`, `updated` or `updated-desc`. |
+| `assetCatalog`, `findAssets(query)` | All 1,441 presets, including ISO timestamps `createdAt` and `updatedAt`. Sort by `created`, `created-desc`, `updated` or `updated-desc`. |
 | `sceneryCatalog` | 54 scenery records, including wood, fungi, landscaping, lichens, shoreline and reef models. Use `findAssets` to include these in searches. |
 | `rockCatalog`, `findRocks(query)`, `createRock(input)` | [Rock metadata, filters and generation](rocks.md). |
-| `speciesCatalog` | All 914 plant records with name, botanical name, kind, isTree, variants, type, regions, habitats, traits, preset height in metres, leaf shape, bark type and tags. |
+| `speciesCatalog` | All 1,362 plant records with name, botanical name, kind, isTree, variants, type, regions, habitats, traits, preset height in metres, leaf shape, bark type and tags. |
+| `madagascarCollections` | [Native baobabs and plants with native records only in Madagascar](madagascar.md#range-data). |
+| `brazilBiomes`, `brazilSource(botanicalName)` | [Six overlapping Brazil biome filters and national flora records](brazil.md). |
+| `countryCatalog`, `nativeCountries(botanicalName)`, `countrySource(botanicalName)` | [Country targets, all plants, native subset and Kew links](countries.md). |
 | `speciesTags`, `tagGroups` | All available tag strings and their groups for a custom selector. |
 | `findSpecies(query)` | Filter and sort metadata without generating any geometry or maps. A single string or an array is shorthand for required tags. |
 | `createTreeByTag(query, options)` | Build one tree. The seed selects a species and sets the tree seed. The default selection seed is zero. |
@@ -289,6 +292,7 @@ Use Chromium on PATH or set the `CHROME` environment variable to its executable.
 | `npm run test:gpu` | PBR channel export, mesh and impostor comparison, depth, lighting, LOD, instancing, seven atlas methods and bundle round trips |
 | `npm run build` then `npm run test:trace` | WebGL2 path tracing, sky and ground changes, HDR import, pause, PNG and species switching |
 | `npm run build` then `npm run test:editor` | Desktop workspace, mobile drawers, library sorting, rapid edits, exports and impostor baking |
+| `npm run build` then `npm run test:sprites` | Desktop and mobile sprite previews, RPG Maker sheets, wind loops, lighting maps, directional strips and frame sequences |
 | `npm run build` then `npm run test:forest` | Forest filters, model reuse, meshlet ZIP, recipe loading, theme and Mobile preview |
 | `npm run build` then `npm run test:exports` | Round-trip mesh exports and whole-plant geometry. Run `test:formats` or one of `test:models-1`, `test:models-2` and `test:models-3` to repeat a single browser job. |
 | `npm run build` then `npm run test:bridge` | Four local editor channels, Studio downloads and binary transfers |

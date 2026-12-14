@@ -53,7 +53,7 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
       return { recipe, yaw: p.yaw, scale: scale - taper,
         x: radius * Math.cos(angle), z: radius * Math.sin(angle) * (colony ? .83 : 1.19) }
     }
-    if (species === 'Little Bluestem') {
+    if (species === 'Little Bluestem (Michigan)') {
       recipe.arching = true
       recipe.leaf = ['#627863', '#637c70', '#6f8474', '#6d806a'][Math.floor(rng() * 4)]
       recipe.density = .84 + .22 * rng()
@@ -95,18 +95,18 @@ function wetMatrix() {
 // Overlap independent strata instead of laying out a grid of species blocks.
 export function community(site) {
   if (site === 'prairie') return [
-    ...drift([1005, 1006, 1037], 206, 82431, .33, .28).map(p => ({ ...p, scale: p.scale * (.73 + .31 * random(p.recipe.seed + 73)()) })),
-    ...drift([1030, 997, 1018, 1022, 1021, 1029, 994], 48, 45192, .61),
+    ...drift([1453, 1454, 1485], 206, 82431, .33, .28).map(p => ({ ...p, scale: p.scale * (.73 + .31 * random(p.recipe.seed + 73)()) })),
+    ...drift([1478, 1445, 1466, 1470, 1469, 1477, 1442], 48, 45192, .61),
   ]
   if (site === 'wet') return [
     ...wetMatrix(),
-    ...drift([999, 1024, 1034, 995, 1004, 1033, 1045], 55, 51846, .58).map(p =>
+    ...drift([1447, 1472, 1482, 1443, 1452, 1481, 1493], 55, 51846, .58).map(p =>
       p.recipe.species === 'Blue Flag Iris' ? { ...p, z: 2.95 + .38 * p.z } : p),
   ]
   if (site === 'wood') return [
-    ...drift([1007, 1042, 1045, 1047], 242, 79614, .25),
-    ...drift([1041, 1040, 1038, 1002, 1039], 60, 23751, .49),
-    ...drift([1015, 1016, 1017], 3, 21362, 12).map(p => ({ ...p, z: p.z - 14 })),
+    ...drift([1455, 1490, 1493, 1495], 242, 79614, .25),
+    ...drift([1489, 1488, 1486, 1450, 1487], 60, 23751, .49),
+    ...drift([1463, 1464, 1465], 3, 21362, 12).map(p => ({ ...p, z: p.z - 14 })),
   ]
   throw RangeError('Unknown Michigan community')
 }

@@ -1,5 +1,7 @@
 # Field references
 
+The [country guide](countries.md) pairs each new preset with a photographic reference, a feature to check and its native range record. The country tags describe distribution. Model dimensions remain editable estimates.
+
 **Shape → Field references** measures the current model. Edit a model first to see the unedited preset alongside it. Both use the same species, seed, detail, texture resolution, camera, scale and light. Drag to orbit the pair and scroll to zoom. Close the panel to continue editing. Inspection leaves the model and undo history unchanged.
 
 For example, choose English Oak and change the trunk radius. Compare the two diameters at 1.3 m above ground. The radius control describes the base of the trunk. Use **JSON** to save both recipes, measured dimensions, sample sizes, limitations and source links.
@@ -11,10 +13,10 @@ Use the category menu to filter the catalogue. The field data is bundled with th
 | Filter | Assets in this edition | Interpretation |
 | --- | ---: | --- |
 | Exact taxon | 741 | A scientific name matches a dataset or a horticultural entry. This can provide habitat or wood data alone. |
-| Other references | 52 | Crop management, a geological size class, a specific structure or a [field photo](colombia.md) provides context. |
-| No reference yet | 200 | The panel shows mesh measurements only. |
+| Other references | 58 | Crop management, a geological size class, a specific structure or a [field photo](colombia.md) provides context. |
+| No reference yet | 194 | The panel shows mesh measurements only. |
 
-Compare the [82 broadleaf presets](broadleaf-comparisons.md) and [32 earlier revisions](plant-comparisons.md) with their previous versions. Open the species in Studio and expand **Shape → Field references** for a photo link and a feature to inspect.
+Compare the [23 palms, conifers, tree ferns and other trees](evergreen-comparisons.md), [82 broadleaf presets](broadleaf-comparisons.md) and [32 earlier revisions](plant-comparisons.md) with their previous versions. Open the species in Studio and expand **Shape → Field references** for a photo link and a feature to inspect.
 
 A name match can cover different cultivars, ages, climates and stand densities. The reference interval helps assess the scale of a design. The editor never fits geometry to these data.
 

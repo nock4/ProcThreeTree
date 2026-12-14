@@ -1,7 +1,10 @@
+import { evergreenPresets } from './plants/evergreens.js'
 import { broadleaves } from './plants/broadleaves.js'
+import { australianDefaults } from './plants/australian-trees.js'
 import { arboretumPresets } from './plants/arboretum.js'
 import {
   bladeDefaults,
+  barkKeys,
   designerDefaults,
   designerOptions,
   designerLimits,
@@ -11,12 +14,15 @@ import {
 import { finish } from './plants/finishes.js'
 import { specimenPresets } from './plants/specimens.js'
 import { naturePresets, isNature, natureLimits, natureRecipe } from './nature/catalog.js'
+import { countryNature } from './plants/countries/index.js'
 import { isRock, rockRules, rockLimits } from './rocks/catalog.js'
+import { epiphyteSettings } from './epiphyte-settings.js'
 import { growthSettings } from './growth-settings.js'
 import {
   bushPresets,
   kutchPresets,
   colombiaPresets,
+  countryPresets,
   michiganPresets,
   plantPresets,
   plantKind,
@@ -38,6 +44,7 @@ const base = {
   radius: 0.36,
   bend: 0.46,
   flare: 0.65,
+  surfaceRoots: 0,
   branches: 17,
   start: 0.27,
   spread: 0.51,
@@ -63,6 +70,8 @@ const base = {
 }
 // Nature meshes in regional additions retain their place in release order.
 const { Thor, Frailejón, 'Páramo Bamboo': paramoBamboo, ...originalNaturePresets } = naturePresets
+// These entries are interleaved with the trees in append-only country order.
+for (const { name } of countryNature) delete originalNaturePresets[name]
 export const presets = {
   'English Oak': {
     bark: '#796955',
@@ -2235,6 +2244,7 @@ export const presets = {
   ...colombiaPresets,
   Frailejón,
   'Páramo Bamboo': paramoBamboo,
+  ...countryPresets,
   ...michiganPresets,
 }
 const sources = []
@@ -2247,6 +2257,8 @@ for (const [name, p] of Object.entries(presets)) {
     ...specimenPresets[name],
     ...arboretumPresets[name],
     ...broadleaves[name]?.defaults,
+    ...evergreenPresets[name],
+    ...australianDefaults[name],
   }
 }
 export const limits = {
@@ -2266,6 +2278,7 @@ export const limits = {
   radius: [0.08, 0.9],
   bend: [0, 1],
   flare: [0, 1.5],
+  surfaceRoots: [0, 1],
   branches: [5, 56],
   start: [0.04, 0.65],
   spread: [0.08, 0.8],
@@ -2324,6 +2337,7 @@ export const options = {
   ],
   ...designerOptions,
   leafSource: ['native', ...sources.sort()],
+  barkSource: ['native', ...sources],
   habit: plantVariants.tree,
   resolution: [128, 256, 512, 1024, 2048],
   barkResolution: [0, 256, 512, 1024, 2048],
@@ -2341,6 +2355,11 @@ export function plantLimits(species, key) {
 // Two-needle Pinyon is a Pinus listed without "Pine" in its common name.
 export const pinePreset = (species) => species.endsWith(' Pine') || species === 'Two-needle Pinyon'
 
+export function barkPreset(species, barkSource) {
+  const donor = rules({ species: barkSource === 'native' ? species : barkSource })
+  return { barkSource, ...Object.fromEntries(barkKeys.map((k) => [k, donor[k]])) }
+}
+
 export function rules(input = {}) {
   if (isNature(input.species)) return natureRecipe(input, options)
   if (isRock(input.species)) return rockRules(input, options)
@@ -2351,6 +2370,8 @@ export function rules(input = {}) {
   // Depth-writing alpha cutout is the default. Explicit values below one
   // still select blended foliage in the viewer and glTF exports.
   if (woody && (!plantKind[species] || pinePreset(species))) r.leafOpacity = 1
+  if (woody && sources.includes(input.barkSource))
+    Object.assign(r, barkPreset(species, input.barkSource))
   // A sparse leafSource recipe gets the same blade as the inspector's source picker.
   if (woody && input.leafSource && sources.includes(input.leafSource)) {
     const donor = presets[input.leafSource]
@@ -2380,7 +2401,7 @@ export function rules(input = {}) {
     else throw Error('Invalid ' + key)
   }
   if (species === 'Mayapple' && input.sterile === true) r.sterile = true
-  if (species === 'Little Bluestem' && input.arching === true) r.arching = true
+  if (species === 'Little Bluestem (Michigan)' && input.arching === true) r.arching = true
   if (woody && r.leafSource !== 'native') r.shape = presets[r.leafSource].shape ?? 'oak'
   // Full recipes saved by v2.4 used a single surface roughness, with a
   // remapping for the foliage. Sparse inputs keep the new independent defaults.
@@ -2395,6 +2416,8 @@ export function rules(input = {}) {
   ) {
     r.leafRoughness = 0.31 + 0.29 * r.roughness
   }
+  if (!plantKind[species] && input.epiphytes != null && input.epiphytes !== false)
+    r.epiphytes = epiphyteSettings(input.epiphytes)
   if (!plantKind[species] && input.growth != null && input.growth !== false)
     r.growth = growthSettings(input.growth)
   if (input.leafImages === true && nativeLeaf(r)) r.leafImages = true

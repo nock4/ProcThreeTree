@@ -8,13 +8,17 @@ Choose **Shape → Mesh detail → Close-up · 3D** for full geometry. The edito
 
 ![Full Apple Tree and Yellow Flag Iris patch in the editor with inspection off](specimens.webp)
 
+## Sprites and animation sheets
+
+Use **Export → Sprite & sheet** for the complete plant on transparent pixels. **Viewport** captures the current inspection view. The [sprite guide](sprites.md) covers the engine presets, resize filters, pixel art palettes, animation timing and optional lighting channels.
+
 ## Misc
 
 Open **Export → Misc** for **Leaf transforms** (JSON), **BlenderCLI** (.ptt), **USD package** (.usdz), **Vertex colours** (.ply) and **Triangle mesh** (.stl). **Leaf transforms** lists each leaf or shoot on each mesh LOD of the current tree. [Use the IDs in Three.js or draw and import your own blades](custom-leaves.md).
 
 ## Skeletal mesh
 
-Choose [**Export → Skeletal mesh**](https://samg-coder.github.io/ProcThreeTree/?view=rig&species=English+Oak&profile=game&v=2.7.0) for a tree or flexible plant. Inspect the joints, try pushing a branch and download a skinned GLB or glTF. Include a wind loop for ordinary animation playback or drive the bones in your engine. [Set up GPU instancing and contact in Three.js](skinning.md).
+Choose [**Export → Skeletal mesh**](https://samg-coder.github.io/ProcThreeTree/?view=rig&species=English+Oak&profile=game&v=2.12.1) for a tree or flexible plant. Inspect the joints, try pushing a branch and download a skinned GLB or glTF. Include a wind loop for ordinary animation playback or drive the bones in your engine. [Set up GPU instancing and contact in Three.js](skinning.md).
 
 ## Roblox Studio
 
@@ -63,4 +67,4 @@ Overlap measures the intersection of nontransparent pixels divided by their unio
 
 ## Reproduce the checks
 
-Run `npm run test:exports` with Chromium available as `chromium` or set `CHROME` to its executable. The first check reopens the mesh formats, compares triangle counts, silhouette coverage and RGB differences, and writes the comparison frames to `dist/test/check*.png`. The second reopens GLBs for all 58 wildflowers, the original two fruit trees, Cherry Bloom, Golden Wattle, both dogwoods, Coast Banksia, the crops, ferns, original rocks, nature presets, formations, arboretum, bushes and the [Kutch](kutch.md) and [Colombia](colombia.md) additions. The editor smoke test separately checks the downloaded GLB while inspecting a shoot or bloom.
+Run `npm run test:exports` with Chromium available as `chromium` or set `CHROME` to its executable. The first check reopens the mesh formats, compares triangle counts, silhouette coverage and RGB differences, and writes the comparison frames to `dist/test/check*.png`. The second reopens GLBs for all 92 wildflowers, the original two fruit trees, Cherry Bloom, Golden Wattle, both dogwoods, Coast Banksia, the crops, ferns, original rocks, nature presets, formations, arboretum, bushes and the [Kutch](kutch.md), [Colombia](colombia.md) and [country collection](countries.md) additions. The editor smoke test separately checks the downloaded GLB while inspecting a shoot or bloom.

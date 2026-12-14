@@ -1,3 +1,126 @@
+# TreeGen Studio 2.12.1
+
+[Download the 2D projects](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.1/TreeGen-2D-projects.zip) · [Setup instructions](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.12.1/examples/sprites/README.md) · [Sprite guide](https://samg-coder.github.io/ProcThreeTree/docs/#sprites) · [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.1/TreeGen.zip)
+
+## Sprite projects and import settings
+
+The new ZIP includes three River Red Gum projects and a sample English Oak map for RPG Maker MZ. The images come from the [v2.12.0 export examples](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/TreeGen-2D-examples.zip). Playback was tested on Windows in all four editors.
+
+- **GameMaker LTS 2026.1.1.34** split the PNG strip into 16 frames. All 1,048,576 pixels matched the source, including alpha. The project sets 8 fps and a custom origin of (149, 213). Press Space to compare the imported asset with the strip loaded at runtime.
+- **GDevelop 5.6.289** and **Construct 3 Free** preview a still tree next to a two-second wind and rain loop. All 16 numbered frames in both projects match the exported PNGs.
+- **RPG Maker MZ 1.10.0** displayed three 144 × 192 poses without moving the event anchors. Use the supplied map in a new blank project. For existing games, copy only the character PNG.
+
+New exports include clearer instructions for slicing, pivot placement, frame timing and MZ playtesting in `IMPORT.txt`.
+
+[Changes since 2.12.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.12.0...v2.12.1) · [SHA-256 checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.1/SHA256SUMS)
+
+# TreeGen Studio 2.12.0
+
+[Open the sprite exporter](https://samg-coder.github.io/ProcThreeTree/?view=sprites&species=English+Oak&seed=42) · [Animated guide](https://samg-coder.github.io/ProcThreeTree/docs/#sprites) · [Offline Studio](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/TreeGen-Engines.zip)
+
+## 2D sprites and animation sheets
+
+Select an individual model and open **Export → Sprite & sheet**. Export a transparent PNG, a wind loop or a series of camera directions. The camera scale and planting point stay fixed between frames.
+
+- Combine wind with season, environment and damage effects. Include or hide particles. Preview playback, scrub frames or inspect the complete sheet.
+- Choose Studio, pixel art, cel shading or ink print. Pixel art supports a shared palette, dithering, outlines and adjustable pixel blocks.
+- Set width and height independently from 16 to 2048 pixels per frame. Choose Nearest, Area, Bilinear, Bicubic or Lanczos 3. Pack up to 64 frames as a grid or strip.
+- Export a ZIP for the recipe, frame rectangles, timing and pivot. Optional maps include albedo, normals, front and back depth, ambient occlusion, leaf coverage and roughness.
+
+[View the export panel](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.12.0/docs/screens/sprites.png) · [Import instructions](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.12.0/docs/sprites.md)
+
+## Engine examples
+
+[Download the 2D examples](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/TreeGen-2D-examples.zip) and open **TreeGen-Sprite-Preview.html** to compare four animated styles and five resize filters offline. Each engine folder includes import instructions.
+
+- **RPG Maker MV / MZ** exports one map object with three poses and four matching rows. Keep the filename prefix and enable Stepping and Direction Fix.
+- **Godot 4** includes an AnimatedSprite2D scene. **Unity 6** includes importer metadata for pre-sliced frames. Keep the original GUID when updating an existing asset.
+- **GameMaker** uses a horizontal strip. **Phaser 3 / PixiJS** use a JSON atlas. **Construct / GDevelop** use numbered PNG frames.
+
+Import checks covered Godot 4.8, Unity 6000.6.7f1, Phaser 3.90 and PixiJS 8.23. RPG Maker MV checks used CoreScript's image classification, slicing and stepping functions. For MZ, GameMaker, Construct and GDevelop, validation covered the file format or image data only.
+
+[Changes since 2.11.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.11.0...v2.12.0) · [Build checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/SHA256SUMS) · [2D examples checksum](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.12.0/TreeGen-2D-examples.zip.sha256)
+
+# TreeGen Studio 2.11.0
+
+[Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Offline editor](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.11.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.11.0/TreeGen-Engines.zip) · [Illustrated guide](https://samg-coder.github.io/ProcThreeTree/docs/#roots)
+
+## Australian trees
+
+- Revised 67 presets, including 48 eucalypts. Compare the low stems of [Red Mallee](https://samg-coder.github.io/ProcThreeTree/?species=Red+Mallee), the spreading forks of [River Red Gum](https://samg-coder.github.io/ProcThreeTree/?species=River+Red+Gum) and the clear trunk of [Mountain Ash Eucalypt](https://samg-coder.github.io/ProcThreeTree/?species=Mountain+Ash+Eucalypt).
+- Updated shedding bark patterns, leaf orientation and flower placement. Red Flowering Gum and Coral Gum now have individual stamens in close-up meshes.
+- The revised presets use the existing catalogue IDs. Regenerating an older recipe with the same seed can produce a different silhouette.
+
+[Compare six trees before and after](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.11.0/docs/screens/australian-trees.png)
+
+## Surface roots
+
+- Open [Moreton Bay Fig](https://samg-coder.github.io/ProcThreeTree/?species=Moreton+Bay+Fig&view=roots&surfaceRoots=0.84) and use **Shape → Roots**. Adjust **Root flare** and **Surface roots** separately. **Inspect roots** frames the generated spread.
+- Compact and exposed roots now share the same ground-level base across 628 tree presets. Adjusting root spread preserves the branches, foliage and attached plants. Specialised root systems retain their own geometry.
+- Reduced meshes retain the point where each exposed root forks. Roots stay pinned in the wind rig. The generator assumes flat ground at Y = 0.
+
+[Compare root geometry](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.11.0/docs/screens/surface-roots.png) · [Changes since 2.10.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.10.0...v2.11.0) · [Archive checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.11.0/SHA256SUMS)
+
+# TreeGen Studio 2.10.0
+
+[Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Offline editor](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.10.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.10.0/TreeGen-Engines.zip) · [Tutorial](https://samg-coder.github.io/ProcThreeTree/docs/#describe)
+
+## Describe a tree
+
+In **Asset library → Describe a tree**, enter “A 12 m English Oak with Silver Birch bark and Japanese Maple leaves, seed 42”. Review the sources before generating. Edit the result, save the JSON recipe or export the mesh.
+
+- The English model recognises tree parts and predicts shape and material settings. It runs in JavaScript on the CPU. The 654,694-byte weights are embedded in the editor, including the offline build.
+- Combine named sources or describe a silhouette and colours. Try “a volcanic tree with a mushroom shaped crown”. TreeGen builds the geometry and texture maps locally.
+- **Bark source** now carries species-specific patterns and relief independently of the host tree. The inspector shows both bark and foliage sources for mixed trees.
+
+## Training and licences
+
+The [training pipeline](https://github.com/SamG-Coder/ProcThreeTree/tree/v2.10.0/scripts/tree-prompt) uses 216,000 generated English examples. TreeGen code uses the [MIT licence](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.10.0/LICENSE). The modified Google BERT-Tiny weights use [Apache 2.0](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.10.0/editor/tree-prompt/LICENSE-2.0.txt). Both editor archives include the [model notice](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.10.0/editor/tree-prompt/NOTICE.md).
+
+[Changes since 2.9.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.9.0...v2.10.0) · [Archive checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.10.0/SHA256SUMS)
+
+# TreeGen Studio 2.9.0
+
+[Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Offline editor](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.9.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.9.0/TreeGen-Engines.zip) · [Plugin downloads and tutorials](https://samg-coder.github.io/ProcThreeTree/docs/#downloads)
+
+## Asset library and editor
+
+- Search, sorting and favourites reuse the existing cards and statistics across 1,441 assets. Studio loads thumbnails as they approach the visible area.
+- On small screens, remove individual filters while the filter panel is collapsed. The Export menu groups models, rigging, engine formats and textures. Use the arrow keys to move through the options and Escape to close the menu.
+- The preview stops requesting frames when idle. Wind, camera movement and other active previews resume drawing on demand. Leaf rim lighting preserves more of the foliage colour.
+
+## Trees and forests
+
+- On [English Oak](https://samg-coder.github.io/ProcThreeTree/?species=English+Oak&seed=413), adjust **Material → Foliage → Autumn progress** and **Late colour**. The change follows the seed and exports through the leaf texture and vertex colours.
+- [Inspect surface roots](https://samg-coder.github.io/ProcThreeTree/?view=roots&species=English+Oak&seed=413) and adjust **Shape → Trunk → Surface roots**. The roots share the bark mesh and carry through the LODs.
+- Open a [boreal forest](https://samg-coder.github.io/ProcThreeTree/?view=forest&tags=boreal&seed=734&count=100) and choose **Export → Forest scene** to save the full stand and a separate ground mesh in one GLB. The importer must support `EXT_mesh_gpu_instancing`. [Forest export details](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.9.0/docs/forest.md).
+
+Thanks to [maxliebscher](https://github.com/maxliebscher) for the autumn foliage, surface roots, forest export, idle rendering and leaf lighting contributions.
+
+[Full changes since 2.8.0](https://github.com/SamG-Coder/ProcThreeTree/compare/v2.8.0...v2.9.0) · [Archive checksums](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.9.0/SHA256SUMS)
+
+# TreeGen Studio 2.8.0
+
+[Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Offline editor](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.8.0/TreeGen.zip) · [Engine kit](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.8.0/TreeGen-Engines.zip) · [Installation and downloads](https://samg-coder.github.io/ProcThreeTree/docs/#downloads)
+
+## Country collections
+
+- Browse 1,362 plant presets, 54 scenery assets and 25 rocks. The [country guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/countries.md) covers 448 additions across 13 countries and 67 groups, with model comparisons, reference photos and native ranges.
+- Filter by [Brazilian biome](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/brazil.md), [Madagascar collections](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/madagascar.md) or [mainland Ecuador and Galápagos](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/ecuador.md).
+- Includes the Kutch and Colombian additions since 2.7.0, revised bark and foliage on older models, and updated grass, palm, conifer and broadleaf geometry.
+
+## Branch attachments
+
+Open [Polylepis with nine bromeliads](https://samg-coder.github.io/ProcThreeTree/?collection=ecuador&species=Polylepis+reticulata&epiphytes=Guzmania+conifera&epiphyteScale=1.32&epiphyteDensity=0.75&epiphyteMaxAngle=63). Under **Shape → Epiphytes**, choose a plant or mix and adjust density, height, angle and scale. Attachments follow the branch through mesh reduction and rigging. The [tutorial](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/ecuador.md#attach-plants-to-a-tree) includes the editable recipe and a forest example.
+
+## Export changes
+
+- Pine foliage defaults to 100% opacity with alpha cutout. Saved foliage preferences let you override opacity for game exports.
+- **Export → Misc → Leaf transforms** provides per-leaf base positions, rotations, scale and stable IDs for replacing the foliage on reduced meshes. See the [export guide](https://github.com/SamG-Coder/ProcThreeTree/blob/v2.8.0/docs/exports.md).
+- Download the combined kit or individual Unity, Unreal, Godot and Blender plugins. The Unreal plugin includes C++ source for compilation in your editor. The [sample oak](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.8.0/TreeGen-Oak.zip) includes conventional and Nanite import examples.
+
+The release includes the Three.js library archive, offline tutorials and `SHA256SUMS`. The [recorded grove](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.7.0/TreeGen-Grove.zip) used in the video tutorials remains available with 2.7.0.
+
 # TreeGen Studio 2.7.0
 
 [Open Studio](https://samg-coder.github.io/ProcThreeTree/) · [Illustrated tutorials](https://samg-coder.github.io/ProcThreeTree/docs/) · [All four plugins and live bridge](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.7.0/TreeGen-Engines.zip) · [Example oak](https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.7.0/TreeGen-Oak.zip)

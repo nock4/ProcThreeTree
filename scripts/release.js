@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { zipSync, unzipSync } from 'fflate'
+import { spriteProjects } from './sprite-projects.js'
 
 const { name, version } = JSON.parse(readFileSync('package.json'))
 const output = resolve('dist/site')
@@ -24,8 +25,15 @@ function archive(filename, files) {
   writeFileSync(join(output, filename), zipped)
   downloads.push(filename)
 }
+const modelNotices = {
+  'tree-prompt/LICENSE-2.0.txt': readFileSync('editor/tree-prompt/LICENSE-2.0.txt'),
+  'tree-prompt/NOTICE.md': readFileSync('editor/tree-prompt/NOTICE.md'),
+}
+if (!html.includes(readFileSync('editor/tree-prompt/english.bin').toString('base64')))
+  throw Error('The standalone editor is missing the trained tree model')
 archive('TreeGen.zip', {
   'TreeGen.html': html,
+  ...modelNotices,
   LICENSE: readFileSync('LICENSE'),
   'Field-references.md': readFileSync('src/studies/NOTICE.md'),
 })
@@ -33,7 +41,7 @@ archive('TreeGen.zip', {
 const guide = {}
 mkdirSync(join(output, 'docs/screens'), { recursive: true })
 const shots = readdirSync('docs/screens')
-  .filter((file) => /^[a-z-]+\.png$/.test(file))
+  .filter((file) => /^[a-z-]+\.(?:png|jpg)$/.test(file))
   .sort()
 for (const entry of [
   'index.html',
@@ -54,6 +62,7 @@ archive('TreeGen-Guide.zip', { ...guide, ...readme })
 await import('./blender-bridge.js')
 const kit = {
   'dist/TreeGen.html': html,
+  ...modelNotices,
   'scripts/bridge.js': readFileSync('scripts/bridge.js'),
   'package.json': Buffer.from(
     JSON.stringify({ private: true, type: 'module', scripts: { bridge: 'node scripts/bridge.js' } }),
@@ -108,6 +117,8 @@ const sample = { ...readme }
 for (const source of ['Oak.json', 'Oak.treegen', 'OakNanite.treegen', 'Oak.ptt', 'Oak.obj', 'Oak.fbx'])
   sample[source] = readFileSync('dist/fixtures/' + source)
 archive('TreeGen-Oak.zip', sample)
+
+archive('TreeGen-2D-projects.zip', spriteProjects())
 
 const npm = process.env.npm_execpath ? [process.execPath, process.env.npm_execpath] : ['npm']
 const [info] = JSON.parse(

@@ -9,6 +9,15 @@ window.addEventListener('load', async () => {
   while (!el('busy').hidden) await new Promise(requestAnimationFrame)
   check(innerWidth <= 880 && el('showTrees').offsetWidth, 'Missing mobile controls')
   el('export').click()
+  const menu = el('exportMenu')
+  check(menu.scrollWidth <= menu.clientWidth, 'Export menu overflow')
+  menu.scrollTop = menu.scrollHeight
+  const link = menu.querySelector('a')
+  const bottom = link.getBoundingClientRect()
+  check(
+    link.contains(document.elementFromPoint(bottom.left + 12, bottom.bottom - 4)),
+    'Export actions behind footer',
+  )
   el('exportSettings').click()
   check(
     el('preferences').open && el('preferences').scrollWidth <= el('preferences').clientWidth,
@@ -57,7 +66,7 @@ window.addEventListener('load', async () => {
   el('detailView').click()
   el('detailHead').querySelector('[data-key=updated]').click()
   check(
-    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 1048,
+    el('sortSpecies').value === 'updated' && el('trees').querySelectorAll('time').length === 2 * 1496,
     'Mobile date sort',
   )
   el('sortSpecies').value = 'mobile-desc'
@@ -66,7 +75,7 @@ window.addEventListener('load', async () => {
     Number(cell.textContent.replace(/\D/g, '')),
   )
   check(
-    mobileCounts.length === 1048 &&
+    mobileCounts.length === 1496 &&
       mobileCounts[0] > mobileCounts.at(-1) &&
       mobileCounts.every((n, i) => n > 0 && (!i || n <= mobileCounts[i - 1])),
     'Mobile sort',
@@ -84,7 +93,7 @@ window.addEventListener('load', async () => {
   check(el('trees').children.length === 16, 'Mobile fern filter')
   el('plantKind').value = 'flower'
   el('plantKind').onchange()
-  check(el('trees').children.length === 58, 'Mobile filter')
+  check(el('trees').children.length === 92, 'Mobile filter')
   el('category').closest('.choiceFace').click()
   const popup = el('choicePopup')
   const bounds = popup.getBoundingClientRect()
@@ -100,6 +109,17 @@ window.addEventListener('load', async () => {
   check(
     el('trees').children.length === 6 && el('trees').scrollWidth <= el('trees').clientWidth,
     'Mobile landscapes',
+  )
+  el('filterToggle').click()
+  const chips = el('activeTags').querySelectorAll('.filterSummary')
+  check(chips.length === 2 && chips[1].offsetWidth, 'Hidden active mobile filters')
+  chips[1].click()
+  check(
+    el('category').value === '' &&
+      el('category').parentElement.ariaLabel.endsWith('All categories') &&
+      el('plantKind').value === 'flower' &&
+      el('trees').children.length === 92,
+    'Removing the collection should keep the other filters',
   )
   el('libraryClose').click()
   el('showControls').click()

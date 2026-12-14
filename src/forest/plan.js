@@ -1,6 +1,7 @@
 import { footprints } from '../nature/footprints.js'
+import { epiphyteSettings } from '../epiphyte-settings.js'
 import { growthSettings } from '../growth-settings.js'
-import { cardLayouts } from '../plants/catalog.js'
+import { cardLayouts, michiganPresets } from '../plants/catalog.js'
 import { findSpecies, findAssets, assetVariants, variantRecipe, assetCatalog } from '../catalog.js'
 import { resolveSpecies } from '../plants/kutch.js'
 import { random, rules } from '../rules.js'
@@ -47,6 +48,8 @@ export function forestSettings(input) {
     }
     config[key] = value
   }
+  if (input.epiphytes != null && input.epiphytes !== false)
+    config.epiphytes = epiphyteSettings(input.epiphytes)
   if (input.growth != null && input.growth !== false) config.growth = growthSettings(input.growth)
   if (input.nearDetail != null && input.nearDetail !== false) {
     const near = input.nearDetail === true ? {} : input.nearDetail
@@ -70,7 +73,13 @@ function palette(query, names, limit, rng, variant) {
   // Preserve the distribution of existing plant-only scenes unless a
   // list of assets or a geology filter explicitly requests rocks.
   const plants = names || query?.anyTags ? [] : findSpecies(query)
-  const pool = (plants.length ? plants : findAssets(query))
+  const matches = plants.length ? plants : findAssets(query)
+  // Keep upstream seeded palettes stable. Explicit mixes and Michigan-only
+  // filters still select the local recipes, including in card-only mode.
+  const regional = [query?.tags ?? query, query?.anyTags, query?.search]
+    .some((value) => /\bmichigan\b/i.test(String(value)))
+  const original = allowed || regional ? [] : matches.filter((s) => !Object.hasOwn(michiganPresets, s.name))
+  const pool = (original.length ? original : matches)
     .filter((s) => (!allowed || allowed.has(s.name)) && (!variant || s.variants.includes(variant)))
     .sort((a, b) => a.id - b.id)
   if (!pool.length) throw RangeError('No species match the forest filters')
@@ -295,10 +304,15 @@ export function planForest(query = {}, options = {}) {
     stature: 0.95 + signed(rng) * 0.19,
   }))
   const models = species.flatMap((item) => {
-    const genes = random(1000003 * family + item.id * 4729 + 983)
+    // Forest variants used the pre-v2.12 Michigan IDs, independently of preset seeds.
+    const geneId = Object.hasOwn(michiganPresets, item.name)
+      ? 993 + Object.keys(michiganPresets).indexOf(item.name)
+      : item.id
+    const genes = random(1000003 * family + geneId * 4729 + 983)
     return Array.from({ length: config.variants }, () => ({
       species: item.name,
       ...variantRecipe(item, config.variant),
+      ...(item.isTree && config.epiphytes && { epiphytes: config.epiphytes }),
       ...(item.isTree && config.growth && { growth: config.growth }),
       ...(['grass', 'flower', 'crop', 'fern'].includes(item.kind) &&
         config.planes && { planes: config.planes }),

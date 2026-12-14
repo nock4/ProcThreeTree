@@ -14,12 +14,22 @@ function orchid(b, at, angle, radius) {
   } = b
   const dancing = form === 'oncidium',
     moth = form === 'moth',
-    corsage = form === 'cattleya'
+    corsage = form === 'cattleya' || form === 'purpurata'
   const r = radius * (1 + 0.12 * random())
   const axis = polar(angle, 1, 0.18 + 0.16 * random()).normalize()
   const right = polar(angle + pi / 2)
   const top = right.clone().cross(axis).normalize()
-  const lip = colour(moth ? '#ffc32c' : dancing ? '#ffdb28' : '#b30d69')
+  const lip = colour(
+    form === 'coccinea'
+      ? '#fb641c'
+      : form === 'purpurata'
+        ? '#98215d'
+        : moth
+          ? '#ffc32c'
+          : dancing
+            ? '#ffdb28'
+            : '#b30d69',
+  )
   const throat = colour(dancing ? '#a53f19' : '#f9b638')
   for (let j = 0; j < 6; j++) {
     const lower = j === 5,
@@ -109,7 +119,7 @@ function orchids(b) {
       const axis = tip.clone().sub(foot).normalize()
       bead(mix(foot, tip, 0.5), h * 0.243, h * 0.55, base, { axis, shape: (z) => 1 - 0.32 * z })
     }
-    const blades = moth ? 7 : cane ? 6 : dancing ? 4 : 2
+    const blades = f === 'purpurata' || f === 'coccinea' ? 1 : moth ? 7 : cane ? 6 : dancing ? 4 : 2
     for (let j = 0; j < blades; j++) {
       const dir = a + j * pi + 0.237 * random()
       const len = (moth ? 0.362 : cane ? 0.224 : dancing ? 0.428 : 0.278) * (0.82 + 0.31 * rng())
@@ -127,6 +137,7 @@ function orchids(b) {
           flare: 0.36,
           twist: 0.38 * random(),
           power: moth ? 0.48 : 0.67,
+          flutter: b.p.mount || f === 'coccinea' || f === 'purpurata',
           rows: close ? 16 : 10,
         },
       )
@@ -155,7 +166,7 @@ function orchids(b) {
           rise * t * (1 + (moth ? 0.64 : 0.19) * (1 - t)),
         )
       sweep(path, (t) => 0.0094 * (1 - 0.75 * t), shade(base, 0.69), { rows: 14, cols: 6, minRows: 6 })
-      const levels = moth ? 7 : dancing ? 8 : cane ? 5 : 3
+      const levels = f === 'coccinea' ? 2 : moth ? 7 : dancing ? 8 : cane ? 5 : 3
       for (let k = 0; k < levels; k++) {
         const t = 0.39 + (0.59 * k) / (levels - 1),
           node = path(t)
@@ -202,18 +213,20 @@ export function epiphytes(b) {
     if (hanging) {
       const h = 0.46 + 0.53 * rng(),
         loops = 5 + rng() * 6,
-        root = polar(a, sqrt(k) * 0.128, 1)
+        root = b.p.mount ? origin : polar(a, sqrt(k) * 0.128, 1)
       const path = (t) =>
-        shift(root, polar(a + loops * t), 0.088 * t + 0.029 * sin(t * 21 + i)).addScaledVector(
-          up,
-          -h * t,
-        )
+        shift(
+          root,
+          polar(a + loops * t),
+          0.088 * t + 0.029 * sin(t * 21 + i) * (b.p.mount ? Math.min(1, 8 * t) : 1),
+        ).addScaledVector(up, -h * t)
       sweep(path, (t) => 0.0049 * (1 - 0.79 * t), b.varied(base), { rows: 31, cols: 4, minRows: 11 })
       for (let j = 0; j < 24; j++) {
         const at = path(j / 24),
           d = a + j * turn
         blade(at, d, 0.071, -0.128, w, j % 3 ? base : accent, {
           mid: (t) => shift(at, polar(d + t * 4), 0.053 * sin(t * 2)).addScaledVector(up, -0.131 * t),
+          flutter: b.p.mount,
           twist: 1.53,
           rows: 8,
           cols: 2,
@@ -225,6 +238,7 @@ export function epiphytes(b) {
     const length = (0.97 - 0.42 * k) * (0.9 + 0.19 * rng())
     if (quill || red) {
       blade(origin, a, length * (1 - 0.93 * k), length * (1.33 * k + 0.25), w, tint, {
+        flutter: b.p.mount,
         arch: length * (0.46 - 0.31 * k),
         fold: 0.72,
         twist: 0.58 * random(),
@@ -243,6 +257,7 @@ export function epiphytes(b) {
         ).addScaledVector(up, length * (0.09 * t + (1.22 * sin(t * curl)) / curl))
       blade(origin, a, 1, 1, w * (1.4 - 0.65 * k), tint, {
         mid: path,
+        flutter: b.p.mount,
         twist: curl * 0.67,
         rows: close ? 30 : 18,
         minRows: 8,

@@ -1,10 +1,17 @@
+import { countryPlants } from '../src/plants/countries/index.js'
 import { treeGroups } from '../src/plants/tree-records.js'
 import { natureGroups, newGroups } from '../src/nature/catalog.js'
 import { formations } from '../src/rocks/catalog.js'
 import { palettes } from '../src/plants/field.js'
 import { regions } from '../src/plants/regions.js'
 import { studyReference } from '../src/studies/index.js'
-import { assetCatalog } from '../src/catalog.js'
+import {
+  assetCatalog,
+  countryCatalog,
+  brazilBiomes,
+  madagascarCollections,
+  ecuadorCollections,
+} from '../src/catalog.js'
 
 // Keep existing gallery URLs usable after the new releases.
 const collection = (first, last) =>
@@ -53,9 +60,40 @@ const regional = (region, habitat) =>
       .filter((s) => s.regions.includes(region) && (!habitat || s.habitats.includes(habitat)))
       .map((s) => s.name),
   )
+// Preserve previous palettes and their planting order. The new groups
+// organise each country's additions by landscape for individual reviews.
+export const countryPalettes = {}
+for (const p of countryPlants) {
+  const key =
+    p.country +
+    '-' +
+    p.region
+      .normalize('NFD')
+      .replaceAll(/\p{M}/gu, '')
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, '-')
+  const group = (countryPalettes[key] ??= {
+    label: countryCatalog[p.country].label + ' / ' + p.region,
+    names: [],
+  })
+  group.names.push(p.name)
+}
 export const collections = {
+  ...Object.fromEntries(
+    Object.entries({ ...brazilBiomes, ...madagascarCollections, ...ecuadorCollections }).map(
+      ([key, { plants }]) => [key, byName(plants.map((p) => p.name))],
+    ),
+  ),
+  ...Object.fromEntries(
+    Object.entries(countryPalettes).map(([key, group]) => [key, byName(group.names)]),
+  ),
   kutch: regional('kutch'),
-  colombia: regional('colombia'),
+  ...Object.fromEntries(
+    Object.entries(countryCatalog).flatMap(([key, { plants, native }]) => [
+      [key, byName(plants.map((s) => s.name))],
+      [key + '-native', byName(native.map((s) => s.name))],
+    ]),
+  ),
   'colombia-forest': regional('colombia', 'mountain-forest'),
   'colombia-paramo': regional('colombia', 'paramo'),
   studyTaxa: matched('taxon'),
@@ -84,7 +122,7 @@ export const collections = {
   firstFlowers: collection(121, 131),
   nature: collection(428, 568),
   ...Object.fromEntries(Object.entries(natureCollections).map(([k, { names }]) => [k, byName(names)])),
-  ferns: { ...collection(412, 428), ...collection(1045, 1048) },
+  ferns: { ...collection(412, 428), ...collection(1493, 1496) },
   featherFerns: collection(412, 416),
   colourFerns: collection(416, 420),
   dividedFerns: collection(420, 424),

@@ -40,6 +40,9 @@ export const bladeDefaults = {
 export const designerDefaults = {
   ...bladeDefaults,
   leafSource: 'native',
+  barkSource: 'native',
+  autumn: 0,
+  autumnColour: '#c43e16',
   leafRoughness: 0.55,
   underside: '#d8ebbc',
   undersideMix: 0.15,
@@ -84,6 +87,7 @@ export const designerLimits = {
   leafFold: [-0.45, 0.65],
   leafCup: [-0.45, 0.55],
   leafAge: [0, 1],
+  autumn: [0, 1],
   leafRoughness: [0.08, 1],
   undersideMix: [0, 1],
   transmission: [0, 3],
@@ -195,11 +199,17 @@ export const leafMapKeys = [
   'veinWidth',
   'terminalLeaf',
   'leafAge',
+  'autumn',
   'organ',
   'organColour',
   'leafRoughness',
 ]
-export const barkMapKeys = ['grooveScale', 'grooveDepth', 'grainLean']
+// A bark donor supplies its surface and relief, never its tree dimensions or seed.
+export const barkKeys = (
+  'barkType bark barkScale ridges roughness grooveScale grooveDepth grainLean peelAmount peelLift ' +
+  'weathering lichen scars barkTransition twigSmooth youngBark'
+).split(' ')
+export const barkMapKeys = ['barkSource', 'grooveScale', 'grooveDepth', 'grainLean']
 export const geometryKeys = [
   ...leafMapKeys.filter((k) => !['leafRoughness', 'veinWidth', 'venation'].includes(k)),
   'arrangement',
@@ -209,11 +219,10 @@ export const geometryKeys = [
   'leafTwist',
   'leafFold',
   'leafCup',
+  'autumnColour',
   'organDensity',
   'organSize',
-  'grooveScale',
-  'grooveDepth',
-  'grainLean',
+  ...barkMapKeys,
   'peelLift',
   'peelAmount',
   'barkTransition',
@@ -226,7 +235,7 @@ export function organShape(p) {
     case 'none':
       return ''
     case 'flower':
-      return 'bloom'
+      return p.species === 'Silver Wattle' ? 'wattle' : 'bloom'
     case 'fruit':
       return 'apple'
     case 'cone':

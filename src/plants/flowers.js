@@ -16,7 +16,16 @@ const turn = Math.PI * (3 - Math.sqrt(5))
 // Half-width, tip elevation and midrib arch in units of bloom radius.
 // Iris falls and pea-shaped lupine florets vary within a single whorl.
 const petalProfiles = {
+  periwinkle: [0.533, 0.081, -0.02],
+  oxalis: [0.571, 0.241, -0.09],
   whorl: [0.44, 0.26, -0.13],
+  bunchberry: [0.47, 0.184, -0.11],
+  buttercup: [0.567, 0.498, -0.145],
+  pasque: [0.421, 0.726, -0.22],
+  dahlia: [0.339, 0.017, 0.091],
+  dianthus: [0.516, 0.199, -0.065],
+  felicia: [0.134, 0.089, 0.036],
+  swan: [0.133, 0.13, 0.037],
   rayBand: [0.173, -0.092, 0.122],
   hat: [0.239, -0.91, 0.043],
   flannel: [0.143, 0.01, 0.067],
@@ -55,6 +64,10 @@ const centres = {
   cup: 0.15,
   lily: 0.15,
   eye: 0.31,
+  dianthus: 0.123,
+  buttercup: 0.241,
+  felicia: 0.298,
+  swan: 0.29,
   daisy: 0.31,
 }
 
@@ -139,7 +152,7 @@ function blossom(brush, base, axis, r, colour, plant, mini = false) {
       notch: wild && (form === 'daisy' || cone) ? 0.081 : 0,
       phase: a,
       rows: mini || layered ? 5 : 12,
-      cols: layered ? 3 : mini ? 4 : 8,
+      cols: form === 'dianthus' ? 16 : layered ? 3 : mini ? 4 : 8,
     }
     blade(base, axis, dir, length, width, rise + (0.13 * rng() - 0.06) * r, arch, shade, options)
     if (fringe)
@@ -205,7 +218,8 @@ function blossom(brush, base, axis, r, colour, plant, mini = false) {
     }
     return
   }
-  const filaments = lily || poppy || cup || ['marsh', 'anemone', 'fiveSpot'].includes(form)
+  const filaments =
+    lily || poppy || cup || ['marsh', 'pasque', 'anemone', 'fiveSpot', 'buttercup'].includes(form)
   const count = lily ? 6 : filaments ? 27 : cone || susan ? 117 : 94
   for (let k = 0; k < count; k++) {
     const dir = direction(k * turn + 0.075 * sin(k * 7.3))
@@ -533,7 +547,8 @@ function drawFlowers(p, batch, rng) {
     const curve = (rng() - 0.5) * (wild ? 0.183 : 0.093) * p.variation
     const bend = radial(i * turn + phase + PI / 2)
     const stem = (t) => {
-      const extent = wild ? 0.23 + (form === 'spire' ? 0.4 : 0.42) * t : p.species === 'Blue Flag Iris' ? .37 + .065 * t : 0.25 + 0.54 * t
+      const extent =
+        form === 'twin' ? 0.84 : wild ? 0.23 + (form === 'spire' ? 0.4 : 0.42) * t : p.species === 'Blue Flag Iris' ? .37 + .065 * t : 0.25 + 0.54 * t
       const point = dir.clone().multiplyScalar(spread * extent + 0.026 * sin(t * PI))
       point.addScaledVector(bend, curve * sin(PI * t))
       point.y = height * t - 0.014

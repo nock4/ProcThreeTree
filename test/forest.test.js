@@ -343,6 +343,11 @@ test('mixed wetland stands switch tree LODs without baking or dropping reed card
 })
 
 
+test('Michigan Forest variant seeds survive catalog renumbering', () => {
+  const plan = planForest({}, { species: ['Sensitive Fern'], variants: 1 })
+  assert.equal(plan.models[0].seed, 782929)
+})
+
 test('Michigan card detail follows the camera without replanting or rebuilding', () => {
   const plan = planForest({}, {
     species: ['Wild Geranium'], variants: 1, count: 36, nearDetail: { cap: 3 },

@@ -102,7 +102,7 @@ export function herb(p, s, batch, rng) {
           .normalize(),
         radial = frame(axis)
       // Raise the disc above the overlapping bases of the ray florets.
-      if (p.species === 'New England Aster')
+      if (p.species === 'New England Aster (Michigan)')
         bead(off(q, axis, r * .15), axis, r * .45, r * .22, core, 10, 4)
       else bead(q, axis, r * (p.species === 'Smooth Aster' ? .41 : .32), r * 0.17, core)
       for (let i = 0; i < (p.species === 'Smooth Aster' ? 27 : 54); i++)

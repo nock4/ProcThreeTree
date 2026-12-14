@@ -1,6 +1,7 @@
 import { defaultGround } from './ground.js'
 import { grassPresets, groundSettings } from '../../src/ground.js'
 import { spanDistance } from '../framing.js'
+import { epiphytePanel, epiphytesFromURL } from '../epiphytes.js'
 import { growthPanel, growthFromURL } from '../growth.js'
 import { forestDefaults, maxForestTrees } from '../../src/forest/plan.js'
 import { assembleForest, needsForestAtlas, groundCoverOnly, plantCard } from '../../src/forest/render.js'
@@ -8,8 +9,9 @@ import { plantKind } from '../../src/catalog.js'
 import { forestScene, forestView } from './landscape.js'
 import { forestNavigation } from './navigation.js'
 import { modelCache } from './cache.js'
-import { meshletBundle } from './export.js'
+import { forestGLB, meshletBundle } from './export.js'
 import { download } from '../export.js'
+import { closeExportMenu } from '../export-menu.js'
 import { section, slider, choice, cardOptions } from '../controls.js'
 import { svg } from '../icons.js'
 import './style.css'
@@ -53,7 +55,7 @@ export function forestController({
   filters,
   onBuilt,
   setTags,
-  list,
+  syncLibrary,
   notify,
   busy,
   redraw,
@@ -70,6 +72,8 @@ export function forestController({
   const config = { ...forestDefaults }
   const growth = growthFromURL(new URLSearchParams(location.search))
   if (growth) config.growth = growth
+  const epiphytes = epiphytesFromURL(new URLSearchParams(location.search))
+  if (epiphytes) config.epiphytes = epiphytes
   const planes = new URLSearchParams(location.search).get('planes')
   if (cardOptions.some(([key]) => key === planes)) config.planes = planes
   const navigation = forestNavigation(camera, controls, renderer.domElement, redraw)
@@ -147,7 +151,7 @@ export function forestController({
     cache.cancel()
     busy(true)
     $('busy').textContent = 'Planning forest'
-    $('forestBuffers').disabled = $('save').disabled = $('snap').disabled = true
+    for (const id of ['forestBuffers', 'forestGLB', 'save', 'snap']) $(id).disabled = true
     timer = setTimeout(async () => {
       const start = performance.now()
       try {
@@ -156,6 +160,7 @@ export function forestController({
         $('forestGrowth').parentElement.hidden = !(savedPool ?? species).some(
           (name) => plantKind[name] === 'tree',
         )
+        $('forestEpiphytes').parentElement.hidden = $('forestGrowth').parentElement.hidden
         for (const btn of document.querySelectorAll('[data-biome]'))
           btn.setAttribute(
             'aria-pressed',
@@ -211,7 +216,7 @@ export function forestController({
           frame()
         legend(plan)
         showStats(performance.now() - start)
-        $('forestBuffers').disabled = $('save').disabled = $('snap').disabled = false
+        for (const id of ['forestBuffers', 'forestGLB', 'save', 'snap']) $(id).disabled = false
         onBuilt()
       } catch (error) {
         if (id !== revision) return
@@ -224,7 +229,7 @@ export function forestController({
         notify(error.message)
       } finally {
         if (id === revision) {
-          list()
+          syncLibrary()
           renderer.shadowMap.needsUpdate = true
           busy(false)
           redraw()
@@ -332,6 +337,7 @@ export function forestController({
       else notify('Wait for forest generation to finish.')
     }
     surface.append(edit)
+    epiphytePanel(root, config, { forest: true, change: (done) => schedule(done ? 0 : 280) })
     growthPanel(root, config, { forest: true, change: (done) => schedule(done ? 0 : 280) })
   }
   function changeSeed(value) {
@@ -347,11 +353,31 @@ export function forestController({
   for (const btn of document.querySelectorAll('[data-biome]'))
     btn.onclick = () => setTags(btn.dataset.biome ? [btn.dataset.biome] : [])
   $('forestBuffers').onclick = () => {
-    $('exportMenu').hidden = true
+    closeExportMenu()
     try {
       download(meshletBundle(forest), 'forest-' + config.seed + '-meshlets.zip')
     } catch (error) {
       notify(error.message)
+    }
+  }
+  $('forestGLB').onclick = async () => {
+    closeExportMenu()
+    if (!forest || $('forestGLB').disabled || document.body.inert) return
+    $('forestGLB').disabled = true
+    document.body.inert = true
+    notify('Preparing forest GLB…', true)
+    try {
+      const data = await forestGLB(forest, {
+        ground: scene.getObjectByName('Ground'),
+        progress: (i, n) => notify('Preparing forest model ' + i + ' / ' + n + '…', true),
+      })
+      download(data, 'forest-' + config.seed + '.glb')
+      notify('Forest GLB exported')
+    } catch (error) {
+      notify('Forest GLB export failed. ' + error.message)
+    } finally {
+      $('forestGLB').disabled = false
+      document.body.inert = false
     }
   }
   return {
@@ -363,6 +389,9 @@ export function forestController({
     },
     get forest() {
       return forest
+    },
+    get moving() {
+      return navigation.moving
     },
     update: navigation.update,
     setScale,
@@ -408,6 +437,7 @@ export function forestController({
       ground = file?.ground
       if (file) {
         const { tags, species, preset: qualityName, config: settings } = file
+        delete config.epiphytes
         delete config.growth
         delete config.nearDetail
         Object.assign(config, settings)
@@ -460,7 +490,7 @@ export function forestController({
       $('timing').title = ''
       busy(false)
       camera.fov = 28
-      list()
+      syncLibrary()
     },
   }
 }

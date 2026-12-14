@@ -6,7 +6,7 @@ const up = new Vector3(0, 1, 0)
 
 // Hang bells from one arching spray or spread long trumpets from a
 // common terminal bud. Each tube has two intersecting silhouettes.
-function floweringSpray(kind, tip, a, scale, light, blade, j) {
+function floweringSpray(kind, tip, a, scale, light, blade, j, spike) {
   const bells = kind === 'bells'
   const count = bells ? 10 : 6
   const outward = radial(a)
@@ -17,13 +17,18 @@ function floweringSpray(kind, tip, a, scale, light, blade, j) {
     const point = tip.clone()
     const dir = radial(bearing)
     if (bells) {
-      point.addScaledVector(outward, scale * 1.8 * t)
-      point.y += scale * (0.48 * Math.sin(Math.PI * t) - 0.98 * t * t)
+      if (spike) {
+        point.addScaledVector(outward, scale * 0.48 * t)
+        point.y += scale * 2.6 * t
+      } else {
+        point.addScaledVector(outward, scale * 1.8 * t)
+        point.y += scale * (0.48 * Math.sin(Math.PI * t) - 0.98 * t * t)
+      }
       const stalk = point.clone().sub(last)
       const length = stalk.length()
       blade(last, stalk.normalize(), radial(a + Math.PI / 2), length * 1.1, tip, light, 0.086, true, 1)
       last = point
-      dir.y = -1.8
+      dir.y = spike ? -0.52 : -1.8
     } else {
       dir.y = 0.2 + 0.93 * t
       dir.addScaledVector(outward, 0.65)
@@ -129,7 +134,11 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
     if (kerda) step.y *= 0.94
   }
   const radius = p.radius * ((gugal ? 0.72 : kerda ? 0.55 : 0.3) + 0.18 * r())
-  if (u > 0.24)
+  if (profile.caudex) {
+    // Cluster the canes on the shoulder of the swollen stem.
+    origin.copy(at(trunk, 0.98 - 0.38 * u))
+    step.y = Math.max(0.13 * h, step.y - origin.y)
+  } else if (u > 0.24)
     limb(at(trunk, 0.16), origin.clone().sub(at(trunk, 0.16)), radius * 1.3, 4, 5, 1, 0.03, 0.6)
   const archHeight = arch ? (pilu ? 0.36 : 0.48) : vase ? -0.22 : low ? 0.04 : -0.046
   const cane = limb(origin, step, radius, 10, 7, 1, archHeight)
@@ -216,6 +225,8 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
       twig.y = h * (0.066 + 0.082 * p.lift + 0.076 * r() - 0.063 * u)
       if (pendant) twig.y *= 1 - (1.75 * m) / 4
       if (profile.berries && m >= 3) twig.multiplyScalar(1.33)
+      if (kind === 'bracts' && m === 4) twig.multiplyScalar(1.62)
+      if (profile.bellScale && m >= 3) twig.multiplyScalar(1.28)
       if (box) twig.multiplyScalar(0.58)
       if (low) twig.y += 0.052 * h
       if (arch) twig.y -= 0.055 * h * v
@@ -275,10 +286,44 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
         if (leafRand() < (sparse ? 0.26 : 0.64)) spray(shoot, base, light, 0.28)
         continue
       }
-      spray(shoot, base, light, (sparse ? 0.43 : 1) * (kind === 'globe' ? 0.6 : 1.26))
+      if (kind === 'forsythia' && p.shape === 'bloom') {
+        if (m === 0) spray(shoot, base, light, 0.24)
+        for (let node = 1; node <= 5; node++) {
+          if (leafRand() > p.density * (sparse ? 0.32 : 0.82)) continue
+          const joint = at(shoot, node / 5)
+          const bearing = angle + node * 2.4
+          const axis = radial(bearing)
+            .addScaledVector(up, 0.34 * j())
+            .normalize()
+          const side = radial(bearing + Math.PI / 2)
+          const size = h * p.leafSize * 0.095
+          for (let n = 0; n < 4; n++) {
+            const ray = side.clone().applyAxisAngle(axis, (n * Math.PI) / 2)
+            blade(
+              joint,
+              ray.addScaledVector(axis, 0.62).normalize(),
+              axis.clone().cross(ray).normalize(),
+              size,
+              joint,
+              light,
+              0.31,
+              true,
+              n % 2,
+            )
+          }
+        }
+        continue
+      }
+      spray(
+        shoot,
+        base,
+        light,
+        (sparse ? 0.43 : 1) *
+          (kind === 'globe' ? 0.6 : kind === 'bracts' ? (m === 4 ? 0.19 : 0.64) : 1.26),
+      )
       if (m === 0) spray(fork, start, light, 0.97)
       const tip = shoot.at(-1)
-      const unit = h * p.leafSize * 0.1
+      const unit = h * p.leafSize * 0.1 * (profile.flowerScale ?? 1)
       if (kind === 'rings' || kind === 'cylinder') {
         // Always grow the flower stalk on the same shoots. Foliage edits
         // must not advance the wood RNG or move subsequent branches.
@@ -316,6 +361,72 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
         continue
       }
       if (!kind || p.shape !== 'bloom' || !p.density) continue
+      if (kind === 'lacecap') {
+        if (m < 3 || leafRand() > 0.41 * p.density * (sparse ? 0.5 : 1)) continue
+        // Guelder rose has a flat head with much larger marginal florets.
+        for (let n = 0; n < 24; n++) {
+          const rim = n >= 16
+          const a = angle + (rim ? (n * Math.PI) / 4 : n * 2.4)
+          const point = tip
+            .clone()
+            .addScaledVector(radial(a), unit * (rim ? 1.29 : 0.98 * Math.sqrt(n / 16)))
+          point.y += (rim ? 0.48 : 0.82 - n * 0.016) * unit
+          const reach = point.clone().sub(tip)
+          const side = radial(a + Math.PI / 2)
+          const length = reach.length()
+          blade(tip, reach.normalize(), side, length * 1.04, tip, light, 0.037, true, 1)
+          blade(point, up, side, unit * (rim ? 1.45 : 0.71), tip, light * 1.31, 0.52, true, 0)
+        }
+        continue
+      }
+      if (kind === 'pincushion') {
+        if (m < 4 || leafRand() > 0.64 * p.density * (sparse ? 0.46 : 1)) continue
+        // Long curved styles carry a small contrasting tip. Two segments
+        // give each one a bend, with the outer row curving most strongly.
+        for (let n = 0; n < 37; n++) {
+          const t = Math.sqrt((n + 0.5) / 37)
+          const bearing = n * 2.4 + angle
+          const side = radial(bearing + Math.PI / 2)
+          const ray = radial(bearing)
+          const first = ray
+            .clone()
+            .multiplyScalar(1.63 * t)
+            .add(up)
+            .normalize()
+          const joint = tip.clone().addScaledVector(first, unit * 0.89)
+          blade(tip, first, side, unit * 0.934, tip, light, 0.134, true, 0)
+          const second = ray
+            .multiplyScalar(0.39 * t)
+            .add(up)
+            .normalize()
+          const length = unit * (0.964 + 0.18 * j())
+          blade(joint, second, side, length, tip, light * 1.23, 0.094, true, 0)
+          const end = joint.addScaledVector(second, length * 0.89)
+          blade(end, second, side, unit * 0.284, tip, light * 1.47, 0.424, true, 1)
+        }
+        continue
+      }
+      if (kind === 'bracts') {
+        // Poinsettia colour comes from large leaves around a terminal bud.
+        if (m < 4 || leafRand() > 0.89 * p.density) continue
+        for (let n = 0; n < 10; n++) {
+          const bearing = angle + 2.4 * n,
+            dir = radial(bearing)
+          dir.y = 0.04 + 0.083 * n
+          blade(
+            tip,
+            dir.normalize(),
+            radial(bearing + Math.PI / 2),
+            unit * (2.24 - 0.138 * n),
+            tip,
+            light,
+            0.314,
+            true,
+            n % 2,
+          )
+        }
+        continue
+      }
       if (profile.berries) {
         // Axillary whorls for beautyberries, or a single terminal corymb.
         if (m < 3 || leafRand() > 0.81 * p.density * (sparse ? 0.45 : 1)) continue
@@ -346,7 +457,16 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
       }
       if (kind === 'bells' || kind === 'trumpets') {
         if (m >= 3 && leafRand() < 0.48 * p.density * (sparse ? 0.48 : 1))
-          floweringSpray(kind, tip, angle, unit, light, blade, j)
+          floweringSpray(
+            kind,
+            tip,
+            angle,
+            unit * (profile.bellScale ?? 1),
+            light,
+            blade,
+            j,
+            profile.bellSpike,
+          )
         continue
       }
       if (kind === 'lantern') {
@@ -400,7 +520,11 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
                 : kind === 'spire'
                   ? 0.88
                   : 0.26
-      if (leafRand() > odds * (0.34 + v) * p.density * (sparse ? 0.48 : 1)) continue
+      if (
+        leafRand() >
+        odds * (0.34 + v) * p.density * (sparse ? 0.48 : 1) * (profile.flowerFrequency ?? 1)
+      )
+        continue
       const scale =
         unit * (kind === 'single' ? 1.56 : kind === 'spire' ? 1.84 : kind === 'panicle' ? 1.32 : 1)
       // Flower heads use the second atlas row. Spiral florets make domes,
@@ -408,8 +532,37 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
       if (pendant) {
         const down = new Vector3(0.09 * j(), -1, 0.09 * j()).normalize()
         const side = radial(a + j())
-        const base = tip.clone().addScaledVector(down, 1.08 * scale)
-        blade(tip, down, side, scale * 1.15, tip, light, 0.07, true, 0)
+        const length = (profile.tubeLength ?? 1.08) * scale
+        if (profile.funnel) {
+          for (let i = 0; i < 3; i++)
+            blade(
+              tip,
+              down,
+              radial(a + (i * Math.PI) / 3),
+              length,
+              tip,
+              light * 1.37,
+              profile.funnel,
+              true,
+              0,
+            )
+          continue
+        }
+        const base = tip.clone().addScaledVector(down, length)
+        blade(tip, down, side, length + scale * 0.07, tip, light, 0.07, true, 0)
+        if (profile.tubeLength) {
+          blade(
+            tip,
+            down,
+            side.clone().cross(down).normalize(),
+            length + scale * 0.07,
+            tip,
+            light,
+            0.07,
+            true,
+            0,
+          )
+        }
         for (let q = 0; q < 4; q++) {
           const out = radial(a + (q * Math.PI) / 2)
           const tangent = radial(a + ((q + 1) * Math.PI) / 2)
@@ -450,6 +603,8 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
         single: 3,
         cluster: 5,
       }[kind]
+      const drop = profile.flowerDrop ?? 0
+      if (drop) blade(tip, up.clone().negate(), radial(a), scale * drop, tip, light, 0.036, true, 0)
       for (let f = 0; f < count; f++) {
         const t = (f + 0.5) / count,
           bearing = f * 2.4 + a + j() * 0.18
@@ -468,9 +623,9 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
           const y = 2 * t - 1
           direction.multiplyScalar(Math.sqrt(1 - y * y))
           direction.y = y
-          point.addScaledVector(up, 0.88 * scale)
+          point.addScaledVector(up, (drop ? -drop : 0.88) * scale)
           size = 1.12
-          width = 0.226
+          width = drop ? 0.499 : 0.226
         } else if (spike) {
           point.y += scale * t * (kind === 'candle' ? 3.3 : 2.1)
           size = kind === 'candle' ? 1.04 : kind === 'spire' ? 0.62 : 1.45 - 0.68 * t

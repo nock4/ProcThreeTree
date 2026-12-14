@@ -47,6 +47,7 @@ export function surfaces(batch, p) {
       for (let i = 0; i <= sides; i++) {
         const theta = (2 * PI * i) / sides
         let lobe = apple ? 1 - 0.089 * z + 0.026 * cos(5 * theta) * z * z : 1
+        if (fruit === 'gooseberry') lobe = 1 + 0.049 * cos(6 * theta) * (1 - z * z)
         if (fruit === 'ribbed') lobe = 1 + 0.14 * cos(8 * theta) - 0.11 * z * z
         if (fruit === 'cone') lobe = 1 - 0.29 * z + 0.061 * cos(theta * 6 + 14 * a)
         if (fruit === 'persimmon') lobe = 1 + 0.042 * cos(4 * theta) - 0.09 * z
@@ -108,10 +109,14 @@ export function surfaces(batch, p) {
           axis,
           half * (lift + x * sin(twist)),
         )
+        if (panel === 1 && p.species === 'Chinese Pink' && i % 2)
+          pos.addScaledVector(dir, -length * 0.112 * t ** 6)
         if (notch) pos.addScaledVector(dir, -length * notch * t ** 6 * (1 - x * x))
         const light =
           (0.65 + 0.48 * Math.sqrt(t)) * (1 - 0.11 * abs(x) + 0.045 * sin(x * 12 + phase + t * 6))
         const shade = tint(colour, light)
+        if (panel === 1 && p.species === 'Chinese Pink' && t > 0.19 && t < 0.39 + 0.038 * cos(x * 12))
+          shade.multiplyScalar(0.32)
         if (panel === 1 && p.species === 'Silk Floss Tree') {
           shade.lerp(new Color('#ffeab0'), Math.max(0, 1 - 1.76 * t))
           if (t < 0.45 && sin(57 * x + cos(19 * t)) > 0.75 && cos(48 * t + phase) > 0.35)

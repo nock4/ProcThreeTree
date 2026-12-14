@@ -2,20 +2,24 @@
 
 For garden beds, pan to the planting you want to inspect in Forest and select **Near plants → Full detail · 24**. This replaces nearby cards with specimen geometry without moving the plants. In Studio the detail follows the camera across the bed. The [Forest guide](forest.md#garden-detail) explains the limits and `planForest` / `createForest` option `nearDetail: { x: 0, z: 0, cap: 24 }` (off by default).
 
-The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 993–1047 (formerly 640–694). All 1,048 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
+The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 1441–1495 (formerly 993–1047 and 640–694). All 1,496 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
 
 | Taxon | Michigan collection | Reason | Alternate ID |
 |---|---|---|---|
-| Fagus grandifolia | American Beech (Michigan) (1015) | Smooth blue-grey bark and fresh yellow-green crown | 653 |
-| Sassafras albidum | Sassafras (Michigan) (1017) | Lighter yellow-green foliage | 654 |
-| Lindera benzoin | Spicebush (1011) | Open stems with early yellow bloom before leaf-out | 954 |
-| Physocarpus opulifolius | Ninebark (1009) | Wild green rather than purple cultivar foliage | 958 |
+| Fagus grandifolia | American Beech (Michigan) (1463) | Smooth blue-grey bark and fresh yellow-green crown | 653 |
+| Sassafras albidum | Sassafras (Michigan) (1465) | Lighter yellow-green foliage | 654 |
+| Lindera benzoin | Spicebush (1459) | Open stems with early yellow bloom before leaf-out | 954 |
+| Physocarpus opulifolius | Ninebark (1457) | Wild green rather than purple cultivar foliage | 958 |
+| Symphyotrichum novae-angliae | New England Aster (Michigan) (1444) | Local recipe | 1004 |
+| Schizachyrium scoparium | Little Bluestem (Michigan) (1453) | Local tuft and arching option | 1007 |
+| Coreopsis lanceolata | Lance-leaved Coreopsis (1473) | Local recipe | 1006 |
+| Geum triflorum | Prairie Smoke (Michigan) (1479) | Local recipe | 1008 |
 
 ### Optional mixed beds
 
-Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`, `community('wet')` or `community('wood')`; pass each `recipe` to `createTree`, set `position.set(x, 0, z)`, `rotation.y = yaw` and `scale.setScalar(scale)`. For individual patches use `drift([1042], 32, 183009, 0.192)` (IDs, count, seed, target mean nearest distance in metres before jitter). These small beds trade instancing for unique meshes. Use `planForest` for larger scenes.
+Import `community` from `src/forest/michigan.js`. Iterate `community('prairie')`, `community('wet')` or `community('wood')`; pass each `recipe` to `createTree`, set `position.set(x, 0, z)`, `rotation.y = yaw` and `scale.setScalar(scale)`. For individual patches use `drift([1490], 32, 183009, 0.192)` (IDs, count, seed, target mean nearest distance in metres before jitter). These small beds trade instancing for unique meshes. Use `planForest` for larger scenes.
 
-Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem, Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
+Use `groundSettings({ ...communityGround(site), size: 3 })` with `generateGroundMaps` for the corresponding floor; import `communityGround` alongside `community`. Prairie layers forbs over Little Bluestem (Michigan), Prairie Dropseed and Indian Grass. The opt-in `arching: true` recipe on Little Bluestem (Michigan) spreads finer outer blades. Wet meadow uses short Tufted Hairgrass and Soft Rush. Woodland pairs ginger, Pennsylvania sedge, sensitive and Christmas ferns with the `woodland` ground preset (leaf litter). These are illustrative planting densities, not field surveys.
 
 ## Status
 
@@ -25,65 +29,65 @@ These are the 55 local recipes. Season describes the preset, not a calendar simu
 
 | Species | ID | Season | Known limit |
 |---|---:|---|---|
-| Common Milkweed | 993 | Summer | Flower hoods are simplified. |
-| Butterfly Milkweed | 994 | Summer | Orange heads can merge at a distance. |
-| Swamp Milkweed | 995 | Summer | Small flowers read as a pink mass. |
-| New England Aster | 996 | Fall | Discs are small and distant stems can disappear. |
-| Stiff Goldenrod | 997 | Late summer | Individual florets blend together. |
-| Marsh Blazing Star | 998 | Summer | Spikes show a single flowering stage. |
-| Spotted Joe Pye Weed | 999 | Late summer | Stem spots are hard to see at garden scale. |
-| Golden Alexanders | 1000 | Spring | Fine umbel branches simplify at distance. |
-| Wild Lupine | 1001 | Spring | Individual leaflets can overlap. |
-| Wild Geranium | 1002 | Spring | Leaf lobes are approximate. |
-| Virginia Mountain Mint | 1003 | Summer | Small blooms blend into pale clusters. |
-| Great Blue Lobelia | 1004 | Late summer | Flower throats are simplified. |
-| Little Bluestem | 1005 | Fall | Fine hairs on seed heads are approximate. |
-| Prairie Dropseed | 1006 | Late summer | Thin sprays can vanish on distant cards. |
-| Pennsylvania Sedge | 1007 | Spring | A single tuft does not show colony spread. |
-| Serviceberry | 1008 | Spring | Flowering view omits mature berries. |
-| Ninebark | 1009 | Early summer | Peeling bark is suggested by shading. |
-| American Elderberry | 1010 | Early summer | Flowering view omits ripe fruit. |
-| Spicebush | 1011 | Early spring | Bare flowering twigs, not summer foliage. |
-| Black Chokeberry | 1012 | Late summer | Dark fruit can blend into shade. |
-| Winterberry | 1013 | Winter | Leafless fruiting female only. |
-| Staghorn Sumac | 1014 | Late summer | Cones become red dots at distance. |
-| American Beech (Michigan) | 1015 | Summer | Broad oval crown restored; check density on distant cards. |
-| Black Cherry | 1016 | Summer | Distant cards fill some crown gaps. |
-| Sassafras (Michigan) | 1017 | Summer | Leaf shapes are illustrative. |
-| Showy Goldenrod | 1018 | Fall | Plumes lose detail at distance. |
-| Canada Goldenrod | 1019 | Late summer | Small sprays blend into bands. |
-| Smooth Aster | 1020 | Fall | Ray counts are approximate. |
-| Rough Blazing Star | 1021 | Late summer | Bracts are simplified. |
-| Gray-headed Coneflower | 1022 | Summer | Cone texture is illustrative. |
-| Missouri Ironweed | 1023 | Late summer | Florets read as tufts. |
-| Boneset | 1024 | Late summer | Joined leaf bases are hard to see. |
-| Lance-leaved Coreopsis | 1025 | Early summer | Ray notches are simplified. |
-| Ohio Spiderwort | 1026 | Early summer | Blooms stay open throughout the view. |
-| Culver's Root | 1027 | Summer | Tiny flowers merge along spikes. |
-| Foxglove Beardtongue | 1028 | Early summer | Throat hairs are not resolved. |
-| Rattlesnake Master | 1029 | Summer | Head spines are simplified. |
-| Compass Plant | 1030 | Summer | Basal leaves are too small. |
-| Prairie Smoke | 1031 | Spring | Fine seed hairs blend together. |
-| Sweet Black-eyed Susan | 1032 | Late summer | Disc texture is illustrative. |
-| Blue Flag Iris | 1033 | Early summer | Petal markings are approximate. |
-| Blue Vervain | 1034 | Summer | Small blooms merge along spikes. |
-| Wild Blue Phlox | 1035 | Spring | Petal edges are simplified. |
-| Obedient Plant | 1036 | Late summer | Flower positions are fixed. |
-| Indian Grass | 1037 | Fall | Fine awns fade at distance. |
-| Virginia Bluebells | 1038 | Spring | Bud-to-flower color changes are static. |
-| Bloodroot | 1039 | Early spring | Leaves do not expand after bloom. |
-| Mayapple | 1040 | Spring | Flowers can hide beneath leaves. |
-| Jack-in-the-pulpit | 1041 | Spring | Hood can obscure the central spike. |
-| Wild Ginger | 1042 | Spring | Ground-level flowers are hard to see. |
-| Virginia Wild Strawberry | 1043 | Spring | Flowering view does not show runner growth. |
-| Canada Anemone | 1044 | Late spring | Leaf divisions are approximate. |
-| Sensitive Fern | 1045 | Summer | Frond edges simplify at distance. |
-| Cinnamon Fern | 1046 | Late spring | Fertile fronds show a single stage. |
-| Christmas Fern | 1047 | Summer | Fine leaflet teeth are illustrative. |
+| Common Milkweed | 1441 | Summer | Flower hoods are simplified. |
+| Butterfly Milkweed | 1442 | Summer | Orange heads can merge at a distance. |
+| Swamp Milkweed | 1443 | Summer | Small flowers read as a pink mass. |
+| New England Aster (Michigan) | 1444 | Fall | Discs are small and distant stems can disappear. |
+| Stiff Goldenrod | 1445 | Late summer | Individual florets blend together. |
+| Marsh Blazing Star | 1446 | Summer | Spikes show a single flowering stage. |
+| Spotted Joe Pye Weed | 1447 | Late summer | Stem spots are hard to see at garden scale. |
+| Golden Alexanders | 1448 | Spring | Fine umbel branches simplify at distance. |
+| Wild Lupine | 1449 | Spring | Individual leaflets can overlap. |
+| Wild Geranium | 1450 | Spring | Leaf lobes are approximate. |
+| Virginia Mountain Mint | 1451 | Summer | Small blooms blend into pale clusters. |
+| Great Blue Lobelia | 1452 | Late summer | Flower throats are simplified. |
+| Little Bluestem (Michigan) | 1453 | Fall | Fine hairs on seed heads are approximate. |
+| Prairie Dropseed | 1454 | Late summer | Thin sprays can vanish on distant cards. |
+| Pennsylvania Sedge | 1455 | Spring | A single tuft does not show colony spread. |
+| Serviceberry | 1456 | Spring | Flowering view omits mature berries. |
+| Ninebark | 1457 | Early summer | Peeling bark is suggested by shading. |
+| American Elderberry | 1458 | Early summer | Flowering view omits ripe fruit. |
+| Spicebush | 1459 | Early spring | Bare flowering twigs, not summer foliage. |
+| Black Chokeberry | 1460 | Late summer | Dark fruit can blend into shade. |
+| Winterberry | 1461 | Winter | Leafless fruiting female only. |
+| Staghorn Sumac | 1462 | Late summer | Cones become red dots at distance. |
+| American Beech (Michigan) | 1463 | Summer | Broad oval crown restored; check density on distant cards. |
+| Black Cherry | 1464 | Summer | Distant cards fill some crown gaps. |
+| Sassafras (Michigan) | 1465 | Summer | Leaf shapes are illustrative. |
+| Showy Goldenrod | 1466 | Fall | Plumes lose detail at distance. |
+| Canada Goldenrod | 1467 | Late summer | Small sprays blend into bands. |
+| Smooth Aster | 1468 | Fall | Ray counts are approximate. |
+| Rough Blazing Star | 1469 | Late summer | Bracts are simplified. |
+| Gray-headed Coneflower | 1470 | Summer | Cone texture is illustrative. |
+| Missouri Ironweed | 1471 | Late summer | Florets read as tufts. |
+| Boneset | 1472 | Late summer | Joined leaf bases are hard to see. |
+| Lance-leaved Coreopsis | 1473 | Early summer | Ray notches are simplified. |
+| Ohio Spiderwort | 1474 | Early summer | Blooms stay open throughout the view. |
+| Culver's Root | 1475 | Summer | Tiny flowers merge along spikes. |
+| Foxglove Beardtongue | 1476 | Early summer | Throat hairs are not resolved. |
+| Rattlesnake Master | 1477 | Summer | Head spines are simplified. |
+| Compass Plant | 1478 | Summer | Basal leaves are too small. |
+| Prairie Smoke (Michigan) | 1479 | Spring | Fine seed hairs blend together. |
+| Sweet Black-eyed Susan | 1480 | Late summer | Disc texture is illustrative. |
+| Blue Flag Iris | 1481 | Early summer | Petal markings are approximate. |
+| Blue Vervain | 1482 | Summer | Small blooms merge along spikes. |
+| Wild Blue Phlox | 1483 | Spring | Petal edges are simplified. |
+| Obedient Plant | 1484 | Late summer | Flower positions are fixed. |
+| Indian Grass | 1485 | Fall | Fine awns fade at distance. |
+| Virginia Bluebells | 1486 | Spring | Bud-to-flower color changes are static. |
+| Bloodroot | 1487 | Early spring | Leaves do not expand after bloom. |
+| Mayapple | 1488 | Spring | Flowers can hide beneath leaves. |
+| Jack-in-the-pulpit | 1489 | Spring | Hood can obscure the central spike. |
+| Wild Ginger | 1490 | Spring | Ground-level flowers are hard to see. |
+| Virginia Wild Strawberry | 1491 | Spring | Flowering view does not show runner growth. |
+| Canada Anemone | 1492 | Late spring | Leaf divisions are approximate. |
+| Sensitive Fern | 1493 | Summer | Frond edges simplify at distance. |
+| Cinnamon Fern | 1494 | Late spring | Fertile fronds show a single stage. |
+| Christmas Fern | 1495 | Summer | Fine leaflet teeth are illustrative. |
 
 ## Close-up leaf panels
 
-These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. The default remains procedural. In this fork, try `createTree({ species: 'Sassafras', detail: 'closeup', leafImages: true, resolution: 1024 })` to use experimental [image blades](michigan-textures.md) on these five species. Sassafras, Common Milkweed and sumac are photo-derived; beech and geranium retain generated scan-style images. The alpha contour cuts the folded grid, and green-channel detail drives normals and a directional transmission mask in ORM alpha. The atlas is synchronous and self-contained; the indexed data adds to bundle size even when disabled. Recreate the tree to toggle. Balanced detail and unselected compound cards retain procedural shading. The table describes the procedural baseline, not measured image features.
+These five presets use `src/plants/native-leaves.js` in close-up mode. Counts and ratios are modelling choices, not measurements. The geometry is folded but single-sided in thickness; the studio shades the reverse separately. The default remains procedural. In this fork, try `createTree({ species: 'Sassafras', detail: 'closeup', leafImages: true, resolution: 1472 })` to use experimental [image blades](michigan-textures.md) on these five species. Sassafras, Common Milkweed and sumac are photo-derived; beech and geranium retain generated scan-style images. The alpha contour cuts the folded grid, and green-channel detail drives normals and a directional transmission mask in ORM alpha. The atlas is synchronous and self-contained; the indexed data adds to bundle size even when disabled. Recreate the tree to toggle. Balanced detail and unselected compound cards retain procedural shading. The table describes the procedural baseline, not measured image features.
 
 | NC State profile | Blade, attachment and vein targets |
 |---|---|
@@ -106,7 +110,7 @@ The linked profiles give mature dimensions, habit and flower colour. Height is t
 | Common Milkweed | [*Asclepias syriaca*](https://plants.ces.ncsu.edu/plants/asclepias-syriaca/) | 1.24 |
 | Butterfly Milkweed | [*Asclepias tuberosa*](https://plants.ces.ncsu.edu/plants/asclepias-tuberosa/) | 0.55 |
 | Swamp Milkweed | [*Asclepias incarnata*](https://plants.ces.ncsu.edu/plants/asclepias-incarnata/) | 1.32 |
-| New England Aster | [*Symphyotrichum novae-angliae*](https://plants.ces.ncsu.edu/plants/symphyotrichum-novae-angliae/) | 1.33 |
+| New England Aster (Michigan) | [*Symphyotrichum novae-angliae*](https://plants.ces.ncsu.edu/plants/symphyotrichum-novae-angliae/) | 1.33 |
 | Stiff Goldenrod | [*Solidago rigida*](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=f610) | 1.18 |
 | Marsh Blazing Star | [*Liatris spicata*](https://plants.ces.ncsu.edu/plants/liatris-spicata/) | 1.15 |
 | Spotted Joe Pye Weed | [*Eutrochium maculatum*](https://plants.ces.ncsu.edu/plants/eutrochium-maculatum/) | 1.82 |
@@ -115,7 +119,7 @@ The linked profiles give mature dimensions, habit and flower colour. Height is t
 | Wild Geranium | [*Geranium maculatum*](https://plants.ces.ncsu.edu/plants/geranium-maculatum/) | 0.43 |
 | Virginia Mountain Mint | [*Pycnanthemum virginianum*](https://plants.ces.ncsu.edu/plants/pycnanthemum-virginianum/) | 0.84 |
 | Great Blue Lobelia | [*Lobelia siphilitica*](https://plants.ces.ncsu.edu/plants/lobelia-siphilitica/) | 0.91 |
-| Little Bluestem | [*Schizachyrium scoparium*](https://plants.ces.ncsu.edu/plants/schizachyrium-scoparium/) | 1.02 |
+| Little Bluestem (Michigan) | [*Schizachyrium scoparium*](https://plants.ces.ncsu.edu/plants/schizachyrium-scoparium/) | 1.02 |
 | Prairie Dropseed | [*Sporobolus heterolepis*](https://plants.ces.ncsu.edu/plants/sporobolus-heterolepis/) | 0.78 |
 | Pennsylvania Sedge | [*Carex pensylvanica*](https://plants.ces.ncsu.edu/plants/carex-pensylvanica/) | 0.2 |
 
@@ -215,7 +219,7 @@ These exact scientific names are marked native (`N`) in the [Michigan Flora Onli
 
 ## Herbaceous measurements
 
-Height bands (m) use the species profiles linked above (NC State Extension and Missouri Botanical Garden), rounded outward. H × spread are default close-up mesh targets (metres; height above soil and larger horizontal span, not planting distances). Leaf targets are modelling choices in cm within or approximating the profile descriptions, not specimen measurements. Divided leaves give leaflet size; grasses use approximate blade length. See also [Illinois Wildflowers](https://www.illinoiswildflowers.info/prairie/plantx/com_milkweedx.htm) for common milkweed. Little Bluestem represents late summer, blue-green with sparse pale seed hairs. Sedge is vegetative.
+Height bands (m) use the species profiles linked above (NC State Extension and Missouri Botanical Garden), rounded outward. H × spread are default close-up mesh targets (metres; height above soil and larger horizontal span, not planting distances). Leaf targets are modelling choices in cm within or approximating the profile descriptions, not specimen measurements. Divided leaves give leaflet size; grasses use approximate blade length. See also [Illinois Wildflowers](https://www.illinoiswildflowers.info/prairie/plantx/com_milkweedx.htm) for common milkweed. Little Bluestem (Michigan) represents late summer, blue-green with sparse pale seed hairs. Sedge is vegetative.
 
 Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in the linked detail photo after resizing to 160 px), not calibrated reflectance; grasses use foliage instead of flowers. Links are habit / detail. Context photos may show stands or partial stems and different seasons. The close-up mesh is distinct from the reduced card LOD.
 
@@ -224,7 +228,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 | Common Milkweed | 0.91–1.53 | 1.19 × 0.36 | 19.3×10.2 | opposite oval | `#c7aab0` | [Copyrighted free use](<https://commons.wikimedia.org/wiki/File:2010-08-15_Unbekannte_Schnecken_und_Pflanze_15_km_s%C3%BCdlich_von_Kecskemet.jpg>) / [CC BY-SA 2.0 ca](<https://commons.wikimedia.org/wiki/File:Asclepias_syriaca.jpg>) |
 | Butterfly Milkweed | .30–.61 | 0.56 × 0.46 | 7.9×2.1 | alternate lance | `#f97e2c` | [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:Asclepias_tuberosa_interior.jpg>) / [CC BY 2.0](<https://commons.wikimedia.org/wiki/File:Ascepias_tuberosa_subsp._interior.jpg>) |
 | Swamp Milkweed | .91–1.53 | 1.30 × 0.62 | 13.2×2.1 | opposite lance | `#d17fa1` | [Public domain](<https://commons.wikimedia.org/wiki/File:Ascleias_incarnata_028_php.jpg>) / [CC BY-SA 3.0](<https://commons.wikimedia.org/wiki/File:Swamp_milkweed_monarch.jpg>) |
-| New England Aster | .91–1.83 | 1.30 × 0.82 | 7.8×3.2 | alternate clasping | `#9554c3` | [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:Aster_novae-angliae_0zz.jpg>) / [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:2023-10-19_15_10_38_New_England_Aster_blooming_along_New_Jersey_State_Route_31_at_Mercer_County_Route_612_(Marshalls_Corner-Woodsville_Road)_in_Hopewell_Township,_Mercer_County,_New_Jersey.jpg>) |
+| New England Aster (Michigan) | .91–1.83 | 1.30 × 0.82 | 7.8×3.2 | alternate clasping | `#9554c3` | [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:Aster_novae-angliae_0zz.jpg>) / [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:2023-10-19_15_10_38_New_England_Aster_blooming_along_New_Jersey_State_Route_31_at_Mercer_County_Route_612_(Marshalls_Corner-Woodsville_Road)_in_Hopewell_Township,_Mercer_County,_New_Jersey.jpg>) |
 | Stiff Goldenrod | .91–1.53 | 1.16 × 0.50 | 9.4×5.5 | alternate clasping oval + basal | `#e6c921` | [Public domain](<https://commons.wikimedia.org/wiki/File:Oligoneuron_rigidum_EPA-1.jpg>) / [CC BY-SA 2.0](<https://commons.wikimedia.org/wiki/File:Solidago_rigida_(4991315217).jpg>) |
 | Marsh Blazing Star | .91–1.83 | 1.12 × 0.46 | 18.8×0.9 | alternate linear + basal | `#c451c6` | [CC BY-SA 2.5](<https://commons.wikimedia.org/wiki/File:Liatris_spicata_(Compositae)_plant.JPG>) / [CC BY-SA 3.0](<https://commons.wikimedia.org/wiki/File:Liatris_spicata_003.JPG>) |
 | Spotted Joe Pye Weed | 1.21–2.14 | 1.83 × 0.93 | 24×9 | whorls of five, toothed | `#b47d95` | [CC BY 2.0](<https://commons.wikimedia.org/wiki/File:2016.08.23_17.45.25_DSC05684_-_Flickr_-_andrey_zharkikh.jpg>) / [CC BY 2.0](<https://commons.wikimedia.org/wiki/File:2016.08.23_17.45.16_DSC05683_-_Flickr_-_andrey_zharkikh.jpg>) |
@@ -233,7 +237,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 | Wild Geranium | .35–.46 | 0.42 × 0.34 | 12×12 | basal five-lobed | `#cec6e2` | [CC BY-SA 3.0](<https://commons.wikimedia.org/wiki/File:Geranium_maculatum_plant_001.JPG>) / [CC BY-SA 3.0](<https://commons.wikimedia.org/wiki/File:Geranium_maculatum_Leatherwood_Lake.jpg>) |
 | Virginia Mountain Mint | .60–.92 | 0.82 × 0.48 | 6×0.65 | opposite linear | `#f5f0f3` | [Public domain](<https://commons.wikimedia.org/wiki/File:Pycnanthemum-virginianum.JPG>) / [Public domain](<https://commons.wikimedia.org/wiki/File:Pycnanthemum_tenuifolium001.jpg>) |
 | Great Blue Lobelia | .45–1.22 | 0.87 × 0.35 | 13.4×3.8 | alternate lance | `#4f55be` | [CC BY-SA 4.0](<https://commons.wikimedia.org/wiki/File:Lobelia_siphilitica.jpg>) / [Public domain](<https://commons.wikimedia.org/wiki/File:Great_blue_lobelia_plant_flower_lobelia_siphilitica.jpg>) |
-| Little Bluestem | .61–1.22 | 1.00 × 0.63 | 60×0.19 | upright linear | `#749583` | [CC BY 3.0](<https://commons.wikimedia.org/wiki/File:Schizachyrium_scoparium_-_JBM.jpg>) / [CC0](<https://commons.wikimedia.org/wiki/File:Little_bluestem_prairie_grass_(35769297770).jpg>) |
+| Little Bluestem (Michigan) | .61–1.22 | 1.00 × 0.63 | 60×0.19 | upright linear | `#749583` | [CC BY 3.0](<https://commons.wikimedia.org/wiki/File:Schizachyrium_scoparium_-_JBM.jpg>) / [CC0](<https://commons.wikimedia.org/wiki/File:Little_bluestem_prairie_grass_(35769297770).jpg>) |
 | Prairie Dropseed | .60–.92 | 0.78 × 0.84 | 52×0.14 | arching linear | `#7f9a43` | [Public domain](<https://commons.wikimedia.org/wiki/File:Sporobolus_heterolepis_-_Botanischer_Garten_M%C3%BCnchen-Nymphenburg_-_DSC07704.JPG>) / [Public domain](<https://commons.wikimedia.org/wiki/File:Sporobolus_heterolepis_-_Berlin_Botanical_Garden_-_IMG_8612.JPG>) |
 | Pennsylvania Sedge | .025–.205 | 0.19 × 0.29 | 18×0.14 | basal linear | `#759141` | [CC0](<https://commons.wikimedia.org/wiki/File:Carex_pensylvanica_-_Garden_in_the_Wood_-_Massachusetts.jpg>) / [Public domain](<https://commons.wikimedia.org/wiki/File:CarexPensylvanica.jpg>) |
 
@@ -258,7 +262,7 @@ Swatches are reference pixels (nearest sRGB pixel to a leading palette colour in
 | [Foxglove Beardtongue](https://plants.ces.ncsu.edu/plants/penstemon-digitalis/) | [*Penstemon digitalis*](https://michiganflora.net/record/1957) N | 2-4 × 1.5-2 | 11 × 3.6, opposite | `#f2f5fe` | spring bloom |
 | [Rattlesnake Master](https://plants.ces.ncsu.edu/plants/eryngium-yuccifolium/) | [*Eryngium yuccifolium*](https://michiganflora.net/record/122) N | 4-6 × 3-6 | 48 × 3.2, alternate | `#dae6d0` | summer bloom |
 | [Compass Plant](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?kempercode=f580) | [*Silphium laciniatum*](https://michiganflora.net/record/446) N | 5-9 × 1.5-3 | 48 × 24, alternate | `#eedb07` | summer bloom |
-| [Prairie Smoke](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=286420) | [*Geum triflorum*](https://michiganflora.net/record/2489) N | .5-1.5 × .5-1 | 12 × 4, basal | `#ae414e` | spring flowering, nodding urns in threes |
+| [Prairie Smoke (Michigan)](https://missouribotanicalgarden.org/PlantFinder/PlantFinderDetails.aspx?taxonid=286420) | [*Geum triflorum*](https://michiganflora.net/record/2489) N | .5-1.5 × .5-1 | 12 × 4, basal | `#ae414e` | spring flowering, nodding urns in threes |
 | [Sweet Black-eyed Susan](https://plants.ces.ncsu.edu/plants/rudbeckia-subtomentosa/) | [*Rudbeckia subtomentosa*](https://michiganflora.net/record/438) N | 3-5 × 1-2 | 16 × 8, alternate | `#f6d126` | summer bloom |
 
 ## Wetland and woodland additions

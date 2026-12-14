@@ -1,6 +1,7 @@
 import { section, choice } from './controls.js'
-import { options, rules } from '../src/rules.js'
+import { barkPreset, options, rules } from '../src/rules.js'
 import { foliageProfile } from '../src/foliage.js'
+import { supportsAutumn } from '../src/autumn.js'
 import { coarse, peeling, bladeDefaults, profileKeys, customOrgan, organShape } from '../src/designer.js'
 import { fruitShape, floweringShape } from '../src/plants/catalog.js'
 import './designer.css'
@@ -62,6 +63,13 @@ export function materialDesigner(root, wood, p, { field, tint, commit }) {
   const menu = (box, title, key) => choice(box, title, p[key], entries(key), (v) => commit({ [key]: v }))
   const native = rules({ species: p.species })
   wood.classList.add('designer')
+  choice(
+    wood,
+    'Bark source',
+    p.barkSource,
+    options.barkSource.map((v) => [v, v === 'native' ? 'This species' : v]),
+    (source) => commit(barkPreset(p.species, source)),
+  )
   menu(wood, 'Surface', 'barkType')
   tint(wood, 'Base colour', 'bark')
   field(wood, 'Bark scale', 'barkScale', 0.01, '×')
@@ -99,15 +107,7 @@ export function materialDesigner(root, wood, p, { field, tint, commit }) {
     options.barkResolution.map((v) => [v, v ? v + ' × ' + v : 'Auto']),
     (v) => commit({ barkResolution: v }),
   )
-  reset(structure, 'Restore species bark', () =>
-    commit(
-      Object.fromEntries(
-        'barkType bark barkScale ridges roughness grooveScale grooveDepth grainLean peelAmount peelLift weathering lichen scars barkTransition twigSmooth youngBark'
-          .split(' ')
-          .map((k) => [k, native[k]]),
-      ),
-    ),
-  )
+  reset(structure, 'Restore species bark', () => commit(barkPreset(p.species, 'native')))
   const foliage = section(root, 'Foliage', 'Leaf')
   foliage.classList.add('designer')
   foliage.insertAdjacentHTML('beforeend', '<div class="tiles" data-kind="leaf"></div>')
@@ -146,6 +146,14 @@ export function materialDesigner(root, wood, p, { field, tint, commit }) {
   )
   if (p.leafOpacity != null) field(foliage, 'Leaf opacity', 'leafOpacity', 1, '%')
   field(foliage, 'Leaf roughness', 'leafRoughness')
+  if (supportsAutumn(p) && !['winter', 'dead', 'charred'].includes(p.habit)) {
+    field(foliage, 'Autumn progress', 'autumn', 1, '%')
+    tint(foliage, 'Late colour', 'autumnColour')
+    note(
+      foliage,
+      'Outer leaves turn gold first, then take on the late colour. Keep vertex colours when importing the model.',
+    )
+  }
   reset(foliage, 'Restore native leaf profile', () => commit(restore('native')))
   const shape = drawer(root, 'Leaf shape and edge')
   const needle = !!profile.branchlet || ['needle', 'pine'].includes(p.shape),

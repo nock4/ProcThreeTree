@@ -1,4 +1,8 @@
 import { withMichigan, michiganRows } from './plants/michigan.js'
+import { madagascarOnly, ecuadorAreas } from './plants/country-ranges.js'
+import { brazilDomains } from './plants/brazil-domains.js'
+import { countryRegular, countryRows } from './plants/countries/index.js'
+import { countryPlans, countryRegions, nativeCountries } from './plants/countries.js'
 import { bushRows } from './plants/bushes.js'
 import { colombiaRows, withColombia } from './plants/colombia.js'
 import { khejri, kutchRows } from './plants/kutch.js'
@@ -819,7 +823,7 @@ const freeze = Object.freeze
 const words = (s) => freeze(s.split(' '))
 function natureRecord(m) {
   const { id, name, latin: botanicalName, type, kind, height } = m
-  const regions = words(withMichigan(botanicalName, withColombia(botanicalName, m.region))),
+  const regions = words(withMichigan(botanicalName, countryRegions(botanicalName, withColombia(botanicalName, m.region)))),
     habitats = words(m.habitat),
     traits = words(m.traits)
   const isTree = kind === 'tree'
@@ -874,9 +878,9 @@ function plantId(index) {
   if (index < rows.length) return index + 20
   const offset = index - rows.length
   const firstColombia = bushRows.length + kutchRows.length
-  // Two nature presets follow the four Colombian plant rows.
-  const firstMichigan = firstColombia + colombiaRows.length
-  if (offset >= firstMichigan) return 993 + offset - firstMichigan
+  const next = offset - firstColombia - colombiaRows.length
+  if (next >= countryRows.length) return 1441 + next - countryRows.length
+  if (next >= 0) return countryRegular[next].id
   return offset < firstColombia ? 935 + offset : 987 + offset - firstColombia
 }
 
@@ -884,10 +888,10 @@ const added = [...natureRows.map(natureRecord), ...specimens]
 export const sceneryCatalog = freeze(added.filter((s) => isScenery(s.kind)))
 export const speciesCatalog = freeze(
   rows
-    .concat(bushRows, kutchRows, colombiaRows, michiganRows)
+    .concat(bushRows, kutchRows, colombiaRows, countryRows, michiganRows)
     .map(([name, botanicalName, type, locations, biomes, features], id) => {
       const { height, shape, barkType } = rules({ species: name })
-      const regions = words(withMichigan(botanicalName, withColombia(botanicalName, locations))),
+      const regions = words(withMichigan(botanicalName, countryRegions(botanicalName, withColombia(botanicalName, locations)))),
         habitats = words(biomes),
         traits = words(foodPlants.has(name) ? features + ' edible' : features)
       const kind = nonTreeKind[name] ?? 'tree'
@@ -932,6 +936,70 @@ export const speciesCatalog = freeze(
     .concat(added.filter((s) => !isScenery(s.kind)))
     .sort((a, b) => a.id - b.id),
 )
+// Keep the existing region tags for cultivated plants and habitat palettes.
+// These collection counts always exclude rocks, litter and other scenery.
+export const countryCatalog = freeze(
+  Object.fromEntries(
+    Object.entries(countryPlans).map(([key, [label, , target]]) => {
+      const plants = speciesCatalog.filter((s) => s.regions.includes(key))
+      const native = plants.filter((s) => nativeCountries(s.botanicalName).includes(key))
+      return [key, freeze({ label, target, plants: freeze(plants), native: freeze(native) })]
+    }),
+  ),
+)
+
+// National totals count a species once, even when it occurs in both areas.
+const ecuadorGroup = (label, code) =>
+  freeze({
+    label,
+    plants: freeze(
+      countryCatalog.ecuador.native.filter((p) =>
+        ecuadorAreas[p.botanicalName]?.split(' ').includes(code),
+      ),
+    ),
+  })
+export const ecuadorCollections = freeze({
+  'ecuador-mainland-native': ecuadorGroup('Mainland natives', 'ECU'),
+  'ecuador-galapagos-native': ecuadorGroup('Galápagos natives', 'GAL'),
+})
+
+// "Only" is checked against all WCVP geographical areas, including those
+// for which we don't yet offer a collection in the editor.
+const madagascarGroup = (label, include) =>
+  freeze({
+    label,
+    plants: freeze(countryCatalog.madagascar.native.filter((p) => include(p.botanicalName))),
+  })
+export const madagascarCollections = freeze({
+  'madagascar-only': madagascarGroup('Madagascar only (Kew)', (name) => madagascarOnly.includes(name)),
+  'madagascar-baobabs': madagascarGroup('Native baobabs', (name) => name.startsWith('Adansonia ')),
+})
+
+// Biome membership can overlap. Require a native national record in
+// addition to the Kew country filter, including for pre-existing models.
+const brazilLabels = {
+  amazon: 'Amazon',
+  'atlantic-forest': 'Atlantic Forest',
+  cerrado: 'Cerrado',
+  caatinga: 'Caatinga',
+  pantanal: 'Pantanal',
+  pampa: 'Pampa',
+}
+export const brazilBiomes = freeze(
+  Object.fromEntries(
+    Object.entries(brazilLabels).map(([key, label]) => {
+      const plants = countryCatalog.brazil.native.filter((p) =>
+        brazilDomains[p.botanicalName]?.[1].split(' ').includes(key),
+      )
+      return ['brazil-' + key, freeze({ label, plants: freeze(plants) })]
+    }),
+  ),
+)
+export function brazilSource(name) {
+  if (!Object.hasOwn(brazilDomains, name)) return
+  return 'https://floradobrasil.jbrj.gov.br/FB' + brazilDomains[name][0]
+}
+
 export const plantKind = freeze(Object.fromEntries(speciesCatalog.map(({ name, kind }) => [name, kind])))
 const collect = (field) => freeze([...new Set(speciesCatalog.flatMap((item) => item[field]))].sort())
 export const speciesTags = collect('tags')
@@ -983,6 +1051,21 @@ const orders = {
 }
 export const speciesSorts = freeze(Object.keys(orders))
 
+// Catalogue records are immutable and shared by the plant, rock and asset
+// lists. Only index records that are actually searched, once per session.
+const searchIndex = new WeakMap()
+function searchFields(item) {
+  let fields = searchIndex.get(item)
+  if (!fields) {
+    const name = normalise(item.name)
+    const latin = normalise(item.botanicalName)
+    const alias = item.alias ? normalise(item.alias) : ''
+    fields = { name, latin, alias }
+    searchIndex.set(item, fields)
+  }
+  return fields
+}
+
 // Return metadata only. No meshes, textures or Three.js context are needed.
 function searchRecords(records, query = {}) {
   if (typeof query === 'string' || Array.isArray(query)) query = { tags: query }
@@ -992,14 +1075,14 @@ function searchRecords(records, query = {}) {
     any = asTags(anyTags),
     excluded = asTags(excludeTags)
   const text = normalise(search)
+  const assetType = kind && normalise(kind)
   // Search combinations of common names, scientific names and tags. Single
   // terms still support infixes, including unaccented and hyphenated names.
   const terms = text.split('-').filter(Boolean)
   function matchesText(item) {
     if (!text) return true
-    const name = normalise(item.name)
-    const latin = normalise(item.botanicalName)
-    const alias = item.alias ? normalise(item.alias) : ''
+    const fields = searchFields(item)
+    const { name, latin, alias } = fields
     if (
       name.includes(text) ||
       alias.includes(text) ||
@@ -1008,13 +1091,13 @@ function searchRecords(records, query = {}) {
     )
       return true
     if (terms.length < 2) return false
-    const words = [name, alias, latin, ...item.tags].join('-').split('-')
-    return terms.every((term) => words.some((word) => word.startsWith(term)))
+    fields.words ??= [name, alias, latin, ...item.tags].join('-').split('-')
+    return terms.every((term) => fields.words.some((word) => word.startsWith(term)))
   }
   const matches = records.filter((item) => {
     const has = (tag) => item.tags.includes(tag)
     return (
-      (!kind || item.kind === normalise(kind) || (kind === 'bush' && item.kind === 'shrub')) &&
+      (!kind || item.kind === assetType || (kind === 'bush' && item.kind === 'shrub')) &&
       (!variant || item.variants.includes(variant)) &&
       required.every(has) &&
       (!any.length || any.some(has)) &&

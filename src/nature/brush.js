@@ -131,7 +131,7 @@ export function makeBrush(batch, p, m, rng) {
           .addScaledVector(ring(angle + pi / 2), sin(a) * r * depth)
         return [pos, paint ? paint(t, a, c, pos) : shade(c, 0.79 + 0.31 * t)]
       },
-      { wrap: true, minRows: 2, minCols: 4, fine },
+      { wrap: true, minRows: opts.minRows ?? 2, minCols: opts.minCols ?? 4, fine },
     )
   }
   // The midvein is independent of the lamina. Positive arch curves a drooping blade
@@ -214,6 +214,7 @@ export function makeBrush(batch, p, m, rng) {
             ripple: 0.055,
             cols: small ? 2 : close ? 6 : 4,
             rows: small ? 4 : close ? 9 : 6,
+            flutter: options.flutter,
             fine: l >= 2,
             minRows: 2,
           },
@@ -235,9 +236,9 @@ export function makeBrush(batch, p, m, rng) {
     const pos = g.attributes.position
     g.computeBoundingBox()
     const { min, max } = g.boundingBox,
-      cy = min.y,
-      cx = (min.x + max.x) / 2,
-      cz = (min.z + max.z) / 2
+      cy = p.mount ? 0 : min.y,
+      cx = p.mount ? 0 : (min.x + max.x) / 2,
+      cz = p.mount ? 0 : (min.z + max.z) / 2
     const s = p.height / (max.y - min.y)
     const scale = s * p.spread * (p.variant === 'compact' ? 0.67 : p.variant === 'spreading' ? 1.42 : 1)
     for (let i = 0; i < pos.count; i++) {
