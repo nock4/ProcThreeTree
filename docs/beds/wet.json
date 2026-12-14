@@ -1,0 +1,34 @@
+{
+  "kind": "treegen-forest",
+  "version": 1,
+  "preset": "game",
+  "tags": [],
+  "species": [
+    "Great Blue Lobelia",
+    "Soft Rush",
+    "Spotted Joe Pye Weed",
+    "Blue Vervain",
+    "Swamp Milkweed",
+    "Blue Flag Iris"
+  ],
+  "config": {
+    "count": 180,
+    "spacing": 0.81,
+    "grouping": 0.72,
+    "variation": 0.89,
+    "variants": 1,
+    "speciesLimit": 6,
+    "trail": false,
+    "relief": 0
+  },
+  "ground": {
+    "preset": "sedge",
+    "height": 0.36,
+    "density": 115,
+    "green": "#41643c",
+    "tips": "#95ad57",
+    "patchiness": 0.49,
+    "quality": "mobile",
+    "wind": 0
+  }
+}

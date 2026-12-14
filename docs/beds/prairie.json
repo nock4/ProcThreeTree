@@ -1,0 +1,35 @@
+{
+  "kind": "treegen-forest",
+  "version": 1,
+  "preset": "game",
+  "tags": [],
+  "species": [
+    "Little Bluestem (Michigan)",
+    "Prairie Dropseed",
+    "Indian Grass",
+    "Butterfly Milkweed",
+    "Gray-headed Coneflower",
+    "Rough Blazing Star"
+  ],
+  "config": {
+    "count": 180,
+    "spacing": 0.79,
+    "grouping": 0.72,
+    "variation": 0.89,
+    "variants": 1,
+    "speciesLimit": 6,
+    "trail": false,
+    "relief": 0
+  },
+  "ground": {
+    "preset": "prairie",
+    "height": 0.32,
+    "density": 104,
+    "green": "#72874a",
+    "tips": "#c4b572",
+    "dryness": 0.32,
+    "patchiness": 0.67,
+    "quality": "mobile",
+    "wind": 0
+  }
+}

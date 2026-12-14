@@ -1,0 +1,35 @@
+{
+  "kind": "treegen-forest",
+  "version": 1,
+  "preset": "game",
+  "tags": [],
+  "species": [
+    "Pennsylvania Sedge",
+    "Virginia Wild Strawberry",
+    "Christmas Fern",
+    "Mayapple",
+    "Virginia Bluebells",
+    "Wild Blue Phlox"
+  ],
+  "config": {
+    "count": 180,
+    "spacing": 1.2,
+    "grouping": 0.72,
+    "variation": 0.89,
+    "variants": 1,
+    "speciesLimit": 6,
+    "trail": false,
+    "relief": 0
+  },
+  "ground": {
+    "preset": "woodland",
+    "height": 0.115,
+    "density": 73,
+    "green": "#4f7037",
+    "tips": "#93a859",
+    "dryness": 0.19,
+    "patchiness": 0.83,
+    "quality": "mobile",
+    "wind": 0
+  }
+}
