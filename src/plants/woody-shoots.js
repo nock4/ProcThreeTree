@@ -47,7 +47,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
       Spicebush: 0.0075,
       'Black Chokeberry': 0.047,
       Winterberry: 0.011,
-      'Staghorn Sumac': 0.051,
+      'Staghorn Sumac': 0.05,
     }[name]
     const anchor = at(path, t)
     const side = ray(angle + Math.PI / 2)
@@ -75,17 +75,18 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     }
     const count = Math.max(2, Math.round(p.density * (service ? 5 : elder ? 5 : sumac ? 12 : 13)))
     for (let k = 0; k < count; k++) {
-      const t = (sumac ? 0.77 : 0.12) + ((sumac ? 0.22 : elder ? 0.49 : choke ? 0.64 : 0.84) * k) / count
+      // Leave the end of the shoot bare below the upright fruit spike.
+      const t = (sumac ? 0.64 : 0.12) + ((sumac ? 0.2 : elder ? 0.49 : choke ? 0.64 : 0.84) * k) / count
       const theta = angle + (elder ? (k * Math.PI) / 2 : k * turn) + 0.26 * j()
       for (let side = 0; side < (elder ? 2 : 1); side++) {
         const az = theta + side * Math.PI
-        const axis = ray(az, 1, (sumac ? -0.46 + (1.15 * k) / count : 0.32) + 0.38 * j()).normalize()
+        const axis = ray(az, 1, (sumac ? -0.52 + (0.55 * k) / count : 0.32) + 0.38 * j()).normalize()
         const length = h * (p.leafSize * lengthScale) * 0.1 * (1 + 0.19 * j())
         blade(at(path, t), axis, ray(az + Math.PI / 2), length, path[0], 1.19 + 0.16 * j())
       }
     }
     const display = p.detail === 'closeup' && (choke || name === 'Ninebark')
-    if (j() < (display ? 0.97 : sumac ? 0.18 : choke ? 0.62 : elder ? -0.08 : 0.71)) head(path, 1, angle)
+    if (j() < (display ? 0.97 : sumac ? 0.77 : choke ? 0.62 : elder ? -0.08 : 0.71)) head(path, 1, angle)
   }
   if (!sumac && !choke && !bare) dress(stem, a)
   for (let k = 0; k < p.forks; k++) {
@@ -96,7 +97,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     const fork = limb(
       start,
       ray(angle, h * (sumac ? 0.22 : 0.123) * (0.94 + 0.36 * r()), height),
-      radius * (sumac ? 0.49 - 0.13 * t : 0.45 - 0.21 * t),
+      radius * (sumac ? 0.6 - 0.13 * t : 0.45 - 0.21 * t),
       6,
       6,
       2,
@@ -111,7 +112,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
       const twig = limb(
         base,
         ray(az, h * (sumac ? 0.11 : 0.078), h * (0.071 + 0.049 * r())),
-        radius * (sumac ? 0.21 : 0.105),
+        radius * (sumac ? 0.27 : 0.105),
         4,
         4,
         3,

@@ -38,13 +38,13 @@ export function treeBloom(
   if (form === 'bloom' && p.species === 'Staghorn Sumac') {
     // A tapered spike with overlapping tufts of drupes, not a flat flower.
     const tip = shift(base, dir, len * 0.96)
-    tube(start, tip, len * 0.125, len * 0.018, colour, 8)
-    const count = compact ? 16 : 36
+    tube(start, tip, len * 0.18, len * 0.036, colour, 8)
+    const count = compact ? 22 : 42
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count
       const axis = shift(start, dir, len * 0.74 * t)
-      const q = shift(axis, around(turn * i), len * (0.11 - 0.088 * t))
-      const size = len * (0.072 - 0.04 * t)
+      const q = shift(axis, around(turn * i), len * (0.155 - 0.12 * t))
+      const size = len * (0.087 - 0.045 * t)
       bead(q, dir, size, size * 1.55, colour.clone().multiplyScalar(1.2 + 0.35 * sin(i)), 5, 3)
     }
     return
