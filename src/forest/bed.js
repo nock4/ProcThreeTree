@@ -38,7 +38,10 @@ export function plantBed(site, config, instances, models) {
       p.depth *= factor
     }
     const mother = instances[p.group]
-    const carpet = woods && ['Pennsylvania Sedge', 'Wild Ginger'].includes(name(p))
+    const prairie = config.bed === 'prairie' && models.some(m => m.species === 'June Grass')
+    const grass = prairie && ['Little Bluestem (Michigan)', 'Prairie Dropseed', 'June Grass',
+      'Indian Grass', 'Sideoats Grama'].includes(name(p))
+    const carpet = grass || woods && ['Pennsylvania Sedge', 'Wild Ginger'].includes(name(p))
     const clearance = pad ? .41 * p.width : spacing * (woods ? .18 : .26)
     let best = -Infinity, candidate
     for (let j = 0; j < 64; j++) {
@@ -61,6 +64,12 @@ export function plantBed(site, config, instances, models) {
     if (candidate) {
       p.x = candidate.x
       p.z = candidate.z
+      if (grass) {
+        p.width *= 1.27
+        p.depth *= 1.27
+      } else if (prairie && name(p) === 'Oxeye Sunflower') {
+        p.height *= .78
+      }
       if (woods) {
         // Sun flecks shared by adjacent crowns, with cooler light in the gaps.
         const { x, z } = p

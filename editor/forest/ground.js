@@ -75,8 +75,8 @@ export function grassField({ site, config }, p) {
     sample = {}
   const short = p.height < 0.13
   const bands = config?.bed
-    ? [[0, 3, config.bed === 'wood' ? 7 : config.bed === 'wet' ? 4 : 2, 'mobile'],
-       [3, 7, config.bed === 'wood' ? 3 : 1, 'mobile']]
+    ? [[0, 3, config.bed === 'wood' ? 7 : config.bed === 'wet' ? 4 : 5, 'mobile'],
+       [3, 7, config.bed === 'wet' ? 1 : 3, 'mobile']]
     : mobile
     ? [
         [0, 4, short ? 4 : 2, 'mobile'],

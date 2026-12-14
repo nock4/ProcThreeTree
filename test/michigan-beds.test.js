@@ -55,10 +55,10 @@ for (const [bed, soil] of [['prairie', 'loam'], ['wet', 'mud'], ['wood', 'litter
     assert.ok(ground.density > 0)
     const { models, instances } = planForest({}, { ...config, species })
     const names = instances.map(p => models[p.model].species)
-    assert.equal(new Set(names).size, bed === 'wood' ? 10 : 6)
+    assert.equal(new Set(names).size, bed === 'wet' ? 6 : 10)
     assert.deepEqual(new Set(names), new Set(species))
     if (bed === 'prairie') {
-      const grasses = new Set(['Little Bluestem (Michigan)', 'Prairie Dropseed', 'Indian Grass'])
+      const grasses = new Set(['Little Bluestem (Michigan)', 'Prairie Dropseed', 'Indian Grass', 'Sideoats Grama', 'June Grass'])
       const fraction = names.filter(name => grasses.has(name)).length / names.length
       assert.ok(fraction >= .5 && fraction <= .7)
     }
