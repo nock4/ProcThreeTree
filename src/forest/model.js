@@ -1,4 +1,6 @@
 import { ThreeJSTreeGen } from '../tree.js'
+import { michiganPresets } from '../plants/catalog.js'
+import { slicedModel } from './slices.js'
 import { rules } from '../rules.js'
 import { createMeshLOD } from '../lod.js'
 import { buildMeshlets, expandMeshlets } from './meshlets.js'
@@ -20,9 +22,10 @@ export function createForestModel(input, { detail = 0.12, resolution = 256, mesh
           leafSize: p.leafSize * 1.13,
           density: p.density * 1.09,
         }
-  const tree = new ThreeJSTreeGen({ ...recipe, resolution })
+  const sliced = detail < 1 && Object.hasOwn(michiganPresets, p.species)
+  const tree = sliced ? slicedModel({ ...p, resolution }) : new ThreeJSTreeGen({ ...recipe, resolution })
   try {
-    if (detail < 1 && !p.planes) {
+    if (!sliced && detail < 1 && !p.planes) {
       const reduced = createMeshLOD(tree, detail)
       for (const [i, mesh] of tree.children.entries()) {
         mesh.geometry.dispose()

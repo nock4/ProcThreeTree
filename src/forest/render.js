@@ -1,7 +1,8 @@
 import { isCard } from '../plants/catalog.js'
 import * as T from 'three'
 import { distanceBatch, distanceUpdates } from './distance.js'
-import { bakeImpostor } from '../impostor.js'
+import { bakeImpostor, createImpostor } from '../impostor.js'
+import { michiganPresets } from '../plants/catalog.js'
 import { planForest } from './plan.js'
 import { createForestModel } from './model.js'
 
@@ -40,6 +41,13 @@ function batchFor(tree, instances, atlas) {
     colours[4 * i + 3] = 1
   }
   const data = { model: instances[0].model, matrices, colours }
+  if (atlas?.plantCard) {
+    const card = createImpostor(atlas, { matrices, castShadow: true })
+    const tint = new T.Color()
+    for (const [i, item] of instances.entries()) card.setColorAt(i, tint.fromArray(item.tint))
+    card.computeBoundingBox()
+    return { ...data, draws: [card] }
+  }
   if (atlas) return { ...data, ...distanceBatch(tree, atlas, matrices, colours) }
   const draws = []
   for (const {
@@ -84,7 +92,8 @@ export function assembleForest(plan, models, atlases) {
   for (const instances of partition(plan, atlases)) {
     const tree = models[instances[0].model]
     const batch = batchFor(tree, instances, atlases?.[instances[0].model])
-    if (atlases && !tree.recipe.planes && !batch.far) throw Error('Missing forest atlas')
+    if (needsForestAtlas(plan) && atlases && !tree.recipe.planes && !atlases[instances[0].model])
+      throw Error('Missing forest atlas')
     forest.batches.push(batch)
     for (const mesh of batch.draws) {
       forest.add(mesh)
@@ -96,7 +105,7 @@ export function assembleForest(plan, models, atlases) {
     for (const part of tree.children)
       stats.meshlets += ((part.geometry.meshlets?.descriptors.length ?? 0) * instances.length) / 4
   }
-  if (atlases) forest.updateLOD = distanceUpdates(forest)
+  if (forest.batches.some((batch) => batch.far)) forest.updateLOD = distanceUpdates(forest)
   forest.updateWind = (time, strength, options) =>
     models.forEach((tree) => tree?.updateWind(time, strength, options))
   forest.dispose = () => {
@@ -109,20 +118,43 @@ export function assembleForest(plan, models, atlases) {
 export const forestAtlasOptions = Object.freeze({ system: 'depth', grid: 5, tile: 128, supersample: 1 })
 export const forestMeshLimit = 240
 export const needsForestAtlas = (plan) => plan.config.count > forestMeshLimit && !groundCoverOnly(plan)
+// A card and its promoted sibling share a seed and the same source mesh.
+export const plantCard = (input, options) =>
+  options.detail !== 1 && input.detail !== 'closeup' && Object.hasOwn(michiganPresets, input.species)
+export function bakePlant(renderer, tree) {
+  const atlas = bakeImpostor(renderer, tree, {
+    ...forestAtlasOptions,
+    system: 'nearest',
+    tile: Math.min(256, tree.recipe.resolution),
+    cutoff: 0.42,
+    backlight: 0.1,
+  })
+  atlas.plantCard = true
+  return atlas
+}
 export function createForest(query = {}, options = {}) {
   const plan = planForest(query, options)
   const models = []
-  const atlases = options.renderer && needsForestAtlas(plan) ? [] : null
+  const adaptive = options.renderer && needsForestAtlas(plan)
+  const atlases =
+    adaptive || (options.renderer && plan.models.some((m) => plantCard(m, options))) ? [] : null
   const release = () => {
     atlases?.forEach((atlas) => atlas.dispose())
     models.forEach((tree) => tree.dispose())
   }
   try {
-    for (const id of new Set(plan.instances.map((item) => item.model)))
-      models[id] = createForestModel(plan.models[id], options)
+    for (const id of new Set(plan.instances.map((item) => item.model))) {
+      const input = plan.models[id]
+      models[id] = createForestModel(
+        atlases && plantCard(input, options) ? { ...input, detail: 'closeup' } : input,
+        options,
+      )
+    }
     if (atlases)
       models.forEach((tree, id) => {
-        if (!tree.recipe.planes) atlases[id] = bakeImpostor(options.renderer, tree, forestAtlasOptions)
+        if (plantCard(plan.models[id], options)) atlases[id] = bakePlant(options.renderer, tree)
+        else if (adaptive && !tree.recipe.planes)
+          atlases[id] = bakeImpostor(options.renderer, tree, forestAtlasOptions)
       })
     const forest = assembleForest(plan, models, atlases)
     const disposeInstances = forest.dispose

@@ -18,6 +18,21 @@ import {
   createTreeLODChain,
 } from '../src/index.js'
 
+test('Michigan renderer-free cutouts retain closeup bounds and sampled coverage', () => {
+  for (const species of ['Indian Grass', 'Virginia Bluebells', 'Sensitive Fern', 'Ninebark', 'Black Chokeberry']) {
+    const far = createForestModel({ species })
+    const full = createForestModel({ species, detail: 'closeup' })
+    try {
+      assert.ok(far.bounds.equals(full.bounds), species)
+      assert.equal(far.stats.triangles, 18)
+      assert.ok(far.maps.leaf.albedo.image.data.some((value,i)=>i%4===3 && value===255))
+    } finally {
+      far.dispose()
+      full.dispose()
+    }
+  }
+})
+
 test('near detail preserves layout, promotes nearest siblings once and leaves defaults alone', () => {
   const options = { species: ['Wild Geranium'], variants: 1, count: 36 }
   const base = planForest({}, options)

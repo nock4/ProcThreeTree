@@ -3,7 +3,7 @@ import { grassPresets, groundSettings } from '../../src/ground.js'
 import { spanDistance } from '../framing.js'
 import { growthPanel, growthFromURL } from '../growth.js'
 import { forestDefaults, maxForestTrees } from '../../src/forest/plan.js'
-import { assembleForest, needsForestAtlas, groundCoverOnly } from '../../src/forest/render.js'
+import { assembleForest, needsForestAtlas, groundCoverOnly, plantCard } from '../../src/forest/render.js'
 import { plantKind } from '../../src/catalog.js'
 import { forestScene, forestView } from './landscape.js'
 import { forestNavigation } from './navigation.js'
@@ -170,10 +170,11 @@ export function forestController({
           (i, n) => ($('busy').textContent = 'Growing model ' + i + ' / ' + n),
         )
         if (id !== revision) return
-        const atlases = needsForestAtlas(plan)
+        const atlases = needsForestAtlas(plan) || plan.models.some(m=>plantCard(m,quality[preset]))
           ? await cache.bake(
               renderer,
               models,
+              plan, quality[preset],
               (i, n) => ($('busy').textContent = 'Baking distant assets ' + i + ' / ' + n),
             )
           : null
