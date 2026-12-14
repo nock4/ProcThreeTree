@@ -220,7 +220,7 @@ export function herb(p, s, batch, rng) {
           const foot = off(q, d, dock ? .08 : 0).addScaledVector(up, dock ? .18 : 0)
           if (dock) twig(q, foot, .005)
           blade(foot, up, d, l * (.27 + rng() * .58), w, l * (.52 + .45 * rng()),
-            l * (dock ? .08 : .25), c, { rows: 14, cols: 4, flare: -.62, ripple: .13, serration: dock ? .09 : 0 })
+            l * (dock ? .08 : .25), c, { rows: 14, cols: 4, shape: dock ? .43 : .79, flare: dock ? -.94 : -.62, ripple: .13, serration: dock ? .09 : 0 })
           continue
         }
         if (s.head === 'thimble' || s.head === 'senna') {
@@ -235,7 +235,18 @@ export function herb(p, s, batch, rng) {
         if (p.species === 'Tall Coreopsis') {
           for (const sign of [-1, 1]) blade(q, up, ray(a + sign * .52), l * .69, w * .77, .025, .01, c)
         }
-        if (p.species === 'Cup Plant') tube(q, off(q, up, .036), .012, .038, c, 10)
+        if (p.species === 'Cup Plant') {
+          if (!j) tube(q, off(q, up, .036), .014, .044, c, 10)
+          blade(q, up, d, l, w, l * (.19 + .3 * rng()), l * .19, c,
+            { shape: .51, flare: -.34, serration: .16, rows: 14, cols: 4 })
+          continue
+        }
+        if (basal && p.species === 'Sky-blue Aster') {
+          const foot = off(q, d, .065).addScaledVector(up, .04)
+          twig(q, foot, .0014)
+          blade(foot, up, d, l * .72, w * 1.36, .042, .019, c, { shape: .38, flare: -1.1 })
+          continue
+        }
         if (p.species === 'Compass Plant') {
           const size = basal ? .44 + .16 * rng() : l * (1 - .63 * t)
           compassLeaf(q, d, size, size * .23, basal ? .24 + .92 * rng() : 1.12, c)
@@ -497,10 +508,14 @@ export function herb(p, s, batch, rng) {
   }
   function inflorescence(point, end, a) {
     if (s.head === 'onion') {
-      const bend = off(end, ray(a), .037).addScaledVector(up, .009)
-      const hub = off(bend, ray(a), .021).addScaledVector(up, -.031)
-      twig(end, bend, .002)
-      twig(bend, hub, .002)
+      let hub = end
+      const radius = .018 + .012 * rng()
+      for (let j = 1; j <= 8; j++) {
+        const t = Math.PI * j / 8
+        const next = off(end, ray(a), radius * (1 - Math.cos(t))).addScaledVector(up, radius * Math.sin(t))
+        twig(hub, next, .002)
+        hub = next
+      }
       for (let k = 0; k < 24; k++) {
         const axis = ray(a + k * turn).addScaledVector(up, -.18 - k * .09).normalize()
         const neck = off(hub, axis, .035 + .017 * rng())
@@ -517,7 +532,7 @@ export function herb(p, s, batch, rng) {
         const q = point(1 - k * .092)
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
-        bead(hub, up, .009, cone ? .022 : .011, shade(leaf, .74))
+        bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#90613c') : shade(leaf, .74))
         for (let j = 0; j < 38; j++) {
           const d = ray(j * turn), neck = off(hub, d, .007).addScaledVector(up, cone ? -.013 + j * .00032 : .006)
           blade(neck, up, d, .006 + .005 * rng(), .0027, cone ? .005 : .014 * rng(), .002, shade(tips, .74 + .56 * rng()))
@@ -534,7 +549,7 @@ export function herb(p, s, batch, rng) {
         const axis = d.clone().addScaledVector(up, beard ? -.26 : .49).normalize()
         const rim = off(neck, axis, beard ? .024 : .006)
         tube(neck, rim, .002, .006, tips, 8)
-        flower(rim, axis, beard ? .007 : .013, 5, beard ? new Color('#faf2fa') : tips)
+        flower(rim, axis, beard ? .007 : .018, 5, beard ? new Color('#faf2fa') : tips)
       }
       return true
     }
@@ -794,11 +809,17 @@ export function herb(p, s, batch, rng) {
     }
     if (s.tuft === 'mound' || s.tuft === 'june') {
       const mound = s.tuft === 'mound'
-      const crown = off(base, up, mound ? .16 + .045 * rng() : 0)
-      if (mound) twig(base, crown, .008, new Color('#766134'))
+      const crown = off(base, up, mound ? .06 + .12 * (1 - f) + .04 * rng() : 0)
+      if (mound) {
+        twig(base, crown, .006, shade(leaf, .46 + .35 * rng()))
+        if (i % 37 === 0) {
+          twig(crown, end, .0017)
+          bead(end, up, .004, .036, new Color('#784a28'))
+        }
+      }
       blade(crown, up, d, spread * (.21 + rng() * .29), s.width * .64,
-        H * (mound ? .74 - .75 * f + rng() * .17 : .45 - .28 * f + .12 * rng()),
-        H * (mound ? .24 : .08), shade(leaf, .7 + rng() * .68), {rows: 13, cols: 2, flare: -.7})
+        H * (mound ? .79 - .88 * f + rng() * .17 : .45 - .28 * f + .12 * rng()),
+        H * (mound ? .33 : .08), shade(leaf, .7 + rng() * .68), {rows: 13, cols: 2, flare: -.7})
       if (!mound && i % 9 === 0) {
         twig(base, end, .001)
         for (let j = 0; j < 31; j++) {

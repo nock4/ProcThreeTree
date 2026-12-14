@@ -4,7 +4,7 @@ import { community, communityGround, drift } from '../src/forest/michigan.js'
 import { rules } from '../src/rules.js'
 
 test('Michigan beds mix every layer with deterministic, distinct sibling seeds', () => {
-  for (const [site, count] of [['prairie', 10], ['wet', 8], ['wood', 12]]) {
+  for (const [site, count] of [['prairie', 13], ['wet', 8], ['wood', 12]]) {
     const bed = community(site)
     assert.deepEqual(bed, community(site))
     assert.equal(new Set(bed.map(p => p.recipe.species)).size, count)

@@ -19,7 +19,7 @@ The 138 Michigan taxa use 68 existing presets and all 70 local recipes at IDs 14
 
 Download the raw [prairie](beds/prairie.json), [wet meadow](beds/wet.json) or [woodland floor](beds/wood.json) JSON and use **Open** in the editor. These are separate Forest projects, not changes to automatic ground. Pan to a patch and set **Near plants → Full detail · 24**.
 
-Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass over dry thatch; wet meadow uses rush and fern over sedges and mud; woodland combines sedge, strawberry and fern over patchy litter. The fine grass layer is a preview effect, not additional exported specimens. Use **New layout** for different drifts.
+Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass with oxeye, purple prairie clover and butterfly milkweed over dry thatch; wet meadow uses rush and fern over sedges and mud; woodland combines sedge, strawberry and fern over patchy litter. The fine grass layer is a preview effect, not additional exported specimens. Use **New layout** for different drifts.
 
 ### Optional mixed beds
 
@@ -318,18 +318,18 @@ Excluded: [Agastache foeniculum](https://michiganflora.net/record/1532) A, [Liat
 
 | Michigan Flora | POWO | Height m | Spread m | Blade cm / arrangement | Tips | Season |
 |---|---|---|---|---|---|---|
-| [Silphium perfoliatum](https://michiganflora.net/record/447) N | [Silphium perfoliatum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:236461-2) | 1.5–2.5 | 0.81 | 29 × 15, opposite | #ffc720 | summer |
-| [Silphium terebinthinaceum](https://michiganflora.net/record/448) N | [Silphium terebinthinaceum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30257140-2) | 1.5–3 | 0.80 | 50 × 24, basal | #ffc91f | summer |
-| [Heliopsis helianthoides](https://michiganflora.net/record/360) N | [Heliopsis helianthoides](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:213534-1) | 1–1.5 | 0.72 | 13 × 6, opposite | #ffbd19 | summer |
-| [Dalea purpurea](https://michiganflora.net/record/1286) N | [Dalea purpurea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:490847-1) | .3–.9 | 0.46 | 5 × 0.35, alternate | #b93299 | summer |
-| [Allium cernuum](https://michiganflora.net/record/39) N | [Allium cernuum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:527801-1) | .25–.6 | 0.28 | 31 × .6, basal | #e594bf | summer |
-| [Coreopsis tripteris](https://michiganflora.net/record/299) N | [Coreopsis tripteris](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:65938-2) | 1.5–2.5 | 0.78 | 12 × 2, whorled | #ffce26 | summer |
-| [Liatris cylindracea](https://michiganflora.net/record/397) N | [Liatris cylindracea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:230560-1) | .25–.65 | 0.26 | 9 × .6, alternate | #b94cb7 | summer |
-| [Asclepias verticillata](https://michiganflora.net/record/164) N | [Asclepias verticillata](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:94722-1) | .3–.9 | 0.42 | 8 × .23, whorled | #fff9dd | summer |
+| [Silphium perfoliatum](https://michiganflora.net/record/447) N | [Silphium perfoliatum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:236461-2) | 1.5–2.5 | 1.10 | 34 × 21, opposite | #ffdf28 | summer |
+| [Silphium terebinthinaceum](https://michiganflora.net/record/448) N | [Silphium terebinthinaceum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30257140-2) | 1.5–3 | 0.80 | 58 × 33, basal | #ffdb15 | summer |
+| [Heliopsis helianthoides](https://michiganflora.net/record/360) N | [Heliopsis helianthoides](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:213534-1) | 1–1.5 | 0.95 | 15 × 7.8, opposite | #ffbd19 | summer |
+| [Dalea purpurea](https://michiganflora.net/record/1286) N | [Dalea purpurea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:490847-1) | .3–.9 | 0.46 | 7.5 × 0.6, alternate | #de4cbe | summer |
+| [Allium cernuum](https://michiganflora.net/record/39) N | [Allium cernuum](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:527801-1) | .25–.6 | 0.24 | 31 × 0.6, basal | #df96d7 | summer |
+| [Coreopsis tripteris](https://michiganflora.net/record/299) N | [Coreopsis tripteris](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:65938-2) | 1.5–2.5 | 0.78 | 16 × 2, whorled | #ffce26 | summer |
+| [Liatris cylindracea](https://michiganflora.net/record/397) N | [Liatris cylindracea](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:230560-1) | .25–.65 | 0.20 | 9 × 0.6, alternate | #b94cb7 | summer |
+| [Asclepias verticillata](https://michiganflora.net/record/164) N | [Asclepias verticillata](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:94722-1) | .3–.9 | 0.42 | 10 × 0.4, whorled | #ffffff | summer |
 | [Penstemon hirsutus](https://michiganflora.net/record/1960) N | [Penstemon hirsutus](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:808137-1) | .3–.75 | 0.34 | 7 × 2, opposite | #c1a2df | summer |
-| [Symphyotrichum oolentangiense](https://michiganflora.net/record/489) N | [Symphyotrichum oolentangiense](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981870-1) | .55–1.2 | 0.65 | 9 × 3, alternate | #999dea | fall |
-| [Carex stricta](https://michiganflora.net/record/1057) N | [Carex stricta](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30020383-2) | .5–1.2 | 0.88 | 75 × .45, basal | #729461 | summer |
-| [Koeleria macrantha](https://michiganflora.net/record/2140) N | [Koeleria macrantha](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:406615-1) | .25–.7 | 0.33 | 20 × .32, basal | #bdc89c | spring |
-| [Solidago ohioensis](https://michiganflora.net/record/462) N | [Solidago ohioensis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:249754-1) | .5–1.2 | 0.50 | 12 × 2, alternate | #ffd330 | fall |
-| [Phlox pilosa](https://michiganflora.net/record/2260) N | [Phlox pilosa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:193620-2) | .25–.6 | 0.31 | 6 × .8, opposite | #e582b2 | spring |
-| [Senna hebecarpa](https://michiganflora.net/record/1345) N | [Senna hebecarpa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:234488-2) | 1–2 | 1.12 | 22 × 2.3, alternate | #ffca18 | summer |
+| [Symphyotrichum oolentangiense](https://michiganflora.net/record/489) N | [Symphyotrichum oolentangiense](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:981870-1) | .55–1.2 | 0.65 | 9 × 3, alternate | #9099fc | fall |
+| [Carex stricta](https://michiganflora.net/record/1057) N | [Carex stricta](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:30020383-2) | .5–1.2 | 0.67 | 75 × 0.6, basal | #729461 | summer |
+| [Koeleria macrantha](https://michiganflora.net/record/2140) N | [Koeleria macrantha](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:406615-1) | .25–.7 | 0.33 | 20 × 0.32, basal | #bdc89c | spring |
+| [Solidago ohioensis](https://michiganflora.net/record/462) N | [Solidago ohioensis](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:249754-1) | .5–1.2 | 0.50 | 12 × 2, alternate | #ffdf18 | fall |
+| [Phlox pilosa](https://michiganflora.net/record/2260) N | [Phlox pilosa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:193620-2) | .25–.6 | 0.26 | 6 × 0.8, opposite | #da66c3 | spring |
+| [Senna hebecarpa](https://michiganflora.net/record/1345) N | [Senna hebecarpa](https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:234488-2) | 1–2 | 1.12 | 26 × 3.2, alternate | #ffca18 | summer |

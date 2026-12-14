@@ -87,7 +87,7 @@ function wetMatrix() {
 export function community(site) {
   if (site === 'prairie') return [
     ...drift([1453, 1454, 1485], 206, 82431, .33, .28).map(p => ({ ...p, scale: p.scale * (.73 + .31 * random(p.recipe.seed + 73)()) })),
-    ...drift([1478, 1445, 1466, 1470, 1469, 1477, 1442], 48, 45192, .61),
+    ...drift([1478, 1445, 1466, 1470, 1469, 1477, 1442, 1498, 1499, 1503], 65, 45192, .61),
   ]
   if (site === 'wet') return [
     ...wetMatrix(),
