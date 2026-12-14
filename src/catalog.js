@@ -1,3 +1,4 @@
+import { michiganNative } from './plants/michigan.js'
 import { madagascarOnly, ecuadorAreas } from './plants/country-ranges.js'
 import { brazilDomains } from './plants/brazil-domains.js'
 import { countryRegular, countryRows } from './plants/countries/index.js'
@@ -945,6 +946,13 @@ export const countryCatalog = freeze(
     }),
   ),
 )
+
+export const usaCollections = freeze({
+  michigan: freeze({
+    label: 'Michigan',
+    plants: freeze(countryCatalog.usa.native.filter((p) => Object.hasOwn(michiganNative, p.botanicalName))),
+  }),
+})
 
 // National totals count a species once, even when it occurs in both areas.
 const ecuadorGroup = (label, code) =>

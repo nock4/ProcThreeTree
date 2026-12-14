@@ -12,6 +12,7 @@ import {
   brazilBiomes,
   madagascarCollections,
   ecuadorCollections,
+  usaCollections,
   findAssets,
 } from '../src/catalog.js'
 import { collections, natureCollections, countryPalettes } from './catalog.js'
@@ -60,6 +61,7 @@ function addOptions() {
   addCollections('brazilBiomeOptions', Object.entries(brazilBiomes))
   addCollections('ecuadorOptions', Object.entries(ecuadorCollections))
   addCollections('madagascarOptions', Object.entries(madagascarCollections))
+  addCollections('usaOptions', Object.entries(usaCollections))
   addCollections('countryPaletteOptions', Object.entries(countryPalettes))
   for (const [key, { label, plants, native }] of alphabetical(countryCatalog)) {
     $('countryOptions').append(new Option(label + ' · ' + plants.length, key))

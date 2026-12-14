@@ -490,6 +490,7 @@ window.addEventListener('load', async () => {
     ['brazilBiomeOptions', 6],
     ['madagascarOptions', 2],
     ['ecuadorOptions', 2],
+    ['usaOptions', 1],
     ['countryPaletteOptions', 67],
   ]) {
     const options = Array.from(el(id).children)
@@ -504,6 +505,7 @@ window.addEventListener('load', async () => {
   choose('category', 'colombia')
   check(+el('count').textContent === 194 && hasAsset('Red Mangrove'), 'Colombia')
   for (const [group, names, total = names.length] of [
+    ['michigan', ['Red Maple', 'Quaking Aspen'], 117],
     ['ecuador-mainland-native', ['Cattleya maxima', 'Black Mangrove'], 177],
     ['ecuador-galapagos-native', ['Galápagos Tree Daisy', 'Lava Cactus'], 34],
     ['ecuador-orchids', ['Dracula vampira', 'Brassia caudata'], 12],

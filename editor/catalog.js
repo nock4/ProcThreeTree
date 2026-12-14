@@ -11,6 +11,7 @@ import {
   brazilBiomes,
   madagascarCollections,
   ecuadorCollections,
+  usaCollections,
 } from '../src/catalog.js'
 
 // Keep existing gallery URLs usable after the new releases.
@@ -80,7 +81,7 @@ for (const p of countryPlants) {
 }
 export const collections = {
   ...Object.fromEntries(
-    Object.entries({ ...brazilBiomes, ...madagascarCollections, ...ecuadorCollections }).map(
+    Object.entries({ ...brazilBiomes, ...madagascarCollections, ...ecuadorCollections, ...usaCollections }).map(
       ([key, { plants }]) => [key, byName(plants.map((p) => p.name))],
     ),
   ),

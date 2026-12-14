@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs'
+import { michiganNative } from '../src/plants/michigan.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   countryCatalog,
+  usaCollections,
   nativeCountries,
   countrySource,
   speciesCatalog,
@@ -43,4 +46,24 @@ test('country filters count plant presets once and keep native-range evidence se
   assert.ok(collections['usa-native']['Big Bluestem'])
   assert.ok(collections['canada-native']['Red Elderberry'])
   assert.ok(collections['usa-native']['Grey Alder'])
+})
+
+test('Michigan lists only US natives with a Michigan Flora N record and a Kew source', () => {
+  const { plants } = usaCollections.michigan
+  const guide = readFileSync(new URL('../docs/michigan.md', import.meta.url), 'utf8')
+  assert.equal(plants.length, 117)
+  assert.equal(new Set(Object.values(michiganNative)).size, plants.length)
+  assert.deepEqual(plants.map((p) => p.name), Object.keys(collections.michigan))
+  assert.deepEqual(plants.map((p) => p.botanicalName).sort(), Object.keys(michiganNative).sort())
+  assert.ok(collections.michigan['Red Maple'])
+  assert.ok(!collections.michigan['Red Mangrove'])
+  for (const plant of plants) {
+    const name = plant.botanicalName
+    const record = michiganNative[name]
+    const source = countrySource(name)
+    assert.ok(countryCatalog.usa.native.includes(plant), name)
+    assert.ok(Number.isInteger(record) && record > 0, name)
+    assert.ok(source?.startsWith('https://powo.science.kew.org/taxon/'), name)
+    assert.ok(guide.includes(`| ${name} | [N](https://michiganflora.net/record/${record}) | [POWO](${source}) |`), name)
+  }
 })
