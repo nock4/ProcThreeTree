@@ -296,9 +296,10 @@ export function herb(p, s, batch, rng) {
           twig(q, off(q,axis,l*.103), .0027)
           folded(batch,spec,q,axis,side,l,photo ? w * (.93 + .06 * Math.sin(a + i)) : w,c,0,p.height/H)
         } else if (s.arch || s.head === 'globe') {
-          const angle = .16 + rng() * 1.17
+          if (s.jointed) bead(q, up, .007 * scale, .008 * scale, c)
+          const angle = s.jointed ? .15 + rng() * .64 : .16 + rng() * 1.17
           blade(q, up, d, l * Math.cos(angle), w, l * Math.sin(angle), l * (s.arch ? .34 : .13), c,
-            { rows: 12, cols: 2, serration: s.arch ? 0 : .21, torsion: rng() })
+            { rows: 12, cols: 2, fold: s.jointed ? .58 : undefined, serration: s.arch ? 0 : .21, torsion: rng() })
         } else blade(q, up, d, l, w, rise, l * 0.11, c, {
           rows: s.spots ? 20 : s.shape === 'linear' ? 4 : 9,
           cols: 2,
@@ -339,7 +340,7 @@ export function herb(p, s, batch, rng) {
           .24 * r, shade(leaf, .84 + rng() * .32), { serration: .12, shape: .48, ripple: .09, rows: 14 })
     }
     if (kind === 'mayapple' || kind === 'jack') {
-      const jack = kind === 'jack', fork = point(jack ? .16 : .68)
+      const jack = kind === 'jack', fork = point(jack ? .39 : .68)
       // Sterile shoots have a single umbrella and no flower-bearing fork.
       if (!jack && p.sterile) {
         twig(base, end, .005)
@@ -348,7 +349,7 @@ export function herb(p, s, batch, rng) {
       }
       twig(base, fork, .006)
       for (const side of [-1, 1]) {
-        const q = off(point(side > 0 ? .99 : .89), d, side * (jack ? .124 : .125))
+        const q = off(point(side > 0 ? .99 : .89), d, side * (jack ? .102 : .125))
         twig(fork, q, .0038)
         if (jack) {
           for (const angle of [-1.1, 0, 1.1])
@@ -360,7 +361,7 @@ export function herb(p, s, batch, rng) {
         twig(fork, q, .002)
         flower(q, new Vector3(.1, -.76, .64).normalize(), .033, 7)
       } else {
-        const q = point(.53), rim = off(q, up, .085)
+        const q = point(.56), rim = off(q, up, .085)
         twig(fork, q, .004)
         const pale = new Color('#bed188')
         tube(q, rim, .012, .026, pale, 16)
@@ -368,9 +369,22 @@ export function herb(p, s, batch, rng) {
         for (let k = 0; k < 19; k++) {
           const radial = ray(k * .331), c = k % 2 ? tips : pale
           tube(off(q, radial, .012), off(rim, radial, .026), .001, .003, c, 4)
-          if (radial.z < .4)
-            blade(off(rim, radial, .026), up, new Vector3(-radial.x * .25, 0, 1).normalize(),
-              .067, .011, .011, .048, c, { shape: .15, rows: 14 })
+        }
+        // One continuous spathe, springing from the back half of the rim.
+        const cols = 20
+        for (let j = 0; j <= 24; j++) {
+          const t = j / 24, bend = Math.PI * .68 * t
+          for (let k = 0; k <= cols; k++) {
+            const x = 2 * k / cols - 1, arc = x * Math.PI / 2
+            const pos = rim.clone()
+            pos.x += Math.sin(arc) * (.026 + .012 * Math.sin(t * Math.PI)) * (1 - .91 * t ** 5)
+            pos.y += .067 * Math.sin(bend) - .075 * t ** 4 - .012 * x * x * Math.sin(t * Math.PI)
+            pos.z += -.026 * Math.cos(arc) * (1 - t) + .047 * (1 - Math.cos(bend))
+            const c = tips.clone().lerp(pale, k % 4 ? .035 : .54)
+            batch.vertex(pos.multiplyScalar(p.height / H), up, .52 + .2 * k / cols, .52 + .2 * t, c)
+            const i = batch.count - 1
+            if (k && j) batch.quad(i - cols - 2, i - cols - 1, i, i - 1)
+          }
         }
         focus = [...rim.multiplyScalar(p.height / H), .108 * p.height / H, .35, .25, .91]
       }
@@ -645,6 +659,14 @@ export function herb(p, s, batch, rng) {
       shoot(base, tip, b, true)
     }
     head(end, s.radius)
+    if (s.jointed) {
+      for (let i = 0; i < 5; i++) {
+        const tip = off(end, ray(a + i * turn), .025).addScaledVector(up, .012 * Math.sin(i * turn))
+        twig(point(.94), tip, .0015)
+        if (i === 0) head(tip, s.radius)
+        else bead(tip, up, .005, .007, leaf)
+      }
+    }
     if (s.satellite) {
       // Short peduncles from the upper whorl fill the shoulders of the dome.
       for (let i = 0; i < 3; i++) {
@@ -746,7 +768,20 @@ export function herb(p, s, batch, rng) {
       shade(i % 12 ? leaf : tips, 0.65 + 0.72 * rng()),
       { rows: 11, cols: 1, shape: 0.36, flare: -1.2, torsion: rng() * 2 },
     )
-    if (i % 41 === 0) {
+    if (s.tuft === 'fountain') {
+      if (i % 47) continue
+      // Carry each open panicle along its own bending culm.
+      const rise = H * (.66 + .34 * rng()), reach = spread * (.24 + .36 * rng())
+      const culm = t => off(base, d, reach * t * t).addScaledVector(up, rise * t * (1.28 - .28 * t))
+      for (let k = 1; k <= 9; k++) twig(culm((k - 1) / 9), culm(k / 9), .0011, leaf)
+      for (let j = 0; j < 14; j++) {
+        const t = j / 14, q = culm(.72 + .27 * t)
+        const tip = off(q, ray(a + j * turn), (.042 + .042 * rng()) * (1 - t))
+          .addScaledVector(up, .013 + .053 * rng()).addScaledVector(d, .026)
+        twig(q, tip, .00048, tips)
+        bead(tip, up, .0016, .0031, tips, 4, 2)
+      }
+    } else if (i % 41 === 0) {
       twig(base, end, 0.00085)
       for (let j = 0; j < 19; j++) {
         const t = j / 19,

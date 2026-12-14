@@ -144,6 +144,7 @@ export function bakePlant(renderer, tree) {
     system: 'nearest',
     grid: 3,
     tile: 176,
+    supersample: tree.recipe.species === 'Prairie Dropseed' ? 2 : 1,
     plantViews: true,
     cutoff: milkweed ? 0.51 : 0.31,
     brightness: milkweed ? 0.78 : 1,
