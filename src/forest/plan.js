@@ -354,12 +354,21 @@ export function planForest(query = {}, options = {}) {
   })
   // Survey coordinates are in metres from the upper left. Centre them only
   // at the scene boundary; keep the serialised project in survey space.
-  if (config.placements) site.radius = 15
+  if (config.placements) {
+    site.radius = 15
+    // Late summer, before the bluestems turn russet. Keep the original
+    // legacy grass presets intact for other sites and single specimens.
+    const colour = new Map([[188, '#af966c'], [307, '#d2b376'], [1453, '#b78d65']])
+    for (const [i, item] of species.entries()) {
+      if (colour.has(item.id)) models[i].tips = colour.get(item.id)
+      if (item.id === 1475) models[i].height = 1.4
+    }
+  }
   const instances = config.placements ? points.map(({ id, x, z }) => {
     const model = species.findIndex(s => s.id === id)
     if (model < 0) throw RangeError('Missing prairie species')
     const height = 1 + signed(rng) * .12 * config.variation
-    const width = height * ([1454, 1453, 307].includes(id) ? 1.65 : 1)
+    const width = height * (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1)
     const value = 1 + .12 * signed(rng)
     return { group: model, model, x: x - 12.5, y: 0, z: z - 7.5, height, width, depth: width,
       yaw: rng() * Math.PI * 2, tint: [value, value, value] }

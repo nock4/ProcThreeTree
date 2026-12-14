@@ -142,7 +142,9 @@ export function bakePlant(renderer, tree) {
   const milkweed = tree.recipe.species === 'Butterfly Milkweed'
   // Preserve gaps between fine stems and the pale terminal flower clusters.
   const fine = ['Purple Prairie Clover', 'Tall Coreopsis', 'Maryland Senna',
-    "False Solomon's Seal", 'Heart-leaved Aster', 'Fragrant White Water Lily'].includes(tree.recipe.species)
+    "False Solomon's Seal", 'Heart-leaved Aster', 'Fragrant White Water Lily',
+    'Prairie Dropseed', 'Little Bluestem (Michigan)', 'Indian Grass', 'Prairie Dock',
+    "Culver's Root", 'Missouri Ironweed'].includes(tree.recipe.species)
   const atlas = bakeImpostor(renderer, tree, {
     ...forestAtlasOptions,
     system: 'nearest',

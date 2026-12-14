@@ -146,7 +146,8 @@ export function modelCache() {
         for (const index of indices) {
           if (revision !== id) return
           const model = plan.models[index]
-          const input = !plan.config.placements && plantCard(model, options) ? { ...model, detail: 'closeup' } : model
+          // Bake from actual stems and blades, never from another crossed card.
+          const input = plantCard(model, options) ? { ...model, detail: 'closeup' } : model
           const key = JSON.stringify([input, options])
           progress(++i, indices.size)
           if (!cache.has(key)) cache.set(key, await generate(input, options))

@@ -9,6 +9,11 @@ test('fixed Michigan prairie preserves survey order, species and positions throu
   const { config, species } = readProject(project)
   const { models, instances } = planForest({}, { ...config, species })
   assert.equal(instances.length, 1156)
+  const recipe = id => models[instances[project.config.placements.findIndex(p => p.id === id)].model]
+  assert.equal(recipe(1475).height, 1.4)
+  assert.equal(recipe(307).tips, '#d2b376')
+  assert.equal(recipe(1453).tips, '#b78d65')
+  assert.ok(instances.every(p => p.width < 1.2 * p.height))
   assert.equal(new Set(models.map(m => m.species)).size, 18)
   assert.equal(instances.filter(p => models[p.model].detail === 'closeup').length, 24)
   for (const [i, p] of instances.entries()) {
