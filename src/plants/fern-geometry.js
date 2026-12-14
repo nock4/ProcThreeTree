@@ -304,7 +304,7 @@ function drawFern(batch, p, s, rng) {
     const az = start + i * turn + jitter() * 0.25
     const d = new Vector3(sin(az), 0, cos(az)),
       side = new Vector3(cos(az), 0, -sin(az))
-    const juvenile = count > 5 && i === Math.floor(count * 0.25) && !dry
+    const juvenile = p.species !== 'Cinnamon Fern' && count > 5 && i === Math.floor(count * 0.25) && !dry
     const open = clamp(p.unfurl * (juvenile ? 0.25 : fresh ? 0.35 + 0.59 * age : 1))
     const vigor = 1 + 0.115 * jitter()
     const base = d

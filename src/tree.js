@@ -133,7 +133,7 @@ export class ThreeJSTreeGen extends T.Group {
         } else {
           shader.uniforms.leafTransmission = {
             get value() {
-              return p.transmission ?? 1
+              return p.transmission ?? (p.species === 'Bloodroot' && p.detail === 'closeup' ? 0 : 1)
             },
           }
           shader.uniforms.undersideMix = {

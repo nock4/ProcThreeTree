@@ -10,7 +10,7 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
-  const { tube, blade, bead, compassLeaf } = surfaces(batch, { ...p, height: p.height / s.height })
+  const { tube, blade, bead, compassLeaf, fanLeaf } = surfaces(batch, { ...p, height: p.height / s.height })
   const H = s.height,
     phase = rng() * 6.28
   const leaf = new Color(p.leaf),
@@ -39,6 +39,7 @@ export function herb(p, s, batch, rng) {
       return
     }
     if (s.head === 'smoke') {
+      color.lerp(new Color('#a56b79'), .65)
       // Spring: three recurved pedicels, with the cream petals barely exposed.
       const phase = rng() * 6.28
       for (let j = 0; j < 3; j++) {
@@ -385,23 +386,35 @@ export function herb(p, s, batch, rng) {
         twig(joint, base, .0017, runner)
       } else if (i) twig(new Vector3(), base, .0013)
       for (const sign of [-1, 1]) {
-        const angle = a + sign * 1.39, q = off(point(.55 + .2 * rng()), ray(angle), .054)
-        twig(base, q, .0017)
+        const angle = a + sign * 1.39
         if (berry) {
+          const q = off(point(.55 + .2 * rng()), ray(angle), .054)
+          twig(base, q, .0017)
           for (const delta of [-1.12, 0, 1.12])
             blade(q, up, ray(angle + delta), .049, .016, .012, .007, leaf,
               { serration: .32, flare: .72, rows: 16 })
         } else {
-          for (const side of [-1, 1]) {
-            const v = ray(angle + side * .32)
-            blade(off(q, v, -.027), up, v, .091, .051, -.024, .022, leaf,
-              { shape: .54, flare: -.78, ripple: .055 })
+          const v = ray(angle)
+          const rise = .157 - .012 * i - .006 * rng()
+          let last = base
+          for (let k = 1; k <= 10; k++) {
+            const t = k / 10
+            const next = off(base, v, .047 * t * t).addScaledVector(up, rise * t * (1.58 - .58 * t))
+            tube(last, next, .0018, .0018, leaf, 6)
+            last = next
           }
+          fanLeaf(last, v, shade(leaf, .82 + .26 * rng()), false)
         }
       }
       const q = point(berry ? .57 + .09 * rng() : .07)
       twig(base, q, .0012)
-      flower(q, axis, berry ? .011 : .009, berry ? 5 : 3)
+      if (berry) flower(q, axis, .011, 5)
+      else {
+        focus ??= [...q.clone().multiplyScalar(p.height / H), .025 * p.height / H, .35, .5, .79]
+        bead(q, axis, .009, .01, tips)
+        const lip = off(q, axis, .008)
+        for (let k = 0; k < 3; k++) blade(lip, axis, frame(axis)(k * 2.094), .014, .006, .004, .004, tips)
+      }
       return true
     }
     if (kind === 'bloodroot' || kind === 'anemone') {
@@ -410,12 +423,7 @@ export function herb(p, s, batch, rng) {
       if (blood) {
         const q = off(point(.31), d, -.017)
         twig(base, q, .003)
-        // One pleated fan wrapping the scape; outside lobes remain lower.
-        for (let k = -3; k <= 3; k++) {
-          const edge = Math.abs(k) / 3
-          blade(q, up, ray(a + k * .74), .07 - .022 * edge, .019,
-            .104 - .047 * edge, -.01, leaf, { shape: .42, flare: .46, ripple: .08, rows: 18 })
-        }
+        fanLeaf(q, d, leaf, true)
       } else {
         for (let j = 0; j < 3; j++) {
           const q = off(point(.35 + .18 * rng()), ray(a + j * turn), .094)
