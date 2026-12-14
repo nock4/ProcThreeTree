@@ -1,5 +1,7 @@
 # Michigan Natives
 
+For garden beds, pan to the planting you want to inspect in Forest and select **Near plants → Full detail · 24**. This replaces nearby cards with specimen geometry without moving the plants. Toggle off and back on after moving to another bed. The [Forest guide](forest.md#garden-detail) explains the limits and `planForest` / `createForest` option `nearDetail: { x: 0, z: 0, cap: 24 }` (off by default).
+
 The 123 Michigan taxa use 68 existing presets and all 55 local recipes at IDs 993–1047 (formerly 640–694). All 1,048 library IDs remain available. Comparing single plants and groups against field photos led to these choices:
 
 | Taxon | Michigan collection | Reason | Alternate ID |

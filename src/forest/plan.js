@@ -48,6 +48,14 @@ export function forestSettings(input) {
     config[key] = value
   }
   if (input.growth != null && input.growth !== false) config.growth = growthSettings(input.growth)
+  if (input.nearDetail != null && input.nearDetail !== false) {
+    const near = input.nearDetail === true ? {} : input.nearDetail
+    if (typeof near !== 'object' || Array.isArray(near)) throw TypeError('Invalid nearDetail')
+    const { x = 0, z = 0, cap = 24 } = near
+    if (![x, z].every(Number.isFinite) || !Number.isInteger(cap) || cap < 1 || cap > 48)
+      throw RangeError('Expected finite nearDetail x/z and integer cap 1–48')
+    config.nearDetail = { x, z, cap }
+  }
   return config
 }
 
@@ -298,5 +306,21 @@ export function planForest(query = {}, options = {}) {
     }))
   })
   const instances = populate(points, groups, config, site, rng, species)
+  // Rank a copy after placement: no RNG changes, reordering or camera-time swaps.
+  if (config.nearDetail) {
+    const focus = config.nearDetail
+    const nearest = instances
+      .filter((p) => species[Math.floor(p.model / config.variants)].kind !== 'rock')
+      .sort((a, b) => distance(a, focus) - distance(b, focus))
+      .slice(0, focus.cap)
+    const promoted = new Map()
+    for (const p of nearest) {
+      if (!promoted.has(p.model)) {
+        promoted.set(p.model, models.length)
+        models.push({ ...models[p.model], detail: 'closeup' })
+      }
+      p.model = promoted.get(p.model)
+    }
+  }
   return { config, site, models, instances }
 }

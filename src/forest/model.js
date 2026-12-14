@@ -9,6 +9,7 @@ export function createForestModel(input, { detail = 0.12, resolution = 256, mesh
   if (!Number.isFinite(detail) || detail <= 0 || detail > 1)
     throw RangeError('Expected forest detail in (0, 1]')
   const p = rules(input)
+  if (p.detail === 'closeup') detail = 1
   const recipe =
     detail === 1 || p.planes || p.asset
       ? p

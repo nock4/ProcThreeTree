@@ -286,6 +286,18 @@ export function forestController({
         schedule()
       },
     )
+    const cap = config.nearDetail?.cap ?? 0
+    choice(
+      layout,
+      'Near plants',
+      cap,
+      [[0, 'Off'], ...[...new Set([12, 24, 48, cap])].filter(Boolean).map((n) => [n, `Full detail · ${n}`])],
+      (n) => {
+        if (n) config.nearDetail = { x: controls.target.x, z: controls.target.z, cap: n }
+        else delete config.nearDetail
+        schedule()
+      },
+    )
     choice(
       layout,
       'Geometry',
@@ -389,6 +401,7 @@ export function forestController({
       if (file) {
         const { tags, species, preset: qualityName, config: settings } = file
         delete config.growth
+        delete config.nearDetail
         Object.assign(config, settings)
         preset = qualityName
         setTags(tags, settings.variant, file.plantKind)

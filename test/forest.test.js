@@ -18,6 +18,26 @@ import {
   createTreeLODChain,
 } from '../src/index.js'
 
+test('near detail preserves layout, promotes nearest siblings once and leaves defaults alone', () => {
+  const options = { species: ['Wild Geranium'], variants: 1, count: 36 }
+  const base = planForest({}, options)
+  assert.deepEqual(planForest({}, { ...options, nearDetail: false }), base)
+  const nearDetail = { x: 2, z: -1, cap: 6 }
+  const plan = planForest({}, { ...options, nearDetail })
+  assert.deepEqual(plan.models, [base.models[0], { ...base.models[0], detail: 'closeup' }])
+  const d = (p) => Math.hypot(p.x - 2, p.z + 1)
+  const selected = [...base.instances].sort((a, b) => d(a) - d(b)).slice(0, 6)
+  assert.deepEqual(plan.instances, base.instances.map((p) => ({ ...p, model: +selected.includes(p) })))
+  const trees = plan.models.map((m) => createForestModel(m))
+  try {
+    assert.ok(trees[1].stats.triangles > trees[0].stats.triangles)
+  } finally {
+    trees.forEach((t) => t.dispose())
+  }
+  for (const bad of [{ cap: 49 }, { cap: 0 }, { cap: 1.5 }, { x: NaN }, 'yes'])
+    assert.throws(() => planForest({}, { nearDetail: bad }), /nearDetail/)
+})
+
 test('forest respects the full query, spacing, trail and terrain', () => {
   const query = { tags: ['europe', 'conifer'], excludeTags: ['deciduous'] }
   const plan = planForest(query, { count: 240 })
