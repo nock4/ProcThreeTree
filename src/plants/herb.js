@@ -733,8 +733,8 @@ export function herb(p, s, batch, rng) {
         s.width * (p.arching ? .41 : .5),
         H * (p.arching ? .82 - .42 * f + .14 * rng() : .83 - .68 * f * rng()),
         H * (p.arching ? .055 + .085 * f : .24),
-        shade(leaf, 0.65 + 0.7 * rng()),
-        { rows: 8, cols: 1, shape: 0.35, flare: -1.1 },
+        shade(i % 17 ? leaf : tips, 0.72 + 0.6 * rng()),
+        { rows: 8, cols: 1, shape: 0.26, flare: -0.76 },
       )
       if (i % 26 === 0) {
         twig(base, end, 0.0013)
