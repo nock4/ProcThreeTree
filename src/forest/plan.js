@@ -258,14 +258,11 @@ function populate(points, groups, config, site, rng, species) {
   const phase = ((config.seed % 100) * 3 * Math.PI) / 50
   const matrix = config.bed === 'wet' && groups.find(g => species[g.species].name === 'Tussock Sedge')
   const grasses = config.bed === 'prairie' && groups.filter(g => species[g.species].kind === 'grass')
-  const carpet = config.bed === 'wood' && species.length > 1 && groups.filter(g =>
-    ['Pennsylvania Sedge', 'Wild Ginger'].includes(species[g.species].name))
   return points.map((point, i) => {
     const closest = nearestGroup(groups, point)
     const patch = i < groups.length || rng() < grouping ? closest : choose(groups, rng)
     // Keep mother plants; fill gaps with sedge instead of massing tall forbs.
     let group = matrix && i >= groups.length && rng() < .68 ? matrix : patch
-    if (carpet.length && i >= groups.length && rng() < .54) group = nearestGroup(carpet, point)
     if (grasses.length && i >= groups.length && rng() < .23) group = choose(grasses, rng)
     const sibling = rng() < grouping * 0.65 ? group.sibling : Math.floor(rng() * variants)
     const wave = Math.sin(phase + 6.28 * rng())
