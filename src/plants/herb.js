@@ -274,7 +274,7 @@ export function herb(p, s, batch, rng) {
           continue
         }
         if (s.head === 'thimble' || s.head === 'senna') {
-          const senna = s.head === 'senna', pairs = senna ? 7 : 3
+          const senna = s.head === 'senna', pairs = senna ? 8 : 3
           const tip = off(q, d, l).addScaledVector(up, l * .29)
           twig(q, tip, senna ? .0014 : .0006)
           for (let k = 0; k < pairs; k++) for (const sign of [-1, 1])
@@ -844,7 +844,7 @@ export function herb(p, s, batch, rng) {
       const beard = s.head === 'beard'
       for (let k = 0; k < 17; k++) {
         const d = ray(a + turn * k), base = point(.69 + .019 * k)
-        const neck = off(base, d, (beard ? .026 : .07) * (1 - k / 24)).addScaledVector(up, .015)
+        const neck = off(base, d, (beard ? .026 : .12) * (1 - k / 24)).addScaledVector(up, .015)
         twig(base, neck, .001)
         const axis = d.clone().addScaledVector(up, beard ? -.26 : .49).normalize()
         const rim = off(neck, axis, beard ? .024 : .006)
