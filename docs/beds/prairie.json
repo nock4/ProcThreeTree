@@ -16,7 +16,7 @@
     "spacing": 0.79,
     "grouping": 0.72,
     "variation": 0.89,
-    "variants": 1,
+    "variants": 2,
     "speciesLimit": 6,
     "trail": false,
     "relief": 0,
@@ -25,7 +25,7 @@
   "ground": {
     "preset": "prairie",
     "height": 0.32,
-    "density": 104,
+    "density": 178,
     "green": "#72874a",
     "tips": "#c4b572",
     "dryness": 0.32,

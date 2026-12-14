@@ -19,7 +19,7 @@ The 168 Michigan taxa use 68 existing presets and all 100 local recipes at IDs 1
 
 Download the raw [prairie](beds/prairie.json), [wet meadow](beds/wet.json) or [woodland floor](beds/wood.json) JSON and use **Open** in the editor. These are separate Forest projects, not changes to automatic ground. Pan to a patch and set **Near plants → Full detail · 24**.
 
-Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass with oxeye, purple prairie clover and butterfly milkweed over dry thatch; wet meadow uses rush and fern over sedges and mud; woodland combines sedge, strawberry and fern over patchy litter. The fine grass layer is a preview effect, not additional exported specimens. Use **New layout** for different drifts.
+Each project mixes six species in seeded groups above a low instanced grass layer. Prairie combines little bluestem, dropseed and Indian grass with oxeye, purple prairie clover and butterfly milkweed over dry thatch. Wet meadow places arrowhead and fragrant white water lily in a shallow channel between sedges, iris, turtlehead and Michigan lily. Woodland combines sedge, spring ephemerals and shrubs over patchy litter. Water and fine grass are preview effects, not exported specimens. Use **New layout** for different drifts. In flat, trail-free Michigan beds of up to 512 plants, **Near plants** grows individually seeded specimens around the selected focus; the background shares variants to bound memory.
 
 ### Optional mixed beds
 

@@ -439,11 +439,11 @@ export function herb(p, s, batch, rng) {
     const origin = new Vector3(), type = s.wetland
     const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
     if (type === 'pad') {
-      // A shallow pool, with radial sectors leaving an open basal sinus.
-      bead(origin, up, .43, .002, new Color('#225766'), 48, 2)
-      for (let j = 0; j < 7; j++) {
-        const a = phase + j * turn, r = .081 + rng() * .04
-        const q = point(origin, a, .14 + .021 * j, .004 + j * .001)
+      // Leave the water to the landscape; avoid a circular plinth per plant.
+      const pads = 4 + Math.floor(rng() * 4)
+      for (let j = 0; j < pads; j++) {
+        const a = phase + j * turn + .14 * rng(), r = .068 + rng() * .037
+        const q = point(origin, a, .137 + .022 * j, .004 + j * .001)
         const tone = shade(leaf, .74 + .48 * rng())
         for (let k = 0; k < 32; k++)
           blade(q, up, ray(a - 2.91 + k * .187), r, r * .119, .002, -.002, tone,

@@ -1,3 +1,4 @@
+import { bank } from '../../src/forest/bed.js'
 import * as T from 'three'
 import { groundSettings, groundSample, generateGroundMaps } from '../../src/ground.js'
 import { grassGeometry, grassMaterial, groundMaterial } from '../../src/grass.js'
@@ -118,6 +119,7 @@ export function grassField({ site, config }, p) {
           )
             continue
           if (trailDistance(site, x, z) < site.trailWidth * (0.79 + rand() * 0.28)) continue
+          if (site.channel && bank(site, x, z) < .06) continue
           groundSample(p, x / p.size + 0.5, 0.5 - z / p.size, sample)
           if (rand() >= sample.cover * Math.sqrt(p.density / 150)) continue
           const y = forestHeight(site, x, z) - soilY - 0.008

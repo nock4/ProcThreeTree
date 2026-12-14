@@ -1,3 +1,4 @@
+import { plantBed } from './bed.js'
 import { footprints } from '../nature/footprints.js'
 import { epiphyteSettings } from '../epiphyte-settings.js'
 import { growthSettings } from '../growth-settings.js'
@@ -136,6 +137,7 @@ function makeSite(species, config, rng) {
     // Arching leaves span the clump diameter, not height times diameter.
     if (name === "Dutchman's Breeches") return .31
     if (name === 'Sharp-lobed Hepatica') return .17
+    if (config.bed && name === 'Fragrant White Water Lily') return .84
     // Prostrate shrubs extend laterally from long, low canes. Their
     // measured crown diameter is about three times the usual spacing.
     if (
@@ -335,6 +337,10 @@ export function planForest(query = {}, options = {}) {
     }))
   })
   const instances = populate(points, groups, config, site, rng, species)
+  // Bounded garden plots only; never run small-bed packing on forest-scale plans.
+  if (config.bed && !site.amplitude && !site.trailWidth && instances.length <= 512 &&
+      species.every(s => Object.hasOwn(michiganPresets, s.name)))
+    plantBed(site, config, instances, models)
   // Rank a copy after placement: no RNG changes or reordering. Camera LOD never edits the plan.
   if (config.nearDetail) {
     const focus = config.nearDetail
@@ -344,6 +350,11 @@ export function planForest(query = {}, options = {}) {
       .slice(0, focus.cap)
     const promoted = new Map()
     for (const p of nearest) {
+      if (p.seed !== undefined) {
+        models.push({ ...models[p.model], seed: p.seed, detail: 'closeup' })
+        p.model = models.length - 1
+        continue
+      }
       if (!promoted.has(p.model)) {
         promoted.set(p.model, models.length)
         models.push({ ...models[p.model], detail: 'closeup' })

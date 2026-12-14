@@ -1,3 +1,4 @@
+import { bank } from '../../src/forest/bed.js'
 import { defaultGround, terrainMaterial, grassField } from './ground.js'
 import { groundCoverOnly, forestMeshLimit } from '../../src/forest/render.js'
 import * as T from 'three'
@@ -37,6 +38,7 @@ function terrain({ site, instances }, rng, p, bed) {
     const x = position.getX(i),
       z = position.getZ(i)
     position.setY(i, forestHeight(site, x, z) - Math.min(0.032, spacing * 0.014))
+    if (site.channel) position.setY(i, -.065 + .064 * T.MathUtils.smoothstep(bank(site, x, z), -.14, .02))
     const d = distances[i] / spacing ** 2
     const shade = 0.54 + 0.46 * Math.min(1, d * 3) - 0.38 * Math.exp(-d * 55)
     const path = trailDistance(site, x, z)
@@ -56,6 +58,15 @@ function terrain({ site, instances }, rng, p, bed) {
   geometry.computeVertexNormals()
   geometry.setAttribute('trail', trail)
   const mesh = new T.Mesh(geometry, terrainMaterial(p, bed))
+  if (site.channel) {
+    const water = new T.Mesh(
+      new T.PlaneGeometry(radius * 6, radius * 6).rotateX(-Math.PI / 2),
+      new T.MeshStandardMaterial({ color: 0x346570, roughness: .19, transparent: true, opacity: .84 }),
+    )
+    water.position.y = -.005
+    water.receiveShadow = true
+    mesh.add(water)
+  }
   mesh.receiveShadow = true
   return mesh
 }
@@ -96,8 +107,10 @@ export function forestScene(forest, settings) {
   function clearGround() {
     if (floor) {
       scene.remove(floor)
-      floor.geometry.dispose()
-      floor.material.dispose()
+      floor.traverse(mesh => {
+        mesh.geometry.dispose()
+        mesh.material.dispose()
+      })
     }
     if (field) {
       scene.remove(field)

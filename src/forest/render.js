@@ -32,8 +32,9 @@ function batchFor(tree, instances, atlas, garden) {
   const matrix = new T.Matrix4(),
     scale = new T.Vector3()
   for (const [i, item] of instances.entries()) {
+    matrix.makeRotationY(item.yaw)
+    if (item.lean) matrix.multiply(new T.Matrix4().makeRotationZ(item.lean))
     matrix
-      .makeRotationY(item.yaw)
       .scale(scale.set(item.width, item.height, item.depth))
       .setPosition(item.x, item.y, item.z)
       .toArray(matrices, i * 16)
