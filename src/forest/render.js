@@ -140,12 +140,15 @@ export const plantCard = (input, options) =>
   options.detail !== 1 && input.detail !== 'closeup' && Object.hasOwn(michiganPresets, input.species)
 export function bakePlant(renderer, tree) {
   const milkweed = tree.recipe.species === 'Butterfly Milkweed'
+  // Preserve gaps between fine stems and the pale terminal flower clusters.
+  const fine = ['Purple Prairie Clover', 'Tall Coreopsis', 'Maryland Senna',
+    "False Solomon's Seal", 'Heart-leaved Aster', 'Fragrant White Water Lily'].includes(tree.recipe.species)
   const atlas = bakeImpostor(renderer, tree, {
     ...forestAtlasOptions,
     system: 'nearest',
     grid: 3,
-    tile: 176,
-    supersample: tree.recipe.species === 'Prairie Dropseed' ? 2 : 1,
+    tile: fine ? 352 : 176,
+    supersample: fine || tree.recipe.species === 'Prairie Dropseed' ? 2 : 1,
     plantViews: true,
     cutoff: milkweed ? 0.51 : 0.31,
     brightness: milkweed ? 0.78 : 1,
