@@ -108,7 +108,7 @@ export function herb(p, s, batch, rng) {
           axis,
           radial(i * turn),
           r * (0.83 + 0.21 * rng()),
-          r * (p.species === 'Smooth Aster' ? .126 : .038),
+          r * (p.species === 'Smooth Aster' ? .126 : s.cluster ? .075 : .038),
           r * (rng() - 0.5) * 0.45,
           r * 0.13,
           color,
@@ -120,8 +120,9 @@ export function herb(p, s, batch, rng) {
       down = pendant ? new Vector3(0.25, -1, 0.2).normalize() : up
     const radial = frame(down)
     if (s.head === 'frost') bead(q, up, r * 0.95, r * 0.57, new Color('#abbba1'), 9, 4)
-    for (let j = 0; j < s.florets; j++) {
-      const t = (j + 0.5) / s.florets,
+    const florets = s.satellite && r === s.satellite ? 48 : s.florets
+    for (let j = 0; j < florets; j++) {
+      const t = (j + 0.5) / florets,
         d = radial(j * turn + 0.18 * rng()),
         z = pendant
           ? 1 - 1.64 * t
@@ -132,7 +133,7 @@ export function herb(p, s, batch, rng) {
         down,
         r * (z + 0.1 * rng()),
       )
-      const w = (r * (s.head === 'frost' ? 0.84 : pendant ? 1.23 : 0.87)) / Math.sqrt(s.florets),
+      const w = (r * (s.head === 'frost' ? 0.84 : pendant ? 1.23 : 0.87)) / Math.sqrt(florets),
         c = shade(color, 0.75 + 0.52 * rng())
       const joint = q
         .clone()
@@ -256,7 +257,7 @@ export function herb(p, s, batch, rng) {
             n = s.leaflets ?? 3
           const hub = lobed && habit ? petiole(q, d, l, basal) : off(q, d, l * (n === 9 ? 2.12 : 0.96)).addScaledVector(
             up,
-            l * (lobed ? 2.6 + 1.7 * rng() : 0.56),
+            l * (lobed ? 2.6 + 1.7 * rng() : s.head === 'pea' ? 1.04 : 0.56),
           )
           twig(q, hub, 0.0014)
           for (let k = 0; k < n; k++) {
@@ -499,7 +500,7 @@ export function herb(p, s, batch, rng) {
         )
     if (!side || s.arrangement !== 'basal')
       foliage(
-        (t) => point(t * (s.head === 'pea' ? 0.48 : 1 - (s.spike ?? 0))),
+        (t) => point(t * (1 - (s.spike ?? 0))),
         side ? (habit?.sideNodes ?? 8) : s.nodes,
         a,
         side ? (habit?.sideScale ?? 0.82) : 1,
@@ -575,7 +576,7 @@ export function herb(p, s, batch, rng) {
     if (s.spike) {
       const brush = s.head === 'brush',
         lip = s.head === 'lip',
-        n = brush ? 76 : lip ? 20 : s.head === 'pea' ? 39 : 27
+        n = brush ? 76 : lip ? 20 : s.head === 'pea' ? 24 : 27
       for (let k = 0; k < n; k++) {
         const t = k / n,
           base = point(1 - s.spike * (1 - t)),
@@ -644,9 +645,17 @@ export function herb(p, s, batch, rng) {
       shoot(base, tip, b, true)
     }
     head(end, s.radius)
-    if (s.head === 'ray')
+    if (s.satellite) {
+      // Short peduncles from the upper whorl fill the shoulders of the dome.
       for (let i = 0; i < 3; i++) {
-        const q = off(end, ray(a + i * turn), 0.044).addScaledVector(up, 0.044 * (rng() - 0.6))
+        const tip = off(end, ray(a + i * turn), .137).addScaledVector(up, -.056 - .045 * rng())
+        twig(point(.87), tip, .0035, new Color('#754557'))
+        head(tip, s.satellite)
+      }
+    }
+    if (s.head === 'ray')
+      for (let i = 0; i < (s.cluster ?? 3); i++) {
+        const q = off(end, ray(a + i * turn), s.cluster ? .032 + .005 * i : .044).addScaledVector(up, 0.044 * (rng() - 0.6))
         twig(point(0.82), q, 0.0009)
         head(q, s.radius)
       }
