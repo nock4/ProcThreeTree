@@ -516,7 +516,7 @@ export function herb(p, s, batch, rng) {
     function lamina(q, a, scale = 1, rise = 0, lobes = 1) {
       const length = L * scale, width = W * scale * (type === 'plume' || type === 'seal' ? 1.38 : 1)
       if (type === 'heart') {
-        const joint = point(q, a, length * .58, rise + .022)
+        const joint = point(q, a, length * .73, rise + .033)
         twig(q, joint, .0014)
         for (const side of [-1, 1])
           blade(joint, up, ray(a + side * 1.66), width, width * .76, -.006, .006, leaf, {serration: .1, shape: .42})
@@ -622,7 +622,7 @@ export function herb(p, s, batch, rng) {
         }
         twig(prev, q, H > .4 ? .0022 : .0011, stalk)
         prev = q
-        if (t > .22 && !basal && type !== 'beauty') {
+        if (t > (type === 'heart' ? .08 : .22) && !basal && type !== 'beauty') {
           if (type === 'ladder') {
             if (j % 3 === 0) compound(q, b, false)
           } else if (!daisy || t < .68) {
@@ -648,14 +648,14 @@ export function herb(p, s, batch, rng) {
           lamina(q, a + Math.PI, 1, .035)
         } else if (type === 'heart' && t > .54) {
           const branch = point(q, j * turn + a, .27 * (1.27 - t), .105)
-          twig(q, branch, .002)
+          twig(q, branch, .0026)
           for (let k = 1; k <= 4; k++) {
             const base = q.clone().lerp(branch, k / 4)
             const tip = point(base, b + k * turn, .048, .052)
             twig(base, tip, .0013)
             lamina(base, b, .29, .006)
             core.set(rng() < .38 ? '#b34737' : '#ffc12e')
-            spray(tip, 4, .036, .022, .01, 11)
+            spray(tip, 5, .043, .026, .012, 13)
           }
         } else if (type === 'water' && j === nodes - 2) spray(q, 17, .035, .052, .008, 5)
       }
