@@ -220,6 +220,25 @@ export function herb(p, s, batch, rng) {
           compassLeaf(q, d, size, size * .23, basal ? .24 + .92 * rng() : 1.12, c)
           continue
         }
+        if (s.head === 'smoke' && basal) {
+          // Arch each rachis above the crown; offset opposite pinnae slightly.
+          const lift = .25 + .58 * rng()
+          const pos = u => off(q, d, l * u * (.98 - .34 * lift))
+            .addScaledVector(up, l * u * (lift + .36 - .47 * u))
+          let prev = q
+          for (let k = 1; k <= s.divided; k++) {
+            const u = k / s.divided, next = pos(u)
+            twig(prev, next, .001)
+            for (const sign of [-1, 1]) {
+              const reach = w * (.43 + .61 * Math.sin(2.8 * u))
+              blade(pos(u - (sign + 1) * .013), up, ray(a + sign * (1.34 - .51 * u)),
+                reach, .27 * reach, reach * (.14 + .39 * rng()), .003, c,
+                { serration: .32, rows: 7, cols: 2 })
+            }
+            prev = next
+          }
+          continue
+        }
         if (typeof s.divided === 'number') {
           // Paired pinnae taper along an inclined rachis, leaving deep sinuses.
           const upright = basal && p.species === 'Compass Plant'
