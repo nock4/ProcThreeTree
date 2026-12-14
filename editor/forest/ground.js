@@ -25,13 +25,13 @@ export function defaultGround(plan) {
 export function terrainMaterial(p, bed) {
   const maps = generateGroundMaps(p)
   if (bed === 'wood') {
-    // Cool the rust-coloured fragments without muting moss greens.
+    // Keep flattened litter in a narrow range of weathered browns.
     const pixels = maps.albedo.image.data
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i] <= pixels[i + 1]) continue
-      pixels[i] *= 0.69
-      pixels[i + 1] *= 0.87
-      pixels[i + 2] *= 1.32
+      const tone = .45 * pixels[i] + .55 * pixels[i + 1]
+      pixels[i] = tone * .85
+      pixels[i + 1] = tone * .73
+      pixels[i + 2] = tone * .58
     }
   }
   const ground = groundMaterial(maps, true)
@@ -75,7 +75,8 @@ export function grassField({ site, config }, p) {
     sample = {}
   const short = p.height < 0.13
   const bands = config?.bed
-    ? [[0, 3, config.bed === 'wet' ? 4 : 2, 'mobile'], [3, 7, 1, 'mobile']]
+    ? [[0, 3, config.bed === 'wood' ? 7 : config.bed === 'wet' ? 4 : 2, 'mobile'],
+       [3, 7, config.bed === 'wood' ? 3 : 1, 'mobile']]
     : mobile
     ? [
         [0, 4, short ? 4 : 2, 'mobile'],

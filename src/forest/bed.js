@@ -15,6 +15,7 @@ export function plantBed(site, config, instances, models) {
   const { radius, spacing } = site
   const wet = config.bed === 'wet' && !site.amplitude
   const pond = models.every(m => m.species === lily)
+  const woods = config.bed === 'wood' && models.some(m => m.species === 'Pennsylvania Sedge')
   if (wet) site.channel = radius * (pond ? 4 : .3)
   const placed = []
   // Draw recruits around seeded mother plants with
@@ -37,14 +38,16 @@ export function plantBed(site, config, instances, models) {
       p.depth *= factor
     }
     const mother = instances[p.group]
-    const clearance = pad ? .41 * p.width : spacing * .26
+    const carpet = woods && ['Pennsylvania Sedge', 'Wild Ginger'].includes(name(p))
+    const clearance = pad ? .41 * p.width : spacing * (woods ? .18 : .26)
     let best = -Infinity, candidate
     for (let j = 0; j < 64; j++) {
       const angle = rand() * 2 * Math.PI
-      const cluster = j < 24 && mother !== p && !pad
+      const cluster = j < 24 && mother !== p && !pad && !carpet
       const reach = cluster ? spacing * (.5 + 1.65 * rand()) : radius * Math.sqrt(rand())
-      const x = (cluster ? mother.x : 0) + Math.cos(angle) * reach
-      const z = (cluster ? mother.z : 0) + Math.sin(angle) * reach
+      // Keep the low matrix on the planner's separated centres, even between colonies.
+      const x = carpet ? p.x : (cluster ? mother.x : 0) + Math.cos(angle) * reach
+      const z = carpet ? p.z : (cluster ? mother.z : 0) + Math.sin(angle) * reach
       if (Math.hypot(x, z) > radius) continue
       if (wet && (pad || emergent ? bank(site, x, z) > (pad ? -clearance : 0) : bank(site, x, z) < 0)) continue
       let gap = Infinity
@@ -53,11 +56,21 @@ export function plantBed(site, config, instances, models) {
         best = gap
         candidate = { x, z, clearance }
       }
-      if (gap >= 0) break
+      if (carpet || gap >= 0) break
     }
     if (candidate) {
       p.x = candidate.x
       p.z = candidate.z
+      if (woods) {
+        // Sun flecks shared by adjacent crowns, with cooler light in the gaps.
+        const { x, z } = p
+        const light = Math.sin(5 * x + 2 * z) + Math.cos(7 * z - 3 * x) + .6 * Math.sin(13 * x + 9 * z)
+        const sun = .52 + .49 * Math.max(0, Math.min(1, light - .35))
+        p.tint = [p.tint[0] * sun, p.tint[1] * sun, p.tint[2] * (sun + .13)]
+        const spread = carpet ? 1.75 : 1.16
+        p.width *= spread
+        p.depth *= spread
+      }
       placed.push(candidate)
     }
   }

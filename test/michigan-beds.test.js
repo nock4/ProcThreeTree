@@ -37,16 +37,25 @@ for (const [bed, soil] of [['prairie', 'loam'], ['wet', 'mud'], ['wood', 'litter
       assert.ok(planted.instances[iris].height < plain.instances[iris].height * .7)
     }
     if (bed === 'wood') {
-      const spread = plan => plan.instances.reduce((sum, p) => {
-        const mother = plan.instances[p.group]
-        return sum + Math.hypot(p.x - mother.x, p.z - mother.z)
-      }, 0)
-      assert.ok(spread(planted) < spread(plain) * .87)
+      // Only the colonies should tighten; the low matrix must span the plot.
+      const matrix = name => ['Pennsylvania Sedge', 'Wild Ginger'].includes(name)
+      const cover = planted.instances.filter(p => matrix(planted.models[p.model].species))
+      assert.ok(cover.length > config.count / 2)
+      for (const x of [-1, 1]) for (const z of [-1, 1])
+        assert.ok(cover.filter(p => p.x * x > 0 && p.z * z > 0).length > 40)
+      function spread(plan) {
+        const herbs = plan.instances.filter(p => !matrix(plan.models[p.model].species))
+        return herbs.reduce((sum, p) => {
+          const mother = plan.instances[p.group]
+          return sum + Math.hypot(p.x - mother.x, p.z - mother.z)
+        }, 0) / herbs.length
+      }
+      assert.ok(spread(planted) < spread(plain) * .5)
     }
     assert.ok(ground.density > 0)
     const { models, instances } = planForest({}, { ...config, species })
     const names = instances.map(p => models[p.model].species)
-    assert.equal(new Set(names).size, 6)
+    assert.equal(new Set(names).size, bed === 'wood' ? 10 : 6)
     assert.deepEqual(new Set(names), new Set(species))
     if (bed === 'prairie') {
       const grasses = new Set(['Little Bluestem (Michigan)', 'Prairie Dropseed', 'Indian Grass'])

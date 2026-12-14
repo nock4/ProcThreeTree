@@ -257,7 +257,8 @@ export function forestController({
       schedule()
     })
     for (const [label, key, step, min, max] of fields) {
-      slider(layout, label, key, step, '', config, [min, max], (v) => {
+      const limit = config.bed && key === 'speciesLimit' ? 10 : max
+      slider(layout, label, key, step, '', config, [min, limit], (v) => {
         config[key] = v
         schedule(key === 'count' ? 250 : 120)
       })
