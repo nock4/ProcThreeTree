@@ -832,9 +832,9 @@ export function herb(p, s, batch, rng) {
         const q = point(1 - k * .092)
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
-        bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#90613c') : shade(leaf, .74))
+        bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#73447d') : shade(leaf, .74))
         for (let j = 0; j < 38; j++) {
-          const d = ray(j * turn), neck = off(hub, d, .007).addScaledVector(up, cone ? -.013 + j * .00032 : .006)
+          const d = ray(j * turn), neck = off(hub, d, .007).addScaledVector(up, cone ? -.009 + j * .00024 : .006)
           blade(neck, up, d, .006 + .005 * rng(), .0027, cone ? .005 : .014 * rng(), .002, shade(tips, .74 + .56 * rng()))
         }
       }
