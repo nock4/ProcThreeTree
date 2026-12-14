@@ -131,6 +131,9 @@ export function distanceUpdates(forest, gardenBudget = 0) {
         const id = i / 4
         const keep = far.instanceColor.getY(id) === 0 ? 1.15 : 1
         if (batch.garden) {
+          // Small beds are viewed from much closer than forest stands.
+          // Keep the matching atlas outside the foreground, even from above.
+          if (forest.plan.config.bed && !ortho && d2 > (3.25 * keep) ** 2) continue
           if (frustum.intersectsSphere(sphere))
             garden.push({ batchIndex, id, distance: d2 / (keep * keep) })
           continue

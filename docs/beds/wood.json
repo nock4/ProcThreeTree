@@ -13,22 +13,23 @@
   ],
   "config": {
     "count": 180,
-    "spacing": 1.2,
-    "grouping": 0.72,
+    "spacing": 0.96,
+    "grouping": 0.94,
     "variation": 0.89,
     "variants": 1,
     "speciesLimit": 6,
     "trail": false,
-    "relief": 0
+    "relief": 0,
+    "bed": "wood"
   },
   "ground": {
     "preset": "woodland",
-    "height": 0.115,
-    "density": 73,
-    "green": "#4f7037",
+    "height": 0.08,
+    "density": 84,
+    "green": "#566534",
     "tips": "#93a859",
     "dryness": 0.19,
-    "patchiness": 0.83,
+    "patchiness": 0.59,
     "quality": "mobile",
     "wind": 0
   }

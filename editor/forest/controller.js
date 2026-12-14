@@ -415,7 +415,7 @@ export function forestController({
       }
       const r = forest.plan.site.radius
       const offset = Math.max(0, camera.position.length() - 1.65 * r)
-      scene.fog.near = 0.75 * r + offset
+      scene.fog.near = (forest.plan.config.bed ? 2.25 : 0.75) * r + offset
       scene.fog.far = 3.45 * r + offset
       if (forest.updateLOD?.(camera)) updateCounts()
       if (forest.pendingLOD && !lodTimer) lodTimer = setTimeout(() => {
@@ -434,6 +434,7 @@ export function forestController({
       schedule()
     },
     enter(file, initialSeed, initialCount) {
+      delete config.bed
       ground = file?.ground
       if (file) {
         const { tags, species, preset: qualityName, config: settings } = file

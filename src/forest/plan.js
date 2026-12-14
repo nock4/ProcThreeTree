@@ -48,6 +48,10 @@ export function forestSettings(input) {
     }
     config[key] = value
   }
+  if (input.bed != null) {
+    if (!['wet', 'wood', 'prairie'].includes(input.bed)) throw RangeError('Invalid bed')
+    config.bed = input.bed
+  }
   if (input.epiphytes != null && input.epiphytes !== false)
     config.epiphytes = epiphyteSettings(input.epiphytes)
   if (input.growth != null && input.growth !== false) config.growth = growthSettings(input.growth)
@@ -254,11 +258,15 @@ function populate(points, groups, config, site, rng, species) {
     const wave = Math.sin(phase + 6.28 * rng())
     const age = i >= groups.length && rng() < 0.19 ? 0.51 : 1
     const stature = age * (group.stature + 0.26 * signed(rng) + 0.095 * wave)
-    const scale = 1 + variation * (stature - 1)
+    const iris = config.bed === 'wet' && species[group.species].name === 'Blue Flag Iris'
+    const scale = (1 + variation * (stature - 1)) * (iris ? 0.62 : 1)
     const width = scale * (1 + variation * (0.21 * signed(rng) + 0.09 * wave))
     const warmth = variation * (group.warmth + 0.07 * signed(rng) + wave * 0.045)
     const value = 1 + variation * (0.2 * signed(rng) + 0.12 * wave)
-    const { x, z } = point
+    // Rhizomatous understory: draw neighbours inward around each mother.
+    const pull = config.bed === 'wood' && closest === group ? 0.3 : 0
+    const x = point.x + (group.x - point.x) * pull
+    const z = point.z + (group.z - point.z) * pull
     const rotation = rng()
     // Neighbouring windswept trees share a prevailing wind.
     const yaw = species[group.species].tags.includes('windswept')

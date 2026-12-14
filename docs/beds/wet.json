@@ -6,29 +6,32 @@
   "species": [
     "Great Blue Lobelia",
     "Soft Rush",
-    "Spotted Joe Pye Weed",
+    "Tufted Hairgrass",
     "Blue Vervain",
     "Swamp Milkweed",
     "Blue Flag Iris"
   ],
   "config": {
     "count": 180,
-    "spacing": 0.81,
-    "grouping": 0.72,
+    "spacing": 0.83,
+    "grouping": 0.42,
     "variation": 0.89,
     "variants": 1,
     "speciesLimit": 6,
     "trail": false,
-    "relief": 0
+    "relief": 0,
+    "bed": "wet"
   },
   "ground": {
     "preset": "sedge",
-    "height": 0.36,
-    "density": 115,
-    "green": "#41643c",
-    "tips": "#95ad57",
-    "patchiness": 0.49,
+    "height": 0.52,
+    "density": 93,
+    "green": "#597331",
+    "tips": "#aab85b",
+    "patchiness": 0.32,
     "quality": "mobile",
-    "wind": 0
+    "wind": 0,
+    "width": 0.025,
+    "bend": 0.52
   }
 }

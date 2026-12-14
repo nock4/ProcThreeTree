@@ -19,7 +19,8 @@
     "variants": 1,
     "speciesLimit": 6,
     "trail": false,
-    "relief": 0
+    "relief": 0,
+    "bed": "prairie"
   },
   "ground": {
     "preset": "prairie",

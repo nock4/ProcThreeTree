@@ -24,9 +24,9 @@ function contactDistances(site, instances, position, segments) {
   return distances
 }
 
-function terrain({ site, instances }, rng, p) {
+function terrain({ site, instances }, rng, p, bed) {
   const { radius, spacing, trailWidth } = site
-  const segments = 260
+  const segments = bed ? 100 : 260
   const geometry = new T.PlaneGeometry(radius * 6, radius * 6, segments, segments).rotateX(-Math.PI / 2)
   const { position } = geometry.attributes
   const distances = contactDistances(site, instances, position, segments)
@@ -55,7 +55,7 @@ function terrain({ site, instances }, rng, p) {
   geometry.setAttribute('color', colours)
   geometry.computeVertexNormals()
   geometry.setAttribute('trail', trail)
-  const mesh = new T.Mesh(geometry, terrainMaterial(p))
+  const mesh = new T.Mesh(geometry, terrainMaterial(p, bed))
   mesh.receiveShadow = true
   return mesh
 }
@@ -68,9 +68,15 @@ export function forestScene(forest, settings) {
   hemi.intensity = 1.52
   sun.position.set(-1.35, 1.45, -0.45).multiplyScalar(r)
   sun.intensity = 4.35
+  if (plan.config.bed) {
+    sun.position.set(-0.9, 1.5, 0.75).multiplyScalar(r)
+    hemi.intensity = 1.8
+    sun.intensity = 3.55
+  }
   sun.castShadow = true
   const shadow = sun.shadow
-  shadow.mapSize.set(2048, 2048)
+  const resolution = plan.config.bed ? 1024 : 2048
+  shadow.mapSize.set(resolution, resolution)
   shadow.bias = -0.00027
   shadow.normalBias = Math.min(0.033, plan.site.spacing * 0.008)
   shadow.radius = 1.8
@@ -100,7 +106,7 @@ export function forestScene(forest, settings) {
   }
   scene.setGround = (plan, p = defaultGround(plan)) => {
     clearGround()
-    floor = terrain(plan, random(p.seed + 32), p)
+    floor = terrain(plan, random(p.seed + 32), p, plan.config.bed)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null
