@@ -111,7 +111,10 @@ function drawFern(batch, p, s, rng) {
         const x = (2 * i) / cols - 1
         const notch = fan ? 0.31 * x * x * t + 0.108 * pow(0.5 + 0.5 * cos(x * 4 * PI), 3) * t ** 4 : 0
         const lobule = f === 'sensitive' && round ? 1 + .14 * sin(5 * PI * t) : style === 'small' ? 1 + 0.12 * sin(j * PI * 0.92 + x * 1.74 + roll * 4) : 1
-        const ear = p.species === 'Christmas Fern' && x > 0 && j === 2 ? 2.4 : 1
+        // A forward toe above the attachment, then an almost parallel-sided blade.
+        const ear = p.species === 'Christmas Fern'
+          ? (x > 0 && j === 2 ? 1.85 : 1) * (j > 0 && j < rows ? 1 / Math.sqrt(span) : 1)
+          : 1
         const edge = ear * width * x * span * lobule * (1 + 0.078 * twist * sin(9 * t + x))
         const point = offset(
           root,
@@ -128,6 +131,7 @@ function drawFern(batch, p, s, rng) {
         const c = col
           .clone()
           .multiplyScalar((0.74 + 0.37 * t) * (0.96 - 0.084 * x * x + 0.04 * sin(13 * t + roll)))
+        if (p.species === 'Christmas Fern' && !i) c.multiplyScalar(1.13)
         c.r *= 1 + 0.16 * twist
         c.b *= 1 - 0.18 * twist
         if (f === 'painted' && !dry) {
@@ -458,7 +462,7 @@ function drawFern(batch, p, s, rng) {
               )
             } else {
               const width =
-                (f === 'sensitive' ? 0.044 : p.species === 'Christmas Fern' ? .019 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
+                (f === 'sensitive' ? 0.044 : p.species === 'Christmas Fern' ? .023 : f === 'sword' ? 0.013 : f === 'deer' ? 0.018 : f === 'boston' ? 0.016 : 0.015) *
                 scale *
                 (0.56 + 0.44 * shape)
               segment(

@@ -47,7 +47,7 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     }
     if (species === 'Little Bluestem') {
       recipe.arching = true
-      recipe.leaf = ['#547c71', '#5d8379', '#627f76', '#60857a'][Math.floor(rng() * 4)]
+      recipe.leaf = ['#627863', '#637c70', '#6f8474', '#6d806a'][Math.floor(rng() * 4)]
       recipe.density = .84 + .22 * rng()
     }
     // Break up the near-uniform separation of mature forest canopies.
