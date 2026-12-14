@@ -111,7 +111,7 @@ export function herb(p, s, batch, rng) {
           axis,
           radial(i * turn),
           r * (0.83 + 0.21 * rng()),
-          r * (p.species === 'Smooth Aster' ? .126 : s.cluster ? .075 : .038),
+          r * (s.rayWidth ?? (p.species === 'Smooth Aster' ? .126 : s.cluster ? .075 : .038)),
           r * (rng() - 0.5) * 0.45,
           r * 0.13,
           color,
