@@ -21,7 +21,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
   const spread = Math.sqrt((i + 0.5) / p.branches)
   const reach = p.spread * spread * (0.79 + 0.12 * r())
   const rise = 0.77 - 0.24 * spread ** 2 + 0.09 * r()
-  const radius = p.radius * ((sumac ? 0.62 : 0.33) + 0.12 * r())
+  const radius = p.radius * ((sumac ? 0.84 : 0.33) + 0.12 * r())
   // Suckers emerge independently from a shallow horizontal root.
   const run = (sumac ? 0.17 : choke ? 0.104 : 0.04) * spread * h
   const root = limb(at(trunk, 0.12), ray(a, run, -0.009 * h), radius, 4, 5, 1, -0.06, 0.94)
@@ -47,7 +47,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
       Spicebush: 0.0075,
       'Black Chokeberry': 0.047,
       Winterberry: 0.011,
-      'Staghorn Sumac': 0.066,
+      'Staghorn Sumac': 0.051,
     }[name]
     const anchor = at(path, t)
     const side = ray(angle + Math.PI / 2)
@@ -96,11 +96,11 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     const fork = limb(
       start,
       ray(angle, h * (sumac ? 0.22 : 0.123) * (0.94 + 0.36 * r()), height),
-      radius * (0.45 - 0.21 * t),
+      radius * (sumac ? 0.49 - 0.13 * t : 0.45 - 0.21 * t),
       6,
       6,
       2,
-      elder ? 0.23 : 0.08,
+      elder ? 0.23 : sumac ? 0.32 : 0.08,
       0.21,
     )
     dress(fork, angle)
@@ -115,7 +115,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
         4,
         4,
         3,
-        0.045,
+        sumac ? 0.32 : 0.045,
       )
       dress(twig, az)
     }

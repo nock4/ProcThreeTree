@@ -21,6 +21,14 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
     const rng = random(recipe.seed)
     const scale = species === 'Boneset' ? .52 + .33 * rng() : .85 + .3 * rng()
+    if (ids.length === 1 && species === 'Staghorn Sumac') {
+      // Smaller suckers emerge along the margin of the parent colony.
+      const angle = seed + i * 2.39996 + .35 * rng()
+      const radius = spacing * .59 * Math.sqrt(i)
+      const size = scale * (1 - .48 * i / count)
+      return { recipe, yaw: p.yaw, scale: size,
+        x: 1.3 * radius * Math.cos(angle), z: .77 * radius * Math.sin(angle) }
+    }
     if (species === 'Black Cherry' && ids.length === 1) {
       // A mature seed tree and younger recruits, separated even in small beds.
       const age = i ? 5 + Math.floor(33 * rng()) : 46

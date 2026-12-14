@@ -35,6 +35,20 @@ export function treeBloom(
   // Cane templates are built at unit length, then scaled to the actual shoot.
   const elder = p.species === 'American Elderberry'
   const choke = p.species === 'Black Chokeberry'
+  if (form === 'bloom' && p.species === 'Staghorn Sumac') {
+    // A tapered spike with overlapping tufts of drupes, not a flat flower.
+    const tip = shift(base, dir, len * 0.96)
+    tube(start, tip, len * 0.125, len * 0.018, colour, 8)
+    const count = compact ? 16 : 36
+    for (let i = 0; i < count; i++) {
+      const t = (i + 0.5) / count
+      const axis = shift(start, dir, len * 0.74 * t)
+      const q = shift(axis, around(turn * i), len * (0.11 - 0.088 * t))
+      const size = len * (0.072 - 0.04 * t)
+      bead(q, dir, size, size * 1.55, colour.clone().multiplyScalar(1.2 + 0.35 * sin(i)), 5, 3)
+    }
+    return
+  }
   if (form === 'bloom' && (elder || choke || p.species === 'Ninebark')) {
     // Lift the dome clear of the last leaves; hang fruit on a longer stalk.
     const count = choke ? 12 : elder ? 43 : 24
