@@ -264,6 +264,7 @@ export function createImpostor(
     fragmentShader: viewFragment,
   })
   if (atlas.plantCard) material.defines.PLANT_CARD = 1
+  if (atlas.floating) material.defines.FLOATING_CARD = 1
   const packed = matrices instanceof Float32Array
   const mesh = matrices
     ? new T.InstancedMesh(geometry, material, packed ? matrices.length / 16 : matrices.length)

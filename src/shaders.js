@@ -116,6 +116,12 @@ void main(){
  float zoom=isOrthographic?1.:inversesqrt(max(.5,1.-extent*extent/dot(eyeCenter,eyeCenter)));
  point=basis(towardEye)*vec3(position.xy*zoom/radius,0.);
  #ifdef PLANT_CARD
+ #ifdef FLOATING_CARD
+ // Use the pole capture in the local water plane, never a camera-facing quad.
+ plantTile=vec2(.5*(grid-1.));
+ plantAxis=vec3(0,1,0);
+ point=vec3(position.x,-center.y+.007,-position.y)/radius;
+ #else
  // bakePlant uses a zero-yaw hemisphere with eight inclined views and a pole.
  vec3 dir=vec3(towardEye.x,max(0.,towardEye.y)+.00001,towardEye.z);
  dir/=dot(abs(dir),vec3(1));
@@ -123,6 +129,7 @@ void main(){
  vec2 k=plantTile/(grid-1.);
  vec2 h=vec2(k.x+k.y-1.,k.x-k.y);
  plantAxis=dot(h,h)==0.?vec3(0,1,0):normalize(vec3(normalize(h).x,.42,normalize(h).y));
+ #endif
  plantPoint=transpose(basis(plantAxis))*point;
  #endif
  gl_Position=projectionMatrix*vec4(eyeCenter+rotation*point*extent,1.);
@@ -341,7 +348,11 @@ void main(){
  }
  #endif
  #endif
+ #ifdef FLOATING_CARD
+ vec3 hit=eyeCenter+extent*rotation*point;
+ #else
  vec3 hit=eyeCenter+extent*rotation*(point+ray*(depthSum/coverage));
+ #endif
  vec4 clip=projectionMatrix*vec4(hit,1.);
  #ifdef PLANE_DEPTH
  gl_FragDepth=gl_FragCoord.z;

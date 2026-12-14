@@ -1513,7 +1513,7 @@ export const modelDates = {
   "Prairie Phlox": ["2026-12-14T11:50:54Z","2026-12-14T12:00:14Z","de243c8d6d5ea5f158f3"],
   "Maryland Senna": ["2026-12-14T11:50:54Z","2026-12-14T14:17:57Z","1e4e8a92e38a47d9b215"],
   "Solomon's Seal": ["2026-12-14T12:18:30Z","2026-12-14T12:29:21Z","430e42d6651dbd28c173"],
-  "False Solomon's Seal": ["2026-12-14T12:18:30Z","2026-12-14T14:17:57Z","e9dbe72b6cd847b804bd"],
+  "False Solomon's Seal": ["2026-12-14T12:18:30Z","2026-12-14T21:59:39Z","67d2dbd4284ae49f083f"],
   "Large-flowered Bellwort": ["2026-12-14T12:18:30Z","2026-12-14T12:29:21Z","b7f4a1a1084c355d33f6"],
   "Trout Lily": ["2026-12-14T12:18:30Z","2026-12-14T12:29:21Z","6ff2079ef12d0fdd207f"],
   "Dutchman's Breeches": ["2026-12-14T12:18:30Z","2026-12-14T12:47:24Z","5a2ec9215c0085665020"],
@@ -1541,5 +1541,5 @@ export const modelDates = {
   "Southern Blue Flag": ["2026-12-14T12:47:24Z","2026-12-14T12:47:24Z","54de219cc34a6c2e6f4e"],
   "Michigan Lily": ["2026-12-14T12:47:24Z","2026-12-14T12:47:24Z","6048b3a4b672d7de7e76"],
   "Broad-leaved Arrowhead": ["2026-12-14T12:47:24Z","2026-12-14T12:47:24Z","e19bf996fe4589b5d7ee"],
-  "Fragrant White Water Lily": ["2026-12-14T12:47:24Z","2026-12-14T14:17:57Z","484b3928dbec86938587"],
+  "Fragrant White Water Lily": ["2026-12-14T12:47:24Z","2026-12-14T21:59:39Z","0df048f3b9cbeeb7914c"],
 }

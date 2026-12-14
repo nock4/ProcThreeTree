@@ -440,10 +440,10 @@ export function herb(p, s, batch, rng) {
     const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
     if (type === 'pad') {
       // Leave the water to the landscape; avoid a circular plinth per plant.
-      const pads = 4 + Math.floor(rng() * 4)
+      const pads = 6 + Math.floor(rng() * 3)
       for (let j = 0; j < pads; j++) {
-        const a = phase + j * turn + .14 * rng(), r = .068 + rng() * .037
-        const q = point(origin, a, .137 + .022 * j, .004 + j * .001)
+        const a = phase + j * turn + .14 * rng(), r = .087 + rng() * .036
+        const q = point(origin, a, .155 + .024 * j, .004 + j * .001)
         const tone = shade(leaf, .74 + .48 * rng())
         for (let k = 0; k < 32; k++)
           blade(q, up, ray(a - 2.91 + k * .187), r, r * .119, .002, -.002, tone,
@@ -451,7 +451,7 @@ export function herb(p, s, batch, rng) {
       }
       const q = point(origin, phase, .025, .012)
       for (let i = 0; i < 30; i++)
-        blade(q, up, ray(i * turn), .081 - .002 * i, .018, .025 + i * .0017, -.012, tips)
+        blade(q, up, ray(i * turn), .074 - .00175 * i, .018, .025 + i * .0017, -.012, tips)
       bead(q, up, .022, .038, core)
     } else if (type === 'iris' || type === 'arrow') {
       const iris = type === 'iris'
@@ -608,22 +608,35 @@ export function herb(p, s, batch, rng) {
     const daisy = ['gold', 'heart', 'big'].includes(type)
     for (let i = 0; i < number; i++) {
       const a = phase + i * turn, h = H * (i ? (type === 'gold' ? .93 + .07 * rng() : .64 + .34 * rng()) : 1)
-      const reach = s.spread * (arch ? .81 : .13 + .19 * rng())
-      const nodes = s.nodes, stalk = type === 'blue' ? new Color('#604a6c') : leaf
+      const reach = s.spread * (type === 'plume' ? .62 : arch ? .81 : .13 + .19 * rng())
+      const nodes = type === 'plume' ? 17 : s.nodes
+      const stalk = type === 'blue' ? new Color('#604a6c') : leaf
       let prev = origin
       for (let j = 1; j <= nodes; j++) {
         const t = j / nodes, side = j % 2 ? 1 : -1, b = a + side * 1.29
         const q = point(origin, a, reach * t ** (arch ? 1.34 : 1.72), h * (arch ? 2.18 * t - 1.31 * t * t : t))
-        if (type === 'zig' || type === 'plume') q.addScaledVector(ray(b), type === 'zig' ? .024 : .008)
+        if (type === 'zig' || type === 'plume') q.addScaledVector(ray(b), type === 'zig' ? .024 : .011)
         if (type === 'big' && j % 2 && t < .76) lamina(q, b, .48 * (1 - t), .013)
         if (type === 'hepatic') for (let k = 0; k < 9; k++) {
           const root = prev.clone().lerp(q, k / 9)
           twig(root, point(root, k * turn, .0018, .0009), .00011, tips)
         }
-        twig(prev, q, H > .4 ? .0022 : .0011, stalk)
+        twig(prev, q, type === 'plume' ? .0043 - .0017 * t : H > .4 ? .0022 : .0011, stalk)
         prev = q
         if (t > (type === 'heart' ? .08 : .22) && !basal && type !== 'beauty') {
-          if (type === 'ladder') {
+          if (type === 'plume') {
+            // Sessile, two-ranked blades with a short clasp around each node.
+            const angle = a + side * (1.58 - .56 * t)
+            const length = .15 - .028 * t ** 3
+            const width = .052 - .016 * t ** 3
+            const base = off(q, ray(angle), -.009)
+            const tone = shade(leaf, .83 + .29 * rng())
+            blade(base, up, ray(angle), length, width, .068, .021, tone,
+              { rows: 16, cols: 8, flare: -.57, shape: .54 })
+            for (const offset of [-.14, 0, .14])
+              blade(base, up, ray(angle + offset), length * .91, .0011, .069, .021,
+                shade(tone, 1.38), { rows: 16, cols: 2 })
+          } else if (type === 'ladder') {
             if (j % 3 === 0) compound(q, b, false)
           } else if (!daisy || t < .68) {
             const base = type === 'bell' ? off(q, ray(b), -.014) : q
@@ -666,12 +679,12 @@ export function herb(p, s, batch, rng) {
         bead(off(q, down, .012), down, .004, .013, core)
       } else if (type === 'plume') {
         for (let j = 0; j < 9; j++) {
-          const q = point(prev, a, .006, .013)
+          const q = point(prev, a, .012, .011)
           twig(prev, q, .0015)
           for (let k = 0; k < 3; k++) {
             const branch = point(q, phase + (3 * j + k) * turn, .044 - .004 * j, .021)
             twig(q, branch, .0014, tips)
-            spray(branch, 6, .019, .013, .006, 6)
+            spray(branch, 8, .021, .017, .007, 6)
             const bud = q.clone().lerp(branch, .55)
             bead(bud, up, .004, .005, tips, 5, 3)
           }

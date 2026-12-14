@@ -156,6 +156,7 @@ export function bakePlant(renderer, tree) {
     backlight: 0.1,
   })
   atlas.plantCard = true
+  atlas.floating = tree.recipe.species === 'Fragrant White Water Lily'
   return atlas
 }
 export function createForest(query = {}, options = {}) {
