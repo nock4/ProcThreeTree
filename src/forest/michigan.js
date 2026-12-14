@@ -59,6 +59,11 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
       recipe.density = .84 + .22 * rng()
     }
     // Break up the near-uniform separation of mature forest canopies.
+    if (ids.length === 1 && species === 'American Beech (Michigan)') {
+      // Leave enough room for the low scaffold limbs of open-grown trees.
+      return { recipe, yaw: p.yaw, scale: .64 + .49 * rng(),
+        x: (p.x - x) * k * 1.33, z: (p.z - z) * k * 1.33 }
+    }
     const jitter = () => spacing * .28 * (rng() - .5)
     return { recipe, scale, yaw: p.yaw, x: (p.x - x) * k + jitter(), z: (p.z - z) * k + jitter() }
   })
