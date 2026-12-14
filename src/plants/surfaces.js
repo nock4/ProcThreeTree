@@ -169,9 +169,11 @@ export function surfaces(batch, p) {
           ? .091 * (1 - .32 * u * u) * (.98 - .37 * pow(.5 - .5 * lobe, 3) + .043 * cos(35 * PI * u))
           : (.051 + .019 * cos(a)) * (1 - .92 * pow(abs(u), 12)))
         const pos = shifted(origin, side, r * sin(a) * (blood ? .84 : 1.04))
-        pos.addScaledVector(forward, r * (blood ? .24 * cos(a) + .56 * sin(a) ** 2 : cos(a)))
-        pos.y += r * (blood ? .17 + .77 * cos(a) + .035 * lobe : .38 - .72 * t + .06 * cos(6 * a))
-        vertex(pos, 0, .5 + .4 * t * sin(a), .5 + .4 * t * cos(a),
+        pos.addScaledVector(forward, r * (blood ? .26 * cos(a) + .72 * sin(a) ** 2 : cos(a)))
+        pos.y += r * (blood ? .29 + .68 * cos(a) + .035 * lobe : .38 - .72 * t + .06 * cos(6 * a))
+        // The geometry defines the lobes. Sample the solid centre, not the cutout edge.
+        const uvRadius = blood ? .085 : .4
+        vertex(pos, 0, .5 + uvRadius * t * sin(a), .5 + uvRadius * t * cos(a),
           tint(colour, blood ? .8 + .11 * lobe : .98 + .08 * cos(6 * a)))
         if (i && j) stitch(batch.count - 1, steps)
       }
