@@ -666,12 +666,14 @@ export function herb(p, s, batch, rng) {
         bead(off(q, down, .012), down, .004, .013, core)
       } else if (type === 'plume') {
         for (let j = 0; j < 9; j++) {
-          const q = point(prev, a, .012, .011)
+          const q = point(prev, a, .006, .013)
           twig(prev, q, .0015)
           for (let k = 0; k < 3; k++) {
             const branch = point(q, phase + (3 * j + k) * turn, .044 - .004 * j, .021)
-            twig(q, branch, .001, tips)
-            spray(branch, 4, .016, .011, .005, 6)
+            twig(q, branch, .0014, tips)
+            spray(branch, 6, .019, .013, .006, 6)
+            const bud = q.clone().lerp(branch, .55)
+            bead(bud, up, .004, .005, tips, 5, 3)
           }
           prev = q
         }
