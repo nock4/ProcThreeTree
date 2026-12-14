@@ -36,10 +36,12 @@ export function treeBloom(
   const elder = p.species === 'American Elderberry'
   const choke = p.species === 'Black Chokeberry'
   if (form === 'bloom' && (elder || choke || p.species === 'Ninebark')) {
-    const count = choke ? 7 : elder ? 43 : 17
-    const radius = len * (elder ? 0.42 : choke ? 0.2 : 0.19)
-    const size = len * (elder ? 0.066 : choke ? 0.059 : 0.046)
-    const fork = shift(start, dir, len * (elder ? 0.36 : 0.1))
+    // Lift the dome clear of the last leaves; hang fruit on a longer stalk.
+    const count = choke ? 12 : elder ? 43 : 24
+    const radius = len * (elder ? 0.42 : choke ? 0.21 : 0.164)
+    const size = len * (elder ? 0.066 : choke ? 0.062 : 0.045)
+    const fork = shift(start, dir, len * (elder ? 0.36 : choke ? 0.65 : 0.49))
+    if (!elder) colour.multiplyScalar(choke ? 0.3 : 1.65)
     tube(start, fork, 0.012 * len, 0.009 * len, green, 4)
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count
@@ -47,7 +49,7 @@ export function treeBloom(
       const q = shift(shift(fork, dir, len * rise), around(i * turn), radius * Math.sqrt(t))
       tube(fork, q, len * 0.005, len * 0.003, green, 3)
       // Small adjoining floret groups read as one broad, nearly level cyme.
-      bead(q, dir, size, size * (choke ? 1 : 0.62), colour, compact ? 4 : 7, compact ? 2 : 4)
+      bead(q, dir, size, size * (choke ? 1 : elder ? 0.62 : 0.85), colour, compact ? (choke ? 6 : 4) : 7, compact ? (choke ? 3 : 2) : 4)
     }
     return
   }

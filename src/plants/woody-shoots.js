@@ -38,6 +38,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
   function head(path, t, angle) {
     const axis = ray(angle, 0.13, 1)
     if (service || choke) axis.setY(-0.86).add(ray(angle, 0.45))
+    if (p.detail === 'closeup' && choke) axis.copy(ray(angle, 1, -0.42))
     if (bare) axis.copy(ray(angle, 1, 0.4))
     const size = {
       Serviceberry: 0.029,
@@ -83,7 +84,8 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
         blade(at(path, t), axis, ray(az + Math.PI / 2), length, path[0], 1.19 + 0.16 * j())
       }
     }
-    if (j() < (sumac ? 0.18 : choke ? 0.62 : elder ? -0.08 : 0.71)) head(path, 1, angle)
+    const display = p.detail === 'closeup' && (choke || name === 'Ninebark')
+    if (j() < (display ? 0.97 : sumac ? 0.18 : choke ? 0.62 : elder ? -0.08 : 0.71)) head(path, 1, angle)
   }
   if (!sumac && !choke && !bare) dress(stem, a)
   for (let k = 0; k < p.forks; k++) {
