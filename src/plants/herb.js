@@ -434,6 +434,137 @@ export function herb(p, s, batch, rng) {
     bead(q, axis, r * .24, r * .26, core)
     if (!focus) focus = [...q.clone().multiplyScalar(p.height / H), r * 2 * p.height / H, .35, .5, .79]
   }
+  // Woodland herbs: all joints use the same metre-space coordinates as their leaves.
+  if (s.understory) {
+    const type = s.understory, L = s.length, W = s.width / 2
+    const origin = new Vector3(), down = up.clone().negate()
+    const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
+    function lamina(q, a, scale = 1, rise = 0, lobes = 1) {
+      const length = L * scale, width = W * scale
+      for (let l = 0; l < lobes; l++) {
+        const u = l - (lobes - 1) / 2, angle = a + u * (lobes === 3 ? .78 : .51)
+        const extent = length * (1 - .14 * Math.abs(u))
+        blade(q, up, ray(angle), extent, width * (lobes > 1 ? .51 : 1), rise, extent * .17,
+          shade(leaf, .84 + rng() * .32), { rows: 12, cols: 6, flare: -.38, shape: .65 })
+        if (['trout', 'hepatic', 'water'].includes(type)) {
+          const pigment = new Color(type === 'water' ? '#b0c68e' : '#784d32')
+          for (let j = 0; j < (lobes === 1 ? 17 : 5); j++) {
+            const t = .16 + rng() * .66
+            const mark = point(q, angle, extent * t, rise * t + extent * .68 * t * (1 - t))
+            mark.addScaledVector(ray(angle + 1.57), width * (rng() - .5) * (lobes > 1 ? .42 : 1))
+            bead(mark, up, extent * (.019 + .035 * rng()), .001, pigment, 5, 2)
+          }
+        }
+      }
+    }
+    function pendant(q, a, length, r, color = tips) {
+      const rim = point(q, a, length * .28, -length)
+      tube(q, rim, r * .42, r, color, 7)
+      for (let j = 0; j < 6; j++)
+        blade(q, down, ray(a + j * 1.047), r * 1.28, r * .55, length * 1.1, -.003, color,
+          {rows: 7, cols: 3, panel: 1, twist: .65})
+      focus ??= [...rim.clone().multiplyScalar(p.height / H), length * 1.5, .35, .5, .79]
+    }
+    function spray(q, n, reach, rise, size, petals) {
+      for (let k = 0; k < n; k++) {
+        const a = phase + k * turn, t = (k + rng()) / n
+        const tip = point(q, a, reach * Math.sqrt(t), rise * (1 - t * .34 + .25 * rng()))
+        twig(q, tip, .00065)
+        flower(tip, point(up, a, .65, 0).normalize(), size, petals)
+      }
+    }
+    function compound(q, a, fern) {
+      const end = point(q, a, L, .018)
+      twig(q, end, .001)
+      for (let j = 1; j <= 6; j++) {
+        const joint = q.clone().lerp(end, j / 7)
+        for (const side of [-1, 1]) {
+          const b = a + side * 1.18, len = W * (1.25 - .09 * j)
+          if (!fern) blade(joint, up, ray(b), len, .007, .006, .005, leaf)
+          else {
+            const pinna = point(joint, b, len, .01)
+            twig(joint, pinna, .0006)
+            for (let k = 1; k <= 6; k++)
+              blade(joint.clone().lerp(pinna, k / 6), up, ray(b + (k % 2 ? .86 : -.86)), .015, .004, .006, .003, leaf, {rows: 4, cols: 2})
+          }
+        }
+      }
+    }
+    const basal = s.arrangement === 'basal', trout = type === 'trout'
+    if (basal || type === 'ladder') {
+      const leaves = trout ? 2 : type === 'big' ? 8 : 6
+      for (let i = 0; i < leaves; i++) {
+        const a = phase + i * (trout ? 2.95 : turn), scale = .72 + .36 * rng()
+        const q = point(origin, a, trout ? .009 : s.spread * .19 * scale, trout ? .008 : Math.min(.14, H * .39) * (.5 + rng()))
+        twig(origin, q, .0014)
+        if (type === 'breeches' || type === 'ladder') compound(q, a, type === 'breeches')
+        else lamina(q, a, scale, trout ? .072 : .009, type === 'hepatic' ? 3 : type === 'foam' ? 5 : 1)
+      }
+    }
+    const arch = ['seal', 'plume', 'bell', 'blue', 'breeches'].includes(type)
+    const daisy = ['gold', 'heart', 'big'].includes(type)
+    for (let i = 0; i < number; i++) {
+      const a = phase + i * turn, h = H * (i ? .66 + .34 * rng() : 1)
+      const reach = s.spread * (arch ? .81 : .13 + .19 * rng())
+      const nodes = s.nodes, stalk = type === 'blue' ? new Color('#604a6c') : leaf
+      let prev = origin
+      for (let j = 1; j <= nodes; j++) {
+        const t = j / nodes, side = j % 2 ? 1 : -1, b = a + side * 1.29
+        const q = point(origin, a, reach * t ** 1.75, h * (arch ? 2.18 * t - 1.31 * t * t : t))
+        if (type === 'zig' || type === 'plume') q.addScaledVector(ray(b), .012)
+        twig(prev, q, H > .4 ? .0022 : .0011, stalk)
+        prev = q
+        if (t > .22 && !basal && type !== 'beauty') {
+          if (type === 'ladder') {
+            if (j % 3 === 0) compound(q, b, false)
+          } else if (!daisy || t < .68) {
+            const base = type === 'bell' ? off(q, ray(b), -.014) : q
+            lamina(base, b, 1.2 - .54 * t, type === 'bell' ? -.055 : .014, type === 'water' ? 5 : 1)
+          }
+        }
+        if (type === 'seal' && t > .32 && t < .89) {
+          for (const sign of [-1, 1]) {
+            const bud = point(q, b, .008 * sign, -.016)
+            twig(q, bud, .0008)
+            pendant(bud, b, .019, .004)
+          }
+        } else if (type === 'breeches' && t > .37) {
+          const lip = point(q, b, .008, -.018)
+          twig(q, lip, .00065)
+          for (const sign of [-1, 1]) tube(lip, point(lip, a, .008 * sign, .016), .005, .002, tips, 7)
+          bead(lip, up, .004, .003, core)
+        } else if (type === 'foam' && t > .61) spray(q, 5, .019 * (1.4 - t), .012, .005, 5)
+        else if ((type === 'blue' || type === 'zig') && t > .38) spray(q, 9, .022, .019, .005, 6)
+        else if (type === 'beauty' && j === 3) {
+          lamina(q, a, 1, .043)
+          lamina(q, a + Math.PI, 1, .035)
+        } else if (type === 'heart' && t > .54) {
+          const branch = point(q, j * turn + a, .27 * (1.27 - t), .105)
+          twig(q, branch, .0012)
+          spray(branch, 8, .068, .055, .008, 10)
+        } else if (type === 'water' && j === nodes - 2) spray(q, 17, .035, .052, .008, 5)
+      }
+      if (trout) {
+        const q = point(prev, a, .026, -.021)
+        twig(prev, q, .0013)
+        for (let j = 0; j < 6; j++) blade(q, up, ray(j * 1.047), .026, .007, .027, -.019, tips, {panel: 1})
+        bead(off(q, down, .012), down, .004, .013, core)
+      } else if (type === 'plume') {
+        for (let j = 0; j < 9; j++) {
+          const q = point(prev, a, .011, .006)
+          twig(prev, q, .0015)
+          spray(q, 8, .042 - .004 * j, .013, .004, 6)
+          prev = q
+        }
+      } else if (type === 'bell') pendant(prev, a, .048, .011)
+      else if (type === 'hepatic') flower(prev, up, .015, 8)
+      else if (type === 'beauty') spray(prev, 4, .024, .016, .009, 5)
+      else if (type === 'gold' || type === 'big') spray(prev, 15, s.spread * .24, .044, .012, 11)
+      else if (type === 'ladder') spray(prev, 5, .041, .032, .013, 5)
+      focus ??= [...prev.clone().multiplyScalar(p.height / H), .06, .35, .5, .79]
+    }
+    return { count: number, bloomFocus: focus }
+  }
   function woodland(base, end, a, i) {
     const kind = s.head, d = ray(kind === 'mayapple' || kind === 'jack' ? -.3 + .15 * Math.sin(a) : a)
     const axis = ray(a).multiplyScalar(.36).add(up).normalize()

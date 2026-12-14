@@ -4,6 +4,22 @@
 // Botanical name -> accepted POWO identifier and space-separated country tags.
 // prettier-ignore
 export const ranges = {
+  // Michigan woodland (accepted names linked in docs/michigan.md).
+  "Polygonatum pubescens": ["540213-1","usa canada"],
+  "Maianthemum racemosum": ["538037-1","usa canada mexico"],
+  "Uvularia grandiflora": ["543399-1","usa canada"],
+  "Erythronium americanum": ["276827-2","usa canada"],
+  "Dicentra cucullaria": ["672639-1","usa canada"],
+  "Hepatica acutiloba": ["77330585-1","usa canada"],
+  "Claytonia virginica": ["319144-2","usa canada"],
+  "Tiarella cordifolia": ["30175905-2","usa"],
+  "Packera aurea": ["1016222-2","usa canada"],
+  "Solidago flexicaulis": ["240229-2","usa canada"],
+  "Solidago caesia": ["240139-2","usa canada"],
+  "Symphyotrichum cordifolium": ["981790-1","usa canada"],
+  "Eurybia macrophylla": ["1032470-2","usa canada"],
+  "Polemonium reptans": ["690014-1","usa canada"],
+  "Hydrophyllum virginianum": ["432277-1","usa canada"],
   // Michigan prairie records (POWO links and taxonomy notes in docs/michigan.md).
   "Silphium perfoliatum": ["236461-2","usa canada"],
   "Silphium terebinthinaceum": ["30257140-2","usa canada"],

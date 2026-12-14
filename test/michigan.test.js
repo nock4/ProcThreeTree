@@ -32,7 +32,7 @@ test('Michigan woody attachments, seasonal organs and size survive close-up gene
 test('Michigan library matches the native region across catalog generations', () => {
   const names = findSpecies({ tags: ['michigan'] }).map((s) => s.name)
   assert.deepEqual(Object.keys(collections.michigan), names)
-  assert.equal(names.length, 138)
+  assert.equal(names.length, 153)
   for (const [selected, alternate] of [[1463, 653], [1465, 654], [1459, 954], [1457, 958]]) {
     const chosen = assetCatalog[selected]
     assert.equal(chosen.botanicalName, assetCatalog[alternate].botanicalName)
@@ -87,6 +87,36 @@ test('prairie specimens append in order with native ranges and mature heights', 
   ]
   bounds.forEach(([species, min, max], i) => {
     const entry = assetCatalog[1496 + i]
+    assert.equal(entry.name, species)
+    assert.ok(entry.regions.includes('michigan'))
+    assert.ok(nativeCountries(entry.botanicalName).includes('usa'))
+    const { foliage } = grow({ species })
+    foliage.computeBoundingBox()
+    const height = foliage.boundingBox.max.y
+    assert.ok(height >= min && height <= max, `${species}: ${height}`)
+  })
+})
+
+test('woodland specimens have native ranges and measured heights', () => {
+  const bounds = [
+    ["Solomon's Seal", 0.416, 0.676],
+    ["False Solomon's Seal", 0.52, 0.845],
+    ["Large-flowered Bellwort", 0.344, 0.559],
+    ["Trout Lily", 0.152, 0.247],
+    ["Dutchman's Breeches", 0.208, 0.338],
+    ["Sharp-lobed Hepatica", 0.104, 0.169],
+    ["Spring Beauty", 0.12, 0.195],
+    ["Foamflower", 0.256, 0.416],
+    ["Golden Ragwort", 0.408, 0.663],
+    ["Zigzag Goldenrod", 0.592, 0.962],
+    ["Blue-stemmed Goldenrod", 0.664, 1.079],
+    ["Heart-leaved Aster", 0.792, 1.287],
+    ["Big-leaved Aster", 0.576, 0.936],
+    ["Jacob's Ladder", 0.288, 0.468],
+    ["Virginia Waterleaf", 0.376, 0.611],
+  ]
+  bounds.forEach(([species, min, max], i) => {
+    const entry = assetCatalog[1511 + i]
     assert.equal(entry.name, species)
     assert.ok(entry.regions.includes('michigan'))
     assert.ok(nativeCountries(entry.botanicalName).includes('usa'))
