@@ -27,6 +27,56 @@ export function herb(p, s, batch, rng) {
   const twig = (a, b, r, c = leaf) => tube(a, b, r, r * 0.74, c, 4)
   let focus,
     best = -Infinity
+  if (s.tuft === 'mound') {
+    // Old sheaths support a raised crown. Outer leaves bend back to the ground.
+    const straw = new Color('#88643c')
+    for (let i = 0; i < number; i++) {
+      const a = phase + i * turn, d = ray(a), layer = Math.sqrt(rng())
+      const foot = off(new Vector3(), d, (.095 + .06 * rng()) * layer)
+      const crown = off(foot, up, .22 - .09 * layer + .07 * rng()).addScaledVector(d, .03 * layer)
+      if (layer > .78) blade(crown, up, d, .06 + .12 * rng(), .005, -crown.y, .04, shade(straw, .6 + rng()), {rows: 6, cols: 2})
+      tube(foot, crown, .013, .008, shade(straw, .45 + .65 * rng()), 4)
+      const reach = .055 + layer * (.19 + .17 * rng())
+      blade(crown, up, ray(a + .42 * rng()), reach, .003,
+        .49 - .59 * layer ** 2 + .12 * (rng() - .5), .12 + .21 * layer,
+        shade(leaf, .68 + rng() * .75), {rows: 14, cols: 2, flare: -.6})
+      if (i % 29 === 0) {
+        const tip = off(crown, d, .19 * rng()).setY(H - .115 * rng())
+        twig(crown, tip, .0016)
+        for (const dy of [0, -.056, -.092]) bead(off(tip, up, dy), up, .0026, .019, shade(tips, .56), 6, 4)
+      }
+    }
+    return { count: number }
+  }
+  if (s.head === 'milkweed') {
+    for (let i = 0; i < number; i++) {
+      const a = phase + turn * i, d = ray(a)
+      const root = off(new Vector3(), d, s.spread * .36 * Math.sqrt(i / number))
+      const top = off(root, d, .11 * rng()).setY(H * (i ? .56 + .48 * rng() : 1))
+      twig(root, top, s.girth)
+      for (let j = 0; j < s.nodes; j++) {
+        const t = (j + .5) / s.nodes, q = root.clone().lerp(top, t)
+        for (let k = 0; k < s.whorl; k++) {
+          const length = s.length * (.6 + .5 * rng()) * (1 - .46 * t ** 4)
+          blade(q, up, ray(a + j * turn + k * 6.28 / s.whorl), length, s.width / 2,
+            length * (t - .5 + .42 * rng()), .012, shade(leaf, .74 + .55 * rng()), {rows: 6, cols: 2})
+        }
+      }
+      for (let j = 0; j < (i ? 2 : 3); j++) {
+        const q = root.clone().lerp(top, 1 - .115 * j)
+        const hub = off(q, ray(a + j * turn), j ? .043 : .006).addScaledVector(up, .018)
+        twig(q, hub, .001)
+        focus ??= [...hub.clone().multiplyScalar(p.height / H), .06 * p.height / H, .35, .5, .79]
+        for (let k = 0; k < s.florets; k++) {
+          const r = Math.sqrt(k / s.florets)
+          const floret = off(hub, ray(turn * k), s.radius * r).addScaledVector(up, .019 - .011 * r * r)
+          twig(hub, floret, .00036)
+          bead(floret, up, .0048, .0039, k % 4 ? tips : new Color(0xd8e4b2), 5, 3)
+        }
+      }
+    }
+    return { count: number, bloomFocus: focus }
+  }
   function head(q, r) {
     const score = q.y + q.z * 0.65
     if (score > best) {
@@ -807,20 +857,11 @@ export function herb(p, s, batch, rng) {
       if (!woodland(base, end, a, i)) shoot(base, end, a, false)
       continue
     }
-    if (s.tuft === 'mound' || s.tuft === 'june') {
-      const mound = s.tuft === 'mound'
-      const crown = off(base, up, mound ? .06 + .12 * (1 - f) + .04 * rng() : 0)
-      if (mound) {
-        twig(base, crown, .006, shade(leaf, .46 + .35 * rng()))
-        if (i % 37 === 0) {
-          twig(crown, end, .0017)
-          bead(end, up, .004, .036, new Color('#784a28'))
-        }
-      }
+    if (s.tuft === 'june') {
+      const crown = off(base, up, 0)
       blade(crown, up, d, spread * (.21 + rng() * .29), s.width * .64,
-        H * (mound ? .79 - .88 * f + rng() * .17 : .45 - .28 * f + .12 * rng()),
-        H * (mound ? .33 : .08), shade(leaf, .7 + rng() * .68), {rows: 13, cols: 2, flare: -.7})
-      if (!mound && i % 9 === 0) {
+        H * (.45 - .28 * f + .12 * rng()), H * .08, shade(leaf, .7 + rng() * .68), {rows: 13, cols: 2, flare: -.7})
+      if (i % 9 === 0) {
         twig(base, end, .001)
         for (let j = 0; j < 31; j++) {
           const q = base.clone().lerp(end, .77 + .23 * j / 31)

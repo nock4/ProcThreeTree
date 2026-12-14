@@ -251,9 +251,12 @@ function populate(points, groups, config, site, rng, species) {
   // related specimens without changing the species map or consuming the
   // placement RNG when someone adjusts the variation slider.
   const phase = ((config.seed % 100) * 3 * Math.PI) / 50
+  const matrix = config.bed === 'wet' && groups.find(g => species[g.species].name === 'Tussock Sedge')
   return points.map((point, i) => {
     const closest = nearestGroup(groups, point)
-    const group = i < groups.length || rng() < grouping ? closest : choose(groups, rng)
+    const patch = i < groups.length || rng() < grouping ? closest : choose(groups, rng)
+    // Keep mother plants; fill gaps with sedge instead of massing tall forbs.
+    const group = matrix && i >= groups.length && rng() < .68 ? matrix : patch
     const sibling = rng() < grouping * 0.65 ? group.sibling : Math.floor(rng() * variants)
     const wave = Math.sin(phase + 6.28 * rng())
     const age = i >= groups.length && rng() < 0.19 ? 0.51 : 1

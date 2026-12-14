@@ -5,7 +5,7 @@
   "tags": [],
   "species": [
     "Great Blue Lobelia",
-    "Soft Rush",
+    "Tussock Sedge",
     "Sensitive Fern",
     "Blue Vervain",
     "Swamp Milkweed",
@@ -13,9 +13,9 @@
   ],
   "config": {
     "count": 180,
-    "spacing": 0.83,
-    "grouping": 0.42,
-    "variation": 0.89,
+    "spacing": 0.62,
+    "grouping": 0.16,
+    "variation": 0.79,
     "variants": 1,
     "speciesLimit": 6,
     "trail": false,
