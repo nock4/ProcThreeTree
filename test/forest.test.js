@@ -341,3 +341,37 @@ test('mixed wetland stands switch tree LODs without baking or dropping reed card
   forest.dispose()
   models.forEach((model) => model.dispose())
 })
+
+
+test('Michigan card detail follows the camera without replanting or rebuilding', () => {
+  const plan = planForest({}, {
+    species: ['Wild Geranium'], variants: 1, count: 36, nearDetail: { cap: 3 },
+  })
+  const original = structuredClone(plan)
+  const tree = createForestModel(plan.models[1], { resolution: 128 })
+  const atlas = {
+    plantCard: true, center: new T.Vector3(0, .2, 0), radius: .4, grid: 3, tile: 176,
+    system: 'nearest', target: { textures: [null, null] },
+  }
+  const forest = assembleForest(plan, [tree, tree], [atlas])
+  const camera = new T.PerspectiveCamera(80, 1, .01, 100)
+  const active = () => forest.batches.flatMap(b => b.active.map(i => [b.model, i]))
+  const draws = forest.children.slice()
+  assert.equal(active().length, 3)
+  camera.position.set(0, 1, 3)
+  camera.lookAt(0, 0, 0)
+  forest.updateLOD(camera, 0)
+  const first = active()
+  assert.equal(first.length, 3)
+  camera.position.z = -3
+  camera.lookAt(0, 0, 0)
+  assert.equal(forest.updateLOD(camera, 50), false)
+  assert.deepEqual(active(), first)
+  assert.equal(forest.updateLOD(camera, 105), true)
+  assert.notDeepEqual(active(), first)
+  assert.equal(active().length, 3)
+  assert.deepEqual(plan, original)
+  assert.ok(draws.every((draw, i) => draw === forest.children[i]))
+  forest.dispose()
+  tree.dispose()
+})

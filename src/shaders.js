@@ -159,6 +159,9 @@ void tap(vec2 id,float weight,vec3 ray){
  vec2 h=vec2(k.x+k.y-1.,k.x-k.y);
  vec3 d=rotateY(normalize(vec3(h.x,max(0.,1.-abs(h.x)-abs(h.y)),h.y)),yaw);
  #endif
+ #ifdef PLANT_CARD
+ if(d.y<.99)d=normalize(vec3(d.x,.42,d.z));
+ #endif
  mat3 frame=transpose(basis(d));
  vec3 q=frame*point,v=frame*ray;
  vec2 uv=coord(id,q.xy);

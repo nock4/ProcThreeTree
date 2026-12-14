@@ -71,7 +71,8 @@ export function modelCache() {
       const store = card ? cards : atlases
       if (!store.has(tree)) {
         progress(index + 1, models.length)
-        await new Promise(requestAnimationFrame)
+        // Small plant atlases need only nine views; yield between pairs.
+        if (!card || index % 2 === 0) await new Promise(requestAnimationFrame)
         if (id !== revision) return
         store.set(
           tree,

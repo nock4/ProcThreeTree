@@ -306,7 +306,7 @@ export function planForest(query = {}, options = {}) {
     }))
   })
   const instances = populate(points, groups, config, site, rng, species)
-  // Rank a copy after placement: no RNG changes, reordering or camera-time swaps.
+  // Rank a copy after placement: no RNG changes or reordering. Camera LOD never edits the plan.
   if (config.nearDetail) {
     const focus = config.nearDetail
     const nearest = instances

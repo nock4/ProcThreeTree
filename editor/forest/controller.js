@@ -77,6 +77,7 @@ export function forestController({
   const scaleMenu = $('viewScale')
   // Forest scale is independent of the specimen. Keep the current trail
   // or canopy target and flight direction when selecting a world span.
+  let lodTimer
   let fixedSpan
   function setScale(span) {
     if (!span) return frame('overview')
@@ -133,6 +134,8 @@ export function forestController({
       ' m across'
   }
   function disposeScene() {
+    clearTimeout(lodTimer)
+    lodTimer = undefined
     forest?.dispose()
     scene?.dispose()
     scene = forest = null
@@ -386,6 +389,10 @@ export function forestController({
       scene.fog.near = 0.75 * r + offset
       scene.fog.far = 3.45 * r + offset
       if (forest.updateLOD?.(camera)) updateCounts()
+      if (forest.pendingLOD && !lodTimer) lodTimer = setTimeout(() => {
+        lodTimer = undefined
+        redraw()
+      }, 105)
       scene.updateGround(camera, time, wind)
       renderer.render(scene, camera)
     },

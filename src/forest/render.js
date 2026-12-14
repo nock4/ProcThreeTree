@@ -26,7 +26,7 @@ function partition(plan, adaptive) {
   return batches.values()
 }
 
-function batchFor(tree, instances, atlas) {
+function batchFor(tree, instances, atlas, garden) {
   const matrices = new Float32Array(instances.length * 16)
   const colours = new Float32Array(instances.length * 4)
   const matrix = new T.Matrix4(),
@@ -42,6 +42,7 @@ function batchFor(tree, instances, atlas) {
   }
   const data = { model: instances[0].model, matrices, colours }
   if (atlas?.plantCard) {
+    if (garden) return { ...data, ...distanceBatch(tree, atlas, matrices, colours), garden: true }
     const card = createImpostor(atlas, { matrices, castShadow: true })
     const tint = new T.Color()
     for (const [i, item] of instances.entries()) card.setColorAt(i, tint.fromArray(item.tint))
@@ -89,10 +90,25 @@ export function assembleForest(plan, models, atlases) {
     drawCalls: 0,
     meshlets: 0,
   })
+  // Borrow the same card for the focus and ordinary batches. Keep the original
+  // plan and export buffers intact, including closeups without a far sibling.
+  const siblings = new Map()
+  if (plan.config.nearDetail) atlases?.forEach((atlas, id) => {
+    const { species, seed } = plan.models[id]
+    if (atlas.plantCard) siblings.set(`${species}:${seed}`, atlas)
+  })
+  let gardenBudget = 0
   for (const instances of partition(plan, atlases)) {
     const tree = models[instances[0].model]
-    const batch = batchFor(tree, instances, atlases?.[instances[0].model])
-    if (needsForestAtlas(plan) && atlases && !tree.recipe.planes && !atlases[instances[0].model])
+    const { species, seed, detail } = plan.models[instances[0].model]
+    const sibling = siblings.get(`${species}:${seed}`)
+    const atlas = sibling ?? atlases?.[instances[0].model]
+    const batch = batchFor(tree, instances, atlas, sibling)
+    if (sibling && detail === 'closeup') {
+      batch.focus = true
+      gardenBudget += instances.length
+    }
+    if (needsForestAtlas(plan) && atlases && !tree.recipe.planes && !atlas)
       throw Error('Missing forest atlas')
     forest.batches.push(batch)
     for (const mesh of batch.draws) {
@@ -105,7 +121,7 @@ export function assembleForest(plan, models, atlases) {
     for (const part of tree.children)
       stats.meshlets += ((part.geometry.meshlets?.descriptors.length ?? 0) * instances.length) / 4
   }
-  if (forest.batches.some((batch) => batch.far)) forest.updateLOD = distanceUpdates(forest)
+  if (forest.batches.some((batch) => batch.far)) forest.updateLOD = distanceUpdates(forest, gardenBudget)
   forest.updateWind = (time, strength, options) =>
     models.forEach((tree) => tree?.updateWind(time, strength, options))
   forest.dispose = () => {
@@ -122,11 +138,16 @@ export const needsForestAtlas = (plan) => plan.config.count > forestMeshLimit &&
 export const plantCard = (input, options) =>
   options.detail !== 1 && input.detail !== 'closeup' && Object.hasOwn(michiganPresets, input.species)
 export function bakePlant(renderer, tree) {
+  const milkweed = tree.recipe.species === 'Butterfly Milkweed'
   const atlas = bakeImpostor(renderer, tree, {
     ...forestAtlasOptions,
     system: 'nearest',
-    tile: Math.min(256, tree.recipe.resolution),
-    cutoff: 0.42,
+    grid: 3,
+    tile: 176,
+    plantViews: true,
+    cutoff: milkweed ? 0.51 : 0.31,
+    brightness: milkweed ? 0.78 : 1,
+    saturation: milkweed ? 0.86 : 1,
     backlight: 0.1,
   })
   atlas.plantCard = true
