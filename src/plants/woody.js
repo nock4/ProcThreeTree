@@ -8,7 +8,7 @@ export const woodyTrees = {
   'Staghorn Sumac': tree(93113,[4.5,.128,.29,.48,.76,6,4,.59,.79,.12],['bloom',.4,.94,'#609439','#791a31'],['fine','#625749',.97,.74,.08]),
   'American Beech (Michigan)': tree(93127,[22,.79,.39,.36,.47,26,10,.19,.38,.24],['oval',.201,1.45,'#739b40','#c7d65a'],['fine','#82817e',.54,1.21,.09]),
   'Black Cherry': tree(93131,[22,.49,.33,.365,.42,16,8,.083,.53,.16],['lance',.184,.94,'#386331','#78a149'],['plate','#403736',2,1.18,.12]),
-  'Sassafras (Michigan)': tree(93133,[12,.33,.18,.48,.4,16,8,.59,.64,.16],['oval',.283,1.21,'#64913c','#bed760'],['furrowed','#764931',1.64,.95,.16]),
+  'Sassafras (Michigan)': tree(93133,[12,.33,.21,.38,.12,16,7,.34,.48,.09],['oval',.283,1.21,'#72a23e','#bed760'],['furrowed','#605649',1.64,.95,.16]),
 }
 
 // prettier-ignore
@@ -17,7 +17,7 @@ export const woodyCrowns = {
   'Staghorn Sumac': crown(.036,[.95,1,.89,.74,.43],-.22,1.37),
   'American Beech (Michigan)': crown(.83,[.96,1,.92,.7,.28],.07,.49,false,7),
   'Black Cherry': crown(.91,[.74,1,.96,.88,.48],.105,.85),
-  'Sassafras (Michigan)': crown(.89,[.92,1,.83,.89,.56],.02,.29,false,5),
+  'Sassafras (Michigan)': crown(.97,[.82,1,.89,.79,.44],.015,.21,false,4),
 }
 
 export const woodyLeaves = {

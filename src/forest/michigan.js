@@ -21,7 +21,7 @@ export function drift(ids, count, seed, spacing, grouping = 0.8) {
     const recipe = { species, seed: (seed + 7919 * i) % 1000000 }
     const rng = random(recipe.seed)
     const scale = species === 'Boneset' ? .52 + .33 * rng() : .85 + .3 * rng()
-    if (ids.length === 1 && species === 'Staghorn Sumac') {
+    if (ids.length === 1 && (species === 'Staghorn Sumac' || species === 'Sassafras (Michigan)')) {
       // Smaller suckers emerge along the margin of the parent colony.
       const angle = seed + i * 2.39996 + .35 * rng()
       const radius = spacing * .59 * Math.sqrt(i)

@@ -1794,7 +1794,9 @@ export function grow(input = {}) {
             : oak || gum || olive || banyan
               ? 0.35
               : 0.17
-      const anchor = at(main, begin + (1 - begin) * v)
+      // Keep the inner scaffold bare between sassafras terminal fans.
+      const firstFork = p.species === 'Sassafras (Michigan)' ? 0.57 : begin
+      const anchor = at(main, firstFork + (1 - firstFork) * v)
       // The last fork continues the parent axis. The others grow out to either side.
       const phi =
         a +
