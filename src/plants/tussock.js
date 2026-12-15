@@ -51,6 +51,22 @@ function draw(batch, p, rng) {
     const axis = radial(a, 0.092 + 0.282 * rng())
     axis.y = 0.77 + 0.21 * rng()
     const c = tip.clone().multiplyScalar(0.53 + 0.51 * rng())
+    if (p.season && s.form === 'pennant') {
+      let prev = foot
+      for (let j = 1; j <= 32; j++) {
+        const t = j / 32
+        const q = foot.clone().addScaledVector(axis, t).add(radial(a, .19 * t ** 4))
+        q.y -= .13 * t ** 6
+        tube(prev, q, .002, .0018, c, 4)
+        if (j >= 21) {
+          const end = q.clone().add(radial(a, .029))
+          end.y -= .051
+          tube(q, end, .007, .002, c, 5)
+        }
+        prev = q
+      }
+      continue
+    }
     tube(foot, foot.clone().add(axis), 0.0024, 0.00053, c, 5)
     if (p.prairieMesh) {
       // One-sided pendant spikelets versus three upright turkey-foot racemes.

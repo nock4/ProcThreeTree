@@ -1111,10 +1111,10 @@
     "guild": "prairie forbs",
     "emerge": 89,
     "leafout_full": 137,
-    "bud_start": 140,
-    "bloom_start": 154,
-    "bloom_peak": 169,
-    "bloom_end": 214,
+    "bud_start": 137,
+    "bloom_start": 148,
+    "bloom_peak": 166,
+    "bloom_end": 210,
     "flower_colour_hex": "#edbd32",
     "seed_start": 189,
     "seed_persist_until": 312,
@@ -1135,7 +1135,7 @@
       "https://michiganflora.net/record/296",
       "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
     ],
-    "month_notes": "Mar growth; Jun–Aug bloom; Jul–Nov fruit/heads; Oct bronze"
+    "month_notes": "Mar growth; late May–Jul bloom; Jul–Nov fruit/heads; Oct bronze"
   },
   "1474": {
     "name": "Ohio Spiderwort",
@@ -1176,10 +1176,10 @@
     "guild": "prairie forbs",
     "emerge": 87,
     "leafout_full": 134,
-    "bud_start": 140,
-    "bloom_start": 154,
-    "bloom_peak": 168,
-    "bloom_end": 189,
+    "bud_start": 135,
+    "bloom_start": 146,
+    "bloom_peak": 162,
+    "bloom_end": 181,
     "flower_colour_hex": "#f5f1dc",
     "seed_start": 179,
     "seed_persist_until": 50,
@@ -1200,7 +1200,7 @@
       "https://michiganflora.net/record/1957",
       "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
     ],
-    "month_notes": "Mar growth; Jun–Jul bloom; Jun–Feb fruit/heads; Oct wine"
+    "month_notes": "Mar growth; late May–Jun bloom; Jun–Feb fruit/heads; Oct wine"
   },
   "1478": {
     "name": "Compass Plant",
@@ -1240,13 +1240,13 @@
     "guild": "prairie forbs",
     "emerge": 80,
     "leafout_full": 116,
-    "bud_start": 109,
-    "bloom_start": 123,
-    "bloom_peak": 139,
-    "bloom_end": 157,
+    "bud_start": 103,
+    "bloom_start": 118,
+    "bloom_peak": 130,
+    "bloom_end": 144,
     "flower_colour_hex": "#db84a9",
-    "seed_start": 149,
-    "seed_persist_until": 200,
+    "seed_start": 141,
+    "seed_persist_until": 182,
     "fall_colour_start": 261,
     "fall_colour_peak": 293,
     "fall_colour_hex": "#b53538",
@@ -1261,10 +1261,11 @@
     },
     "confidence": "med",
     "sources": [
+      "https://kentconservation.org/product-page/prairie-smoke",
       "https://michiganflora.net/record/2489",
       "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
     ],
-    "month_notes": "Mar growth; May–Jun bloom; May–Jul fruit/heads; Oct crimson"
+    "month_notes": "Mar growth; late Apr–May bloom; late May–Jun plumes (SE Michigan estimate); Oct crimson"
   },
   "1480": {
     "name": "Sweet Black-eyed Susan",
@@ -1306,8 +1307,8 @@
     "leafout_full": 162,
     "bud_start": 173,
     "bloom_start": 187,
-    "bloom_peak": 213,
-    "bloom_end": 254,
+    "bloom_peak": 219,
+    "bloom_end": 271,
     "flower_colour_hex": "#edbd32",
     "seed_start": 231,
     "seed_persist_until": 59,

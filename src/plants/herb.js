@@ -11,6 +11,16 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
   const season = p.season
+  const cup = season && p.species === 'Cup Plant'
+  if (cup) s = { ...s, stems: 2, nodes: 7, radius: .064, habit: { ...s.habit, taper: .08, splay: .39 } }
+  if (season && p.species === 'Common Milkweed') s = { ...s, width: .135, length: .24, nodes: 9 }
+  if (season?.meadow === 'capsule') {
+    const basal = surfaces(batch, { ...p, height: 1 })
+    const colour = new Color(season.resting ? '#783946' : '#507b38')
+    for (let i = 0; i < 16; i++) basal.blade(new Vector3(), up, ray(i * turn + p.seed),
+      .105 + .035 * Math.sin(i), .024, .025, .014, shade(colour, .85 + .025 * i))
+    if (season.resting && season.stubble) return { count: 16 }
+  }
   if (season?.meadow && season.resting && season.winter === 'collapses') {
     const { blade } = surfaces(batch, { ...p, height: 1 })
     if (s.wetland === 'pad') {
@@ -188,7 +198,7 @@ export function herb(p, s, batch, rng) {
       // Two valves gape in autumn; the silks disperse before winter.
       const split = season.day >= 270 || season.day < 80 || (season.meadow && season.resting)
       const husk = new Color('#996d42')
-      if (!split && s.head === 'axillary') bead(off(q, up, .05), up, .024, .065, new Color('#95a058'))
+      if (!split && s.head === 'axillary') bead(off(q, up, .06), up, .034, .084, new Color('#95a058'))
       else if (!split) bead(q, up, .012, .048, tips)
       else for (const sign of [-1, 1]) {
         blade(q, up, ray(phase + sign * 1.57), .023, .009, .075, .018, husk, { fold: .8 })
@@ -559,7 +569,7 @@ export function herb(p, s, batch, rng) {
           blade(q, up, d, 0.96 * l, 0.00095, rise * 0.96 + 0.004, l * 0.107, shade(c, 1.75), {
             cols: 1,
           })
-        if (s.head === 'axillary' && j === 0 && i >= nodes - 3) {
+        if (showing && s.head === 'axillary' && j === 0 && i >= nodes - 3) {
           const end = off(q, d, 0.086).addScaledVector(up, 0.04)
           twig(q, end, 0.0025)
           head(end, s.radius)
@@ -601,9 +611,20 @@ export function herb(p, s, batch, rng) {
       bead(q, up, .022, .038, core)
     } else if (type === 'iris' || type === 'arrow') {
       const iris = type === 'iris'
-      for (let j = 0; j < 12; j++) {
+      const southern = season && p.species === 'Southern Blue Flag'
+      for (let j = 0; j < (season && !iris ? 6 : 12); j++) {
         const a = phase + j * (iris ? 3.24 : turn), rise = .28 + .32 * rng()
-        if (iris) blade(origin, up, ray(a), .08 + rng() * .23, .019, rise, .073, leaf, {shape: .44, flare: -.7})
+        if (iris && season) {
+          const fan = phase + (j % 2) * Math.PI + j * .019
+          blade(origin, up, ray(fan), (.04 + j * .022) * (southern ? 1.54 : 1), .016,
+            H * (southern ? 1.16 : .88) * (1 - .0039 * j * j), southern ? .15 : .046, leaf, { shape: .33, flare: -.85 })
+        } else if (iris) blade(origin, up, ray(a), .08 + rng() * .23, .019, rise, .073, leaf, {shape: .44, flare: -.7})
+        else if (season) {
+          const q = point(origin, a, .19 + .08 * rng(), rise * .74)
+          twig(origin, q, .004)
+          blade(q, up, ray(a), .085, .085, .214, 0, leaf, { shape: .54, flare: -1.65 })
+          for (const sign of [-1, 1]) blade(off(q, up, .055), up, ray(a + sign * 1.83), .099, .039, -.178, 0, leaf, { flare: -1.2 })
+        }
         else {
           const q = point(origin, a, .12 + .11 * rng(), rise * .77)
           twig(origin, q, .004)
@@ -612,10 +633,10 @@ export function herb(p, s, batch, rng) {
         }
       }
       for (let j = 0; showing && j < 2; j++) {
-        const q = point(origin, phase + j * Math.PI, .086, H - .06 - .12 * j)
+        const q = point(origin, phase + j * Math.PI, .086, H * (southern ? .79 : 1) - .06 - .12 * j)
         twig(origin, q, .005)
         if (iris && season && !season.flowerOpen) {
-          for (let k = 0; k < 3; k++) bead(point(q, k * 2.094, .008, .011), up, .011, .018, tips)
+          for (let k = 0; k < 3; k++) bead(point(q, k * 2.094, .011, .031), up, .014, .041, tips)
           continue
         }
         for (let k = 0; k < 3; k++) {
@@ -629,7 +650,7 @@ export function herb(p, s, batch, rng) {
             const tip = point(base, a + l, .04, .033)
             twig(base, tip, .0015)
             if (season && !season.flowerOpen) bead(tip, up, .011, .011, tips)
-            else flower(tip, point(up, a + l, 1, 0).normalize(), season ? .022 : .017, 3)
+            else flower(tip, point(up, a + l, 1, 0).normalize(), season ? .03 : .017, 3, season ? new Color('#ffffff') : tips)
           }
         }
       }
@@ -1107,7 +1128,12 @@ export function herb(p, s, batch, rng) {
           4,
           2,
         )
-    if (!dock && (!side || s.arrangement !== 'basal'))
+    if (cup && !side && !season.resting && season.day < 289) {
+      for (let i = 1; i <= s.nodes; i++) {
+        const base = point(i * .11)
+        for (const sign of [-1, 1]) blade(base, up, ray(a + i * 1.571 + sign * 1.571), .34, .113, .085, -.034, leaf, { fold: .63, shape: .42 })
+      }
+    } else if (!cup && !dock && (!side || s.arrangement !== 'basal'))
       foliage(
         (t) => point(t * (1 - (s.spike ?? 0))),
         side ? (habit?.sideNodes ?? 8) : s.nodes,
@@ -1190,7 +1216,7 @@ export function herb(p, s, batch, rng) {
           for (const sign of [-1, 1]) {
             const axis = ray(a + j * turn + sign * .49)
             const mouth = off(q, axis, .026).addScaledVector(up, .005)
-            tube(q, mouth, .003, .007, tips, 8)
+            tube(q, mouth, season ? .006 : .003, season ? .012 : .007, tips, 8)
             for (const lip of [-1, 1])
               blade(mouth, up, axis, lip > 0 ? .006 : .011, .007, lip * .006, 0, tips,
                 { panel: 1, notch: .22, rows: 4 })
@@ -1338,7 +1364,7 @@ export function herb(p, s, batch, rng) {
     }
     if (!s.tuft) {
       if (season?.rosette) {
-        foliage(() => base, 10, a, s.head === 'smoke' ? 1 : 4.2, true)
+        foliage(() => base, 10, a, s.head === 'smoke' ? 1 : p.species === 'Lance-leaved Coreopsis' ? 1.35 : 4.2, true)
         continue
       }
       if (dock && !season.resting) {

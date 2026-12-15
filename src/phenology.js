@@ -79,6 +79,12 @@ const meadow = {
 function meadowRecipe(p, q, id, habit) {
   const s = q.season, c = calendar[id]
   s.meadow = habit
+  if (id === 1473) s.snow = 0
+  if (id === 1441 && !s.resting) q.height = .5 * ramp(s.day, 124, 152) + (p.height - .5) * ramp(s.day, 152, 177)
+  if (id === 1504 || id === 1473 || id === 1496) {
+    const dry = id === 1504 ? 184 : id === 1473 ? 205 : 276
+    q.leaf = mix(q.leaf, id === 1496 ? '#432e21' : '#90643e', ramp(s.day, dry, dry + 16))
+  }
   if (habit === 'tussock' && id !== 1506) q.prairieMesh = true
   if (habit === 'tussock' && !s.resting) {
     // New blades grow through last year's crown, especially on raised sedge tussocks.
@@ -86,6 +92,10 @@ function meadowRecipe(p, q, id, habit) {
   }
   if (id === 1506) s.spentSedge = s.resting || s.day > c.seed_persist_until
   if (habit === 'plume') {
+    if (s.day < 99 || s.day > 310) {
+      q.height = p.height * .61
+      q.leaf = '#915539'
+    }
     s.rosette = !s.flowerOpen && !s.seedFrac && s.stage !== 'bud'
     q.leaf = mix(q.leaf, c.fall_colour_hex, .87 * ramp(s.day, c.fall_colour_start, c.fall_colour_peak))
   }
