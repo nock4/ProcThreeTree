@@ -3,6 +3,10 @@ import * as T from 'three'
 
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
 export function addBackyard(lawn, soil, surface, rng, day) {
+  const ease = (a, b) => T.MathUtils.smoothstep(day, a, b)
+  const green = day ? ease(98, 146) * (1 - ease(251, 309)) : 1
+  const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), green)
+  if (day) lawn.material.color.set('#e5cd99').lerp(new T.Color('white'), green)
   soil.scale.set(20 / 25, 1, 14 / 15)
   soil.material.color.set('#b1be98')
   function place(mesh, name, x, y, z) {
@@ -25,7 +29,7 @@ export function addBackyard(lawn, soil, surface, rng, day) {
       place(surface(edge, '#83796a', [1, 1]), name, x, y / 2 - .006, z).castShadow = true
     }
   }
-  disc('Mown lawn', 5.2, 5.6, 3.3, 2.3, .009, '#779443')
+  disc('Mown lawn', 5.2, 5.6, 3.3, 2.3, .009, day ? '#' + new T.Color('#8f835c').lerp(new T.Color('#779443'), green).getHexString() : '#779443')
   disc('Seat circle', 16.6, 11.2, 1.5, 1.5, .014, '#cbb997')
   // Normal offsets preserve the metre-wide walk through both bends.
   const walk = new T.PlaneGeometry(1, 1, 1, 160).rotateX(-Math.PI / 2)
@@ -89,8 +93,8 @@ export function addBackyard(lawn, soil, surface, rng, day) {
   geo.computeVertexNormals()
   const cover = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide }), centres.length)
   centres.forEach(([x, z], i) => {
-    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).setPosition(x, 0, z))
-    cover.setColorAt(i, new T.Color('#708439').multiplyScalar(.54 + .58 * rng()))
+    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).scale(new T.Vector3().setScalar(.46 + .54 * green)).setPosition(x, 0, z))
+    cover.setColorAt(i, coverColour.clone().multiplyScalar(.54 + .58 * rng()))
   })
   place(cover, 'Understory', 0, 0, 0)
 
@@ -138,9 +142,12 @@ export function addBackyard(lawn, soil, surface, rng, day) {
   }
   // Reuse two reduced crowns around the block, keeping their leaf masks.
   for (const [index, species] of ['Red Maple', 'White Oak'].entries()) {
-    const dormant = day && (day < 110 || day > 305)
-    const autumn = day && day >= 270 && day <= 305
-    const tree = createForestModel({ species, ...(dormant && { habit: 'winter', density: 0 }), organ: 'none', leaf: autumn ? (index ? '#996035' : '#ca5831') : index ? '#42652d' : '#64813c', tips: '#93a65a' },
+    const full = day ? ease(106 + index * 7, 146) * (1 - ease(289, 308)) : 1
+    const leaf = new T.Color(index ? '#42652d' : '#64813c')
+    if (day) leaf.lerp(new T.Color('#adc860'), 1 - ease(121, 151))
+      .lerp(new T.Color(index ? '#996035' : '#ca5831'), ease(265, 291))
+    const tree = createForestModel({ species, ...(day && { density: full, leafSize: .21 * Math.sqrt(full) }),
+      ...(!full && { habit: 'winter' }), organ: 'none', leaf: '#' + leaf.getHexString(), tips: '#93a65a' },
       { detail: .09, meshlets: false })
     const height = tree.bounds.getSize(new T.Vector3()).y
     for (const part of tree.children) {

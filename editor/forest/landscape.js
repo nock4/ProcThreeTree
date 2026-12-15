@@ -100,6 +100,34 @@ function seasonalGround(floor, plan, fragmentShader) {
   }
 }
 
+// A transparent copy of every mesh put frost on walls and stacked the
+// lawn, soil and walk at overhead depth precision. Shade the visible face
+// instead, preserving depth, timber colour, shadows and alpha-tested leaves.
+function backyardWeather(floor, forest, day) {
+  const { snow, frost } = seasonWeather(day)
+  if (!snow && !frost) return
+  function coat(mesh, weight) {
+    if (!mesh.isMesh) return
+    const material = mesh.material
+    const key = material.customProgramCacheKey()
+    if (key.startsWith('backyard:')) return
+    const compile = material.onBeforeCompile
+    material.customProgramCacheKey = () => 'backyard:' + key
+    material.onBeforeCompile = function (shader, renderer) {
+      compile.call(this, shader, renderer)
+      shader.uniforms.dusting = { value: snow * weight + frost * .035 }
+      shader.fragmentShader = 'uniform float dusting;\n' + shader.fragmentShader.replace(
+        '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float facing = inverseTransformDirection(normal, viewMatrix).y;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.76,.84,.94),
+          dusting * smoothstep(.15,.86,facing));`)
+    }
+  }
+  floor.traverse(mesh => coat(mesh, mesh === floor || !mesh.name ? .95 :
+    mesh.name === 'Mown lawn' ? .72 : mesh.name === 'Understory' ? .65 : .24))
+  forest.traverse(mesh => coat(mesh, .36))
+}
+
 export function forestScene(forest, settings, seasonShader) {
   const scene = new T.Scene(),
     { plan } = forest,
@@ -155,7 +183,8 @@ export function forestScene(forest, settings, seasonShader) {
   scene.setGround = (plan, p = defaultGround(plan)) => {
     clearGround()
     floor = plan.config.placements ? prairieFloor(plan) : terrain(plan, random(p.seed + 32), p, plan.config.bed)
-    if (plan.config.phenology && seasonShader) seasonalGround(floor, plan, seasonShader)
+    if (plan.config.phenology && plan.config.bed === 'backyard') backyardWeather(floor, forest, plan.config.phenology.day)
+    else if (plan.config.phenology && seasonShader) seasonalGround(floor, plan, seasonShader)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null

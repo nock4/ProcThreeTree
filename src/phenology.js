@@ -72,8 +72,15 @@ export function seasonalRecipe(p) {
     const cold = s.day < 175 ? 1 - ramp(s.day, 86, 145) : ramp(s.day, 266, 322)
     q.leaf = mix(p.leaf, s.dry, cold * .48)
     q.height *= 1 - .28 * cold
+    if (p.species === 'Christmas Fern') {
+      q.height *= 1 - .5 * cold
+      q.leaf = mix(q.leaf, '#826937', cold * .8)
+    }
     q.tips = s.flowerOpen ? s.flower : q.leaf
   } else if (s.winter.startsWith('woody')) {
+    const flush = ramp(s.day, 111, 147)
+    q.leafSize *= .18 + .82 * flush
+    q.leaf = mix(p.leaf, '#a6bf60', 1 - flush)
     if (supportsAutumn(p)) Object.assign(q, { autumn: amount, autumnColour: hex })
     else q.leaf = mix(p.leaf, hex, amount)
     if (s.resting && !s.flowerOpen && !s.seedFrac) q.habit = 'winter'
@@ -89,8 +96,8 @@ export function seasonalRecipe(p) {
     }
     if (p.species === 'Serviceberry') {
       q.organ = 'native'
-      q.tips = s.seedFrac ? mix(mix('#97ad49', '#c94238', ramp(s.day, 148, 159)), '#3c203f', ramp(s.day, 159, 176)) : s.flower
-      q.leaf = '#467537'
+      q.tips = s.seedFrac ? mix(mix('#97ad49', '#c94238', ramp(s.day, 154, 166)), '#3c203f', ramp(s.day, 166, 179)) : s.flower
+      q.leaf = mix('#9cb952', '#527e38', flush)
       q.autumnColour = '#dc5524'
       q.leafSize *= .55 + .95 * s.leafFrac
     }
@@ -98,6 +105,11 @@ export function seasonalRecipe(p) {
     q.leaf = s.resting ? s.dry : mix(p.leaf, hex, amount)
     if (s.winter.startsWith('standing')) {
       const id = ids.get(p.species)
+      // Dry receptacles outlast the viable seed crop. Phase down old
+      // stems over the final week of maintenance, complete on cut day.
+      if (s.resting && s.day < 100 && [299, 1470, 1475, 1477, 1497].includes(id)) s.seedFrac = 1
+      if (s.seedFrac && [299, 1446, 1470, 1475].includes(id) && s.day >= 221) s.flowerOpen = 0
+      if (id === 1447 && s.flowerOpen) s.flowerOpen = Math.min(1, s.flowerOpen * 1.65)
       const grass = calendar[id].guild === 'grasses/sedges'
       const { cutback, siteDay = s.day } = p.phenology
       const cut = cutback && siteDay >= cutback && siteDay < 190
@@ -106,14 +118,17 @@ export function seasonalRecipe(p) {
         s.stubble = cut ? 1 - ramp(s.day, 134, 160) : 0
         if (s.resting) {
           s.seedFrac = cut ? 0 : s.seedFrac
-          q.height = cut ? .08 : p.height * (.28 + .58 * s.thatch)
+          const progress = cutback && p.phenology.siteDay ? ramp(siteDay, cutback - 7, cutback) : 0
+          q.height = cut ? .08 : p.height * (.28 + .58 * s.thatch) * (1 - .86 * progress ** 2)
         }
       }
-      if (!s.resting) q.height = p.height * (grass ? .23 + .77 * s.heightFrac : Math.max(.12, s.heightFrac))
+      if (!s.resting) {
+        const start = ramp(s.day, calendar[id].emerge - 1, calendar[id].emerge + 10)
+        q.height = p.height * (grass ? .23 * start + .77 * s.heightFrac : Math.max(.24 * start, s.heightFrac))
+      }
       if (!s.resting && id === 1451) q.height *= 1 + .35 * (1 - ramp(s.day, 152, 185))
-      if (id === 1470 && s.day >= 139 && s.day <= 165) q.height *= .83
       if (id === 1453 && !s.resting) {
-        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 251, 273)), hex, ramp(s.day, 267, 291))
+        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 259, 281)), hex, ramp(s.day, 267, 291))
       }
       if (id === 1454) {
         const gene = (Math.imul(p.seed, 2654435761) >>> 0) / 4294967296
@@ -131,6 +146,7 @@ export function seasonalRecipe(p) {
 export function seasonWeather(day) {
   const d = wholeDay(day)
   const frost = d > 288 ? ramp(d, 288, 330) : 1 - ramp(d, 60, 104)
-  const snow = (d >= 335 || d <= 90) ? frost * (.55 + .35 * Math.cos((d - 15) * Math.PI * 16 / 365)) : 0
+  const cover = d > 180 ? ramp(d, 334, 344) : 1 - ramp(d, 57, 85)
+  const snow = cover * cover * (3 - 2 * cover) * (.74 + .16 * Math.cos((d - 15) * Math.PI * 8 / 365))
   return { snow, frost, litter: ramp(d, 260, 305) * (1 - ramp(d, 330, 365)) }
 }

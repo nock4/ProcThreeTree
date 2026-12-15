@@ -14,7 +14,7 @@ export function herb(p, s, batch, rng) {
   // Draw the old crown in metres, independent of the new shoot scale and RNG.
   if (season?.stubble || (season?.thatch && !season.resting)) {
     const old = surfaces(batch, { ...p, height: 1 })
-    const dry = new Color(season.dry)
+    const dry = new Color(season.stubble ? '#c5a575' : season.dry)
     const cut = season.stubble > 0
     const left = cut ? season.stubble : season.thatch
     const count = Math.ceil((s.tuft ? (cut ? 320 : 164) : (cut ? 14 : 7)) * left)
@@ -46,6 +46,9 @@ export function herb(p, s, batch, rng) {
     }
     if (season.resting && s.tuft === 'upright') leaf.set(season.stage === 'winter' ? '#b96e40' : '#c7a170')
     if (spent && s.tuft === 'upright') tips.set('#eee2c9')
+    if (s.tuft === 'panicle' && showing) tips.set('#cf913e')
+    if (s.tuft === 'fountain' && showing) tips.set('#dbbc83')
+    if (p.species === 'Spotted Joe Pye Weed' && season.flowerOpen) tips.set('#c27da8')
     if (season.flowerOpen && s.head === 'daisy') core.set('#a8a58c')
   }
   if (['dry', 'faded'].includes(p.variant)) {

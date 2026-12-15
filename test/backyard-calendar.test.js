@@ -1,3 +1,5 @@
+import { seasonalRecipe, seasonWeather } from '../src/phenology.js'
+import { rules } from '../src/rules.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -26,4 +28,17 @@ test('bergamot keeps its upstream default; dated heads have a separate winter fo
   const positions = phenology => grow({species, phenology}).foliage.attributes.position.array
   assert.deepEqual(positions(undefined), positions(false))
   assert.ok(positions({day: 206}).length > positions({day: 15}).length)
+})
+
+test('snow builds gradually and standing heads survive seed loss until maintenance', () => {
+  for (let day = 335; day <= 344; day++) {
+    const change = seasonWeather(day).snow - seasonWeather(day - 1).snow
+    assert.ok(change > 0 && change < .16)
+  }
+  for (const species of ['Wild Bergamot', 'Gray-headed Coneflower', "Culver's Root", 'Rattlesnake Master']) {
+    const recipe = phenology => seasonalRecipe(rules({ species, phenology }))
+    assert.equal(recipe({ day: 84 }).season.seedFrac, 1)
+    assert.equal(recipe({ day: 84, cutback: 79 }).season.seedFrac, 0)
+    assert.ok(recipe({ day: 84, cutback: 79 }).height <= .1)
+  }
 })
