@@ -11,15 +11,15 @@ export function solarDirection(day) {
     .applyAxisAngle(new T.Vector3(0, 1, 0), -44 * rad)
 }
 
-function skyDome(direction, summer) {
+function skyDome(direction, summer, day) {
   const sky = new T.Mesh(new T.SphereGeometry(1, 32, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false,
-    uniforms: { sun: { value: direction }, summer: { value: summer } },
+    uniforms: { date: { value: day }, sun: { value: direction }, summer: { value: summer } },
     vertexShader: `varying vec3 ray;
       void main(){ray=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*ray,1.)).xyww;}`,
     fragmentShader: `varying vec3 ray;
       uniform vec3 sun;
-      uniform float summer;
+      uniform float summer,date;
       float hash(vec2 p){vec3 a=fract(p.xyx*.1031); a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
       float noise2d(vec2 p){
         vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -27,7 +27,7 @@ function skyDome(direction, summer) {
       }
       void main(){
         vec3 d=normalize(ray);
-        vec2 p=d.xz*2./max(.08,d.y+.08);
+        vec2 p=vec2(.08,.035)*date+d.xz*2./max(.08,d.y+.08);
         float n=0.,w=.52;
         for(int i=0;i<5;i++){n+=noise2d(p)*w; p=mat2(1.7,1.2,-1.2,1.7)*p;w*=.5;}
         float cloud=smoothstep(.46+.09*summer,.78,n)*smoothstep(.01,.18,d.y);
@@ -51,21 +51,30 @@ function transmit(material) {
   material.customProgramCacheKey = () => 'transmission:' + key
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer)
-    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>',
-      T.ShaderChunk.lights_fragment_begin.replace('directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',
-        `directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
-        reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * .53 *
-          pow(max(0.,dot(-geometryViewDir,directLight.direction)),2.) * (.4+.6*abs(dot(normal,directLight.direction)));`))
+    // Tree materials already expand this chunk for underside transmission.
+    // Insert after the shadow lookup in either path, not before compilation.
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin)
+      .replace(/(getDirectionalLightInfo\([\s\S]*?)(RE_Direct\()/, `$1
+        reflectedLight.directDiffuse += directLight.color * vec3(1.,.84,.57) *
+          (.22*diffuseColor.rgb + .085*sqrt(max(vec3(0.),diffuseColor.rgb))) *
+          pow(max(0.,dot(-geometryViewDir,directLight.direction)),3.) *
+          (.42+.58*abs(dot(normal,directLight.direction)));
+        $2`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        // Keep very dark husks responsive to skylight and the key.
+        diffuseColor.rgb += vec3(.034,.019,.008)*(1.-smoothstep(.01,.12,diffuseColor.g));`)
   }
 }
 
 // One linear colour + depth render. Paired taps reject planar depth slopes;
 // reject distant occluders too, especially across the silhouettes of blades.
-function lens() {
+function lens(autumn, winter) {
   const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4,
     depthTexture: new T.DepthTexture(1, 1) })
   const size = new T.Vector2(), camera = new T.OrthographicCamera()
   const uniforms = { image: { value: target.texture }, depthMap: { value: target.depthTexture },
+    balance: { value: new T.Vector3(1 + .045 * autumn - .06 * winter, 1, .98 - .08 * autumn + .08 * winter) },
     size: { value: size }, clip: { value: new T.Vector2() }, focus: { value: 0 }, debugAO: { value: false } }
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms, depthTest: false, depthWrite: false,
@@ -73,6 +82,7 @@ function lens() {
     fragmentShader: `varying vec2 st;
       uniform sampler2D image,depthMap;
       uniform vec2 size,clip;
+      uniform vec3 balance;
       uniform float focus;
       uniform bool debugAO;
       float distanceAt(vec2 p){return clip.x*clip.y/mix(clip.y,clip.x,texture2D(depthMap,p).r);}
@@ -86,10 +96,10 @@ function lens() {
           occ+=smoothstep(.007,.065,a+b)*(1.-smoothstep(.1,.46,max(abs(a),abs(b))));
           v=turn*v;
         }
-        float ao=1.-.051*occ;
+        float ao=1.-.036*occ;
         vec3 c=texture2D(image,st).rgb;
         if(focus>0.){
-          float radius=min(12.,18.*abs(1./z-1./focus));
+          float radius=min(16.,26.*abs(1./z-1./focus));
           float weight=1.;
           for(int i=1;i<=32;i++){
             vec2 p=st+v*sqrt(float(i)/32.)*radius/size;
@@ -98,7 +108,10 @@ function lens() {
           }
           c/=weight;
         }
-        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.86)*vec3(1.035,1.,.96)*ao;
+        c=max(c*balance*ao,vec3(0.));
+        float peak=max(c.r,max(c.g,c.b));
+        c*=1.54/(1.+.74*peak);
+        c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.945);
         gl_FragColor=vec4(debugAO?vec3(ao):c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -135,25 +148,41 @@ export function afternoon(scene, sun, hemi, forest) {
   const summer = .5 + .5 * Math.cos((day - 172) * 2 * Math.PI / 365)
   const autumn = Math.exp(-(((day - 293) / 32) ** 2))
   sun.position.copy(direction).multiplyScalar(36)
-  sun.color.set(0xe1edff).lerp(new T.Color(0xffecd0), Math.min(1, summer * 2)).lerp(new T.Color(0xffbf78), autumn)
-  sun.intensity = 4.9 + summer
-  hemi.intensity = 1.53
-  hemi.color.set(0xd3e5ff)
+  sun.color.set(0xe1edff).lerp(new T.Color(0xffecd0), Math.min(1, summer * 2)).lerp(new T.Color(0xffce87), autumn)
+  sun.intensity = 3.25 + 2 * summer
+  hemi.intensity = 1.58 + .61 * summer
+  hemi.color.set(0xe5efff)
   hemi.groundColor.set(0xc7ac8d)
   sun.shadow.mapSize.set(4096, 4096)
-  Object.assign(sun.shadow, { bias: -.000075, normalBias: .006, radius: 2.4 })
+  Object.assign(sun.shadow, { bias: -.000075, normalBias: .003, radius: 1.55 })
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, far: 55 })
   sun.shadow.camera.updateProjectionMatrix()
-  const sky = skyDome(direction, summer), pass = lens()
+  const sky = skyDome(direction, summer, day), pass = lens(autumn, 1 - Math.min(1, summer * 2))
   scene.add(sky)
-  scene.fog = new T.FogExp2(0xd5dfeb, .02)
+  scene.fog = new T.FogExp2(0xc1d4eb, .008)
   for (const batch of forest.batches) {
-    if (/grass|bluestem|dropseed|sedge/i.test(forest.plan.models[batch.model].species))
-      for (const draw of batch.draws) transmit(draw.material)
+    for (const draw of batch.draws) {
+      draw.castShadow = draw.receiveShadow = true
+      transmit(draw.material)
+    }
   }
   scene.renderGarden = (renderer, camera, options) => {
-    scene.fog.density = (.024 - .006 * summer) * Math.min(1, 4 / Math.max(1, camera.position.y))
-    pass.draw(renderer, scene, camera, options)
+    scene.fog.density = (.004 + .006 * summer) * Math.min(1, 4 / Math.max(1, camera.position.y))
+    // A centimetre near plane loses millimetre paving detail at survey height.
+    const near = camera.near
+    const survey = camera.isPerspectiveCamera && camera.position.y > 25
+    if (survey) {
+      camera.near = Math.max(near, camera.position.y * .25)
+      camera.updateProjectionMatrix()
+    }
+    try {
+      pass.draw(renderer, scene, camera, options)
+    } finally {
+      if (survey) {
+        camera.near = near
+        camera.updateProjectionMatrix()
+      }
+    }
   }
   return () => { sky.geometry.dispose(); sky.material.dispose(); pass.dispose() }
 }

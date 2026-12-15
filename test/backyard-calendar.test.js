@@ -72,6 +72,20 @@ test('dated winter blades vary within the summer footprint and survive New Year 
   assert.ok(recipe(15).season.snow > .7)
 })
 
+test('late drift spread needs both the dated survey and the afternoon look', () => {
+  const { config, species } = readProject(project)
+  const plan = (look, phenology) => planForest({}, { ...config, species, look, phenology }).instances
+  assert.deepEqual(plan('afternoon'), plan(undefined))
+  const date = { day: 258, cutback: 79 }
+  const original = plan(undefined, date)
+  plan('afternoon', date).forEach(({ x, z, width }, i) => {
+    assert.equal(x, original[i].x)
+    assert.equal(z, original[i].z)
+    const drift = [1466, 1468, 1505].includes(config.placements[i].id)
+    assert.equal(width, original[i].width * (drift ? 1.66 : 1))
+  })
+})
+
 test('afternoon survey preserves the three late repeats and the January maximum', () => {
   const { config } = readProject(project)
   assert.equal(config.look, 'afternoon')

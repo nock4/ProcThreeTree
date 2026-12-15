@@ -401,7 +401,9 @@ export function planForest(query = {}, options = {}) {
     const spread = (home || lurie) && (id === 1455 ? 2.15 : blazingStars.has(id) ? 2.65 :
       [1450, 1494, 1495, 1511, 1520].includes(id) ? 1.42 : 0)
     const tuft = home && ([1453, 1454].includes(id) ? 1.64 : [1500, 1507, 1470, 1475, 1451, 299].includes(id) ? 1.38 : 0)
-    const width = height * (spread || tuft || (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1))
+    // Allow the late repeats to knit together without moving survey centres.
+    const drift = home && config.look && config.phenology && [1466, 1468, 1505].includes(id) ? 1.66 : 0
+    const width = height * (drift || spread || tuft || (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1))
     const value = 1 + .12 * signed(rng)
     return { group: model, model, x: x - (home ? 10 : lurie ? 18 : 12.5), y: 0, z: z - (home ? 7 : lurie ? 12 : 7.5), height, width, depth: width,
       yaw: rng() * Math.PI * 2, tint: [value, value, value] }
