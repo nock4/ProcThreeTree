@@ -511,8 +511,8 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
       const dogwoodFruit = flower && p.season?.seedFrac && p.species === 'Pagoda Dogwood'
       if (dogwoodFruit) {
         // A fork of scarlet stalks carrying the blue-black drupes.
-        alpha = (x < .045 && f < .73) || (Math.abs(x - (f - .23) * 1.25) < .05 && f < .64) ||
-          Math.hypot(x - .49, (f - .65) * 2) < .24 || Math.hypot(x, (f - .79) * 2) < .24 ? 1 : 0
+        alpha = (x < .045 && f < .73) || (Math.abs(x - (f - .23) * 1.25) < .069 && f < .64) ||
+          Math.hypot(x - .49, (f - .65) * 2) < .32 || Math.hypot(x, (f - .79) * 2) < .31 ? 1 : 0
       } else if (head && flower) {
         // Reduced silhouette for distant racemes, panicles and compound cymes.
         const flat = p.species === 'American Elderberry',

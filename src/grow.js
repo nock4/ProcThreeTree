@@ -1053,6 +1053,10 @@ export function grow(input = {}) {
         .45 * Math.max(p.season.flowerOpen, p.season.seedFrac) : (profile.bloom ?? 0.7))
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) w = 0.52
+      if (flower && p.season?.seedFrac && p.species === 'Pagoda Dogwood') {
+        size *= 1.45
+        w = .8
+      }
     }
     if (p.organ === 'native' && flowerShape) {
       // Blossoms concentrate on outer, sunlit shoots.

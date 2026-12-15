@@ -77,6 +77,7 @@ export function seasonalRecipe(p) {
       q.leaf = mix(q.leaf, '#826937', cold * .8)
     }
     q.tips = s.flowerOpen ? s.flower : q.leaf
+    if (p.species === 'Pennsylvania Sedge') q.tips = mix(q.leaf, '#c89552', cold)
   } else if (s.winter.startsWith('woody')) {
     const flush = ramp(s.day, 111, 147)
     q.leafSize *= .18 + .82 * flush
@@ -91,7 +92,9 @@ export function seasonalRecipe(p) {
     }
     if (p.species === 'Pagoda Dogwood') {
       q.organ = 'native'
-      q.tips = s.seedFrac ? '#24233c' : '#fff6da'
+      q.density *= ramp(s.day, 119, 137)
+      q.leaf = mix('#adcb72', '#69964e', flush)
+      q.tips = s.seedFrac ? '#202743' : '#fff6da'
       q.autumnColour = '#772d47'
     }
     if (p.species === 'Serviceberry') {
@@ -116,6 +119,12 @@ export function seasonalRecipe(p) {
       if (s.day < 160) {
         s.thatch = cut ? 0 : 1 - ramp(s.day, 83, 154)
         s.stubble = cut ? 1 - ramp(s.day, 134, 160) : 0
+        // New blades emerge through a short overwintered crown, not a
+        // second full-height fan. Keep cut plots on the site clock.
+        if (!cut && !s.resting && grass) {
+          s.stubble = 1 - ramp(s.day, calendar[id].emerge, calendar[id].emerge + 35)
+          s.thatch = 0
+        }
         if (s.resting) {
           s.seedFrac = cut ? 0 : s.seedFrac
           const progress = cutback && p.phenology.siteDay ? ramp(siteDay, cutback - 7, cutback) : 0
@@ -127,8 +136,13 @@ export function seasonalRecipe(p) {
         q.height = p.height * (grass ? .23 * start + .77 * s.heightFrac : Math.max(.24 * start, s.heightFrac))
       }
       if (!s.resting && id === 1451) q.height *= 1 + .35 * (1 - ramp(s.day, 152, 185))
+      if (id === 1442) {
+        q.spread *= .66
+        if (s.resting && s.day < 75 && !s.stubble) s.seedFrac = 1
+      }
+      if (id === 1497 && s.resting) q.leaf = '#574539'
       if (id === 1453 && !s.resting) {
-        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 259, 281)), hex, ramp(s.day, 267, 291))
+        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 262, 282)), hex, ramp(s.day, 267, 291))
       }
       if (id === 1454) {
         const gene = (Math.imul(p.seed, 2654435761) >>> 0) / 4294967296
