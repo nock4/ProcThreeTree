@@ -1,3 +1,4 @@
+import { createForestModel } from '../../src/forest/model.js'
 import * as T from 'three'
 
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
@@ -63,26 +64,95 @@ export function addBackyard(lawn, soil, surface, rng) {
   place(boards, 'Cedar fence', 0, 0, 0).castShadow = true
   for (const x of [0, 20]) box('Cap', x, 1.78, 7, .1, .04, 14, '#815f42')
   box('Cap', 10, 1.78, 14, 20, .04, .1, '#815f42')
-  box('House', 10, 1.55, -3, 20, 3.1, 6, '#d8d3c5')
-  box('Eave', 10, 3.12, -3, 20.6, .21, 6.8, '#504f49')
-  for (const x of [3, 7, 11, 15, 18]) {
-    const door = x === 11, y = door ? 1.19 : 1.58, h = door ? 2.29 : 1.51
-    box(door ? 'Door' : 'Window', x, y, .04, 2.24, h, .09, '#424740')
-    for (const dx of [-.53, .53]) box('Glass', x + dx, y, .09, .99, h - .16, .025, '#64787b')
-    box('Sill', x, y - h / 2, .08, 2.38, .06, .18, '#bfb8aa')
+  // Low, arching ground layer. Leave a clear margin along the hardscape.
+  const blades = [], centres = []
+  for (let i = 0; i < 90; i++) {
+    const a = i * 2.4, r = .09 + .21 * rng(), h = .07 + .11 * rng()
+    const x = r * Math.cos(a), z = r * Math.sin(a), dx = .005 * Math.sin(a), dz = -.005 * Math.cos(a)
+    const base = [x * .19, 0, z * .19], left = [x * .56 - dx, h, z * .56 - dz]
+    const right = [x * .56 + dx, h, z * .56 + dz]
+    blades.push(...base, ...left, ...right, ...left, x, .55 * h, z, ...right)
   }
-  // Broken roof and canopy silhouettes beyond the property line.
-  for (let i = 0; i < 24; i++) {
-    const a = i * Math.PI / 12, r = 25 + rng() * 10, x = 10 + r * Math.sin(a), z = 7 + r * Math.cos(a)
+  for (let i = 0; i < 2400; i++) {
+    const x = .3 + rng() * 19.4, z = .3 + rng() * 13.4
+    if ((x > 7.35 && x < 14.25 && z < 4.95) || Math.hypot((x - 5.2) / 3.54, (z - 5.6) / 2.55) < 1 ||
+        Math.hypot(x - 16.6, z - 11.2) < 1.76) continue
+    let clear = true
+    for (let k = 0; k <= 160 && clear; k++) {
+      const t = k / 160, a = Math.PI * t
+      clear = Math.hypot(x - 11 - 5.6 * t - 1.6 * Math.sin(a), z - 4 - 7.2 * t + .8 * Math.sin(2 * a)) > .74
+    }
+    if (clear) centres.push([x, z])
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.Float32BufferAttribute(blades, 3))
+  geo.computeVertexNormals()
+  const cover = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide }), centres.length)
+  centres.forEach(([x, z], i) => {
+    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).setPosition(x, 0, z))
+    cover.setColorAt(i, new T.Color('#708439').multiplyScalar(.54 + .58 * rng()))
+  })
+  place(cover, 'Understory', 0, 0, 0)
+
+  const trim = '#f5efe0'
+  box('House', 10, 1.55, -3, 20, 3.1, 6, '#948f80')
+  for (let i = 0; i < 20; i++)
+    box('House', 10, .077 + i * .155, .012, 20, .152, .04, '#c5c6b9').rotation.x = -.11
+  for (const [x, w, h, panes] of [[2.6, 2.8, 1.54, 3], [6.7, 1.32, 1.25, 2], [11, 2.52, 2.19, 2],
+    [15, 2.14, 1.58, 2], [18.1, .92, 1.19, 1]]) {
+    const door = x === 11, y = 2.4 - h / 2
+    box(door ? 'Door' : 'Window', x, y, .065, w + .14, h + .14, .07, trim)
+    box('Window', x, y, .11, w, h, .04, '#394447')
+    for (let i = 0; i < panes; i++) {
+      const cx = x + w * ((i + .5) / panes - .5)
+      box('Glass', cx, y, .136, w / panes - .065, h - .1, .015, i ? '#53696c' : '#47595d')
+    }
+    if (!door) box('Window', x, y + .19, .15, w, .044, .03, trim)
+    box('Sill', x, y - h / 2 - .05, .11, w + .26, .08, .22, trim)
+  }
+  box('Sill', 11, .11, .38, 2.96, .14, .78, '#928375')
+  // Shingle courses on both slopes of a 6:12 roof.
+  const roof = surface(new T.BoxGeometry(20.64, .14, Math.hypot(3.32, 1.66)), '#504d4a', [5, 1])
+  const ctx = roof.material.map.image.getContext('2d')
+  for (let row = 0; row < 24; row++) for (let col = -1; col < 14; col++) {
+    ctx.fillStyle = rng() < .5 ? '#cbbcad30' : '#080c1238'
+    ctx.fillRect((col + (row % 2) / 2) * 38, row * 512 / 24, 37, 20)
+  }
+  for (const sign of [-1, 1]) {
+    place(roof.clone(), 'Roof', 10, 3.93, -3 + sign * 1.66).rotation.x = sign * Math.atan(.5)
+    box('Eave', 10, 3.035, -3 + sign * 3.32, 20.7, .18, .16, trim)
+    box('Eave', 10, 3.09, -3 + sign * 3.45, 20.72, .11, .12, '#84867e')
+    box('Eave', 10 + sign * 9.82, 1.5, .09, .1, 3, .12, trim)
+    const gable = new T.Shape()
+    gable.moveTo(-3, 0); gable.lineTo(0, 1.5); gable.lineTo(3, 0)
+    const wall = new T.Mesh(new T.ShapeGeometry(gable), new T.MeshLambertMaterial({ color: '#c5c6b9', side: T.DoubleSide }))
+    place(wall, 'House', 10 + sign * 10, 3.1, -3).rotation.y = Math.PI / 2
+  }
+  box('House', 4.4, 4.33, -2, .87, 2.64, .77, '#935f4a')
+  box('House', 4.4, 5.67, -2, 1, .1, .91, '#706860')
+  for (let i = 0; i < 15; i++) {
+    const a = i * 2 * Math.PI / 15, r = 34 + rng() * 7, x = 10 + r * Math.sin(a), z = 7 + r * Math.cos(a)
     const h = 3 + rng() * 3
     box('Neighbour', x, h / 2, z, 8, h, 6, '#cac0af').castShadow = false
     for (const sign of [-1, 1]) box('Roof', x, h + .65, z + sign * 1.6, 8.6, .22, 3.7, '#656363').rotation.x = sign * .44
-    for (let j = 0; j < 5; j++) {
-      const crown = new T.Mesh(new T.IcosahedronGeometry(2 + rng() * 2, 1), new T.MeshLambertMaterial({ color: '#657842' }))
-      const cx = 10 + (x - 10) * .82 + rng() * 3, cz = 7 + (z - 7) * .82 + rng() * 3
-      const top = h + rng() * 4
-      place(crown, 'Neighbour tree', cx, top, cz)
-      box('Neighbour tree', cx, top / 2, cz, .32, top, .32, '#635645').castShadow = false
+  }
+  // Reuse two reduced crowns around the block, keeping their leaf masks.
+  for (const [index, species] of ['Red Maple', 'White Oak'].entries()) {
+    const tree = createForestModel({ species, organ: 'none', leaf: index ? '#42652d' : '#64813c', tips: '#93a65a' },
+      { detail: .09, meshlets: false })
+    const height = tree.bounds.getSize(new T.Vector3()).y
+    for (const part of tree.children) {
+      const { map, alphaTest, side, vertexColors } = part.material
+      const material = new T.MeshLambertMaterial({ map: map?.clone() ?? null, alphaTest, side, vertexColors })
+      const row = new T.InstancedMesh(part.geometry.clone(), material, 18)
+      for (let j = 0; j < row.count; j++) {
+        const i = 2 * j + index, a = i * Math.PI / 18, r = 21 + 4 * Math.sin(i * 4)
+        const scale = (10 + 3 * Math.cos(i * 5)) / height
+        row.setMatrixAt(j, new T.Matrix4().makeRotationY(i).scale(new T.Vector3(scale, scale, scale))
+          .setPosition(r * Math.cos(a), 0, r * Math.sin(a)))
+      }
+      place(row, 'Neighbour tree', 10, 0, 7)
     }
+    tree.dispose()
   }
 }

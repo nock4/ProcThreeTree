@@ -15,6 +15,7 @@ test('Backyard preserves the north-up survey and grows legacy patch meshes', () 
     assert.equal(models[p.model].species, assetCatalog[id].name)
     assert.equal(p.x, x - 10)
     assert.equal(p.z, z - 7)
+    if (id === 1456 || id === 1528) assert.equal(models[p.model].organ, 'none')
     if ([1446].includes(id)) {
       assert.ok(models[p.model].density > 1)
       assert.ok(p.width > 2 * p.height)
