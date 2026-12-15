@@ -195,7 +195,7 @@ function backyardWeather(floor, forest, day) {
       mesh.material.color.multiplyScalar(1 - .22 * snow)
       weight = mesh.name === 'Patio' ? .74 : .42
     }
-    const mottled = lit && ['Patio', 'Gravel walk', 'Shingles', 'Roof'].includes(mesh.name)
+    const mottled = lit && ['Patio', 'Gravel walk'].includes(mesh.name)
     const material = mesh.material
     const key = material.customProgramCacheKey()
     if (key.startsWith('backyard:')) return

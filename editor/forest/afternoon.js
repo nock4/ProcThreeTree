@@ -36,8 +36,10 @@ function skyDome(direction, summer, day) {
         float fall=exp(-pow(abs(date-293.)/33.,2.));
         blue=mix(blue,vec3(.48,.54,.63),.68*cold)*(1.-.32*fall);
         cloud*=1.-.85*fall-.1*cold;
+        blue=mix(blue,vec3(.105,.34,.78),.28*fall);
+        blue.b+=.07*exp(-pow(abs(date-196.)/17.,2.));
         float mu=max(0.,dot(d,sun));
-        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*((.24+.55*cold+.28*fall)*pow(mu,18.)+9.*pow(mu,310.));
+        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*((.24+.55*cold)*(1.-.52*fall)*pow(mu,18.)+(9.-3.*fall)*pow(mu,420.));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -48,13 +50,15 @@ function skyDome(direction, summer, day) {
 }
 
 // Thin foliage only: scatter the shadowed key forward along the view ray.
-function transmit(material) {
+function transmit(material, thinness) {
   const key = material.customProgramCacheKey()
   if (key.startsWith('transmission:')) return
   const compile = material.onBeforeCompile
-  material.customProgramCacheKey = () => 'transmission:' + key
+  material.customProgramCacheKey = () => 'transmission:' + (thinness ? 'blade:' : '') + key
   material.onBeforeCompile = function (shader, renderer) {
     compile.call(this, shader, renderer)
+    // Preserve some forward scattering in fine awns below shadow-map resolution.
+    if (thinness) shader.uniforms.bladeTransmission = { value: thinness }
     // Tree materials already expand this chunk for underside transmission.
     // Insert after the shadow lookup in either path, not before compilation.
     shader.fragmentShader = shader.fragmentShader
@@ -64,10 +68,18 @@ function transmit(material) {
           (.31*diffuseColor.rgb + .26*sqrt(max(vec3(0.),diffuseColor.rgb))) *
           pow(max(0.,dot(-geometryViewDir,directLight.direction)),3.) *
           (.32+.95*pow(1.-abs(dot(normal,geometryViewDir)),2.));
+        ${thinness ? `{
+          float forwardLight = pow(max(0., dot(-geometryViewDir, directLight.direction)), 3.);
+          float rim = pow(1. - clamp(abs(dot(normal, geometryViewDir)), 0., 1.), 2.);
+          vec3 keyLight = mix(directionalLights[i].color, directLight.color, .56);
+          reflectedLight.directDiffuse += keyLight * vec3(1., .70, .32) * bladeTransmission
+            * forwardLight * (.19 + .35 * rim) * (.55 + sqrt(max(0., diffuseColor.g)));
+        }` : ''}
         $2`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // Keep very dark husks responsive to skylight and the key.
         diffuseColor.rgb += vec3(.034,.019,.008)*(1.-smoothstep(.01,.12,diffuseColor.g));`)
+    if (thinness) shader.fragmentShader = 'uniform float bladeTransmission;\n' + shader.fragmentShader
   }
 }
 
@@ -160,7 +172,9 @@ export function afternoon(scene, sun, hemi, forest) {
   sun.color.set(0xffe4ba).lerp(new T.Color(0xffecd0), Math.min(1, summer * 2)).lerp(new T.Color(0xffce87), autumn)
   sun.intensity = 3.25 + 2 * summer
   hemi.intensity = 1.58 + .61 * summer
-  hemi.color.set(0xb9d5ff)
+  const gold = T.MathUtils.smoothstep(day, 224, 254) * (1 - T.MathUtils.smoothstep(day, 295, 319))
+  sun.color.lerp(new T.Color(0xffc479), .43 * gold)
+  hemi.color.set(0xb9d5ff).lerp(new T.Color(0xe5efff), gold)
   hemi.groundColor.set(0xc7ac8d)
   sun.shadow.mapSize.set(4096, 4096)
   Object.assign(sun.shadow, { bias: -.000075, normalBias: .003, radius: 1.55 })
@@ -172,11 +186,14 @@ export function afternoon(scene, sun, hemi, forest) {
   for (const batch of forest.batches) {
     for (const draw of batch.draws) {
       draw.castShadow = draw.receiveShadow = true
-      transmit(draw.material)
+      const species = forest.plan.models[batch.model].species
+      const grass = /Grass|grass|Bluestem|Dropseed|Grama/.test(species)
+      const dry = 1 - T.MathUtils.smoothstep(summer, .3, .68)
+      transmit(draw.material, draw.material.name === 'leaf' ? (grass ? .045 + dry * (1 - .48 * gold) : .045 * dry) : 0)
     }
   }
   scene.renderGarden = (renderer, camera, options) => {
-    scene.fog.density = .009 * Math.min(1, 5 / Math.max(5, camera.position.y))
+    scene.fog.density = (.009 - .004 * gold) * Math.min(1, 5 / Math.max(5, camera.position.y))
     // A centimetre near plane loses millimetre paving detail at survey height.
     const near = camera.near
     const survey = camera.isPerspectiveCamera && camera.position.y > 25

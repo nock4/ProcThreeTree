@@ -60,8 +60,8 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
       for (let k = 0; k < 5; k++) {
         const az = angle + k * turn
         const dir = ray(az, .65, .32 + k * .15).normalize()
-        const base = anchor.clone().addScaledVector(dir, length * .19).addScaledVector(ray(0, 0, 1), k * length * .08)
-        blade(base, dir, ray(az + Math.PI / 2), length * .36, path[0], 1.25, .48, true, 0)
+        const base = anchor.clone().addScaledVector(dir, length * .32).addScaledVector(ray(0, 0, 1), k * length * .135)
+        blade(base, dir, ray(az + Math.PI / 2), length * .61, path[0], 1.25, .48, true, 0)
       }
       return
     }
