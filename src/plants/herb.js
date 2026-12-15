@@ -848,6 +848,7 @@ export function herb(p, s, batch, rng) {
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
         bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#73447d') : shade(leaf, .74))
+        if (s.floretRadius) bead(off(hub, up, .009), up, s.floretRadius, .006, tips, 9, 4)
         for (let j = 0; j < 38; j++) {
           const d = ray(j * turn), neck = off(hub, d, .007).addScaledVector(up, cone ? -.009 + j * .00024 : .006)
           blade(neck, up, d, .006 + .005 * rng(), .0027, cone ? .005 : .014 * rng(), .002, shade(tips, .74 + .56 * rng()))
@@ -982,9 +983,9 @@ export function herb(p, s, batch, rng) {
           // Sessile heads: a dark involucre under a rounded cushion of florets.
           bead(q, up, .009, .008, shade(leaf, .74))
           const cap = off(q, up, .006)
-          bead(cap, up, .012, .010, tips, 12, 7)
+          bead(cap, up, s.floretRadius ?? .012, .010, tips, 12, 7)
           for (let k = 0; k < 28; k++) {
-            const v = ray(k * turn), r = .011 * Math.sqrt(rng())
+            const v = ray(k * turn), r = (s.floretRadius ?? .011) * Math.sqrt(rng())
             blade(off(cap, v, r), up, v, .001, .001, .012 - .45 * r, .001,
               shade(tips, 1 + .55 * rng()), { panel: 1, rows: 3, cols: 1 })
           }
@@ -1026,7 +1027,8 @@ export function herb(p, s, batch, rng) {
         }
         if (lip) blade(base, up, dir, w * 1.41, w * 0.32, -0.008, 0.003, leaf, { serration: 0.12 })
         if (brush) {
-          bead(q, up, w * 0.32, w * 0.34, tips, 5, 3)
+          // A cushion of open florets below the styles keeps the spike legible end-on.
+          bead(q, up, s.floretRadius ?? w * 0.32, w * 0.34, tips, 5, 3)
           for (let j = 0; j < 24; j++)
             blade(
               q,

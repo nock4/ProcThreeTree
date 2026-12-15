@@ -15,6 +15,11 @@ test('Lurie homage preserves the north-up survey and grows legacy patch meshes',
     assert.equal(models[p.model].species, assetCatalog[id].name)
     assert.equal(p.x, x - 18)
     assert.equal(p.z, z - 12)
+    if ([1446, 1469, 1502].includes(id)) {
+      assert.ok(models[p.model].density > 1)
+      assert.ok(p.width > 2 * p.height)
+      assert.equal(p.width, p.depth)
+    }
   }
   for (const name of ['Switchgrass', 'Wild Bergamot']) {
     assert.ok(grow(models.find(m => m.species === name)).foliage.index.count > 1000)

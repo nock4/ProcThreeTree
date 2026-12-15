@@ -362,6 +362,7 @@ export function planForest(query = {}, options = {}) {
   // Survey coordinates are in metres from the upper left. Centre them only
   // at the scene boundary; keep the serialised project in survey space.
   const lurie = config.bed === 'lurie'
+  const blazingStars = new Set([1446, 1469, 1502])
   if (config.placements) {
     site.radius = lurie ? 22 : 15
     // Late summer, before the bluestems turn russet. Keep the original
@@ -369,6 +370,8 @@ export function planForest(query = {}, options = {}) {
     const colour = new Map([[188, '#af966c'], [307, '#d2b376'], [1453, '#b78d65']])
     for (const [i, item] of species.entries()) {
       if (colour.has(item.id)) models[i].tips = colour.get(item.id)
+      // Mature multi-stem clumps in the Lurie drift, not enlarged single specimens.
+      if (lurie && blazingStars.has(item.id)) models[i].density = 1.8
       // The legacy prairie assets otherwise draw fixed star planes.
       if ([188, 296, 299, 307].includes(item.id)) {
         models[i].prairieMesh = true
@@ -382,7 +385,7 @@ export function planForest(query = {}, options = {}) {
     if (model < 0) throw RangeError('Missing prairie species')
     const height = 1 + signed(rng) * .12 * config.variation
     // Mature clump spread closes the shaded sedge carpet and spike drifts.
-    const spread = lurie && (id === 1455 ? 2.15 : [1446, 1469, 1502].includes(id) ? 1.65 :
+    const spread = lurie && (id === 1455 ? 2.15 : blazingStars.has(id) ? 2.65 :
       [1450, 1494, 1495, 1511, 1520].includes(id) ? 1.42 : 0)
     const width = height * (spread || (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1))
     const value = 1 + .12 * signed(rng)
