@@ -8,7 +8,7 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   const shoots = day ? ease(84, 106) * (1 - ease(117, 145)) : 0
   // The unmown matrix lags the cool-season lawn by about a month.
   const matrix = lit ? ease(119, 147) * green : green
-  const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), matrix).lerp(new T.Color('#8fac43'), shoots * .82 * (lit ? matrix : 1))
+  const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), matrix).lerp(new T.Color('#8fac43'), shoots * .82 * (lit ? .32 + .68 * matrix : 1))
   if (day) lawn.material.color.set('#e5cd99').lerp(new T.Color('white'), green)
   soil.scale.set(20 / 25, 1, 14 / 15)
   soil.material.color.set('#b1be98')

@@ -192,7 +192,8 @@ function backyardWeather(floor, forest, day) {
     if (lit && ['Patio', 'Gravel walk', 'Joints', 'Seat circle', 'Stepper'].includes(mesh.name)) weight = .09
     if (lit && snow && ['Patio', 'Gravel walk', 'Seat circle'].includes(mesh.name)) {
       // Damp, cleared paving reads darker against the banks.
-      mesh.material.color.multiplyScalar(1 - .66 * snow)
+      mesh.material.color.multiplyScalar(1 - .39 * snow)
+      weight = .14
     }
     const material = mesh.material
     const key = material.customProgramCacheKey()
