@@ -50,21 +50,28 @@ export function forestSettings(input) {
     config[key] = value
   }
   if (input.bed != null) {
-    if (!['wet', 'wood', 'prairie', 'oudolf'].includes(input.bed)) throw RangeError('Invalid bed')
+    if (!['wet', 'wood', 'prairie', 'oudolf', 'lurie'].includes(input.bed)) throw RangeError('Invalid bed')
     config.bed = input.bed
-    if (config.bed === 'oudolf') {
+    if (config.bed === 'oudolf' || config.bed === 'lurie') {
+      const lurie = config.bed === 'lurie'
+      const palette = lurie
+        ? [187, 296, 299, 1444, 1446, 1447, 1450, 1451, 1453, 1454, 1455, 1456, 1469, 1470,
+          1475, 1476, 1477, 1480, 1494, 1495, 1497, 1499, 1500, 1502, 1511, 1520, 1526, 1528]
+        : [188, 299, 307, 1442, 1444, 1451, 1453, 1454, 1469,
+          1470, 1471, 1475, 1477, 1485, 1497, 1499, 1500, 1507]
       const points = input.placements
-      if (!Array.isArray(points) || points.length !== 1156 || config.count !== points.length ||
-          config.variants !== 1 || config.speciesLimit !== 18 || config.relief || config.trail)
+      if (!Array.isArray(points) || points.length !== (lurie ? 2870 : 1156) || config.count !== points.length ||
+          config.variants !== 1 || config.speciesLimit !== palette.length || config.relief || config.trail)
         throw RangeError('Expected the fixed Michigan prairie layout')
       config.placements = points.map(({ id, x, z }) => {
-        if (!Number.isInteger(id) || ![188, 299, 307, 1442, 1444, 1451, 1453, 1454, 1469,
-          1470, 1471, 1475, 1477, 1485, 1497, 1499, 1500, 1507].includes(id) ||
-          !Number.isFinite(x) || !Number.isFinite(z) || x < 0 || x > 25 || z < 0 || z > 15)
+        if (!Number.isInteger(id) || !palette.includes(id) ||
+          // The supplied Lurie survey includes edge jitter up to 6 cm north and west.
+          !Number.isFinite(x) || !Number.isFinite(z) || Math.min(x, z) < (lurie ? -.06 : 0) ||
+          x > (lurie ? 36 : 25) || z > (lurie ? 24 : 15))
           throw RangeError('Invalid Michigan prairie placement')
         return { id, x, z }
       })
-      if (new Set(points.map(p => p.id)).size !== 18) throw RangeError('Incomplete prairie palette')
+      if (new Set(points.map(p => p.id)).size !== palette.length) throw RangeError('Incomplete prairie palette')
     }
   }
   if (input.epiphytes != null && input.epiphytes !== false)
@@ -354,15 +361,16 @@ export function planForest(query = {}, options = {}) {
   })
   // Survey coordinates are in metres from the upper left. Centre them only
   // at the scene boundary; keep the serialised project in survey space.
+  const lurie = config.bed === 'lurie'
   if (config.placements) {
-    site.radius = 15
+    site.radius = lurie ? 22 : 15
     // Late summer, before the bluestems turn russet. Keep the original
     // legacy grass presets intact for other sites and single specimens.
     const colour = new Map([[188, '#af966c'], [307, '#d2b376'], [1453, '#b78d65']])
     for (const [i, item] of species.entries()) {
       if (colour.has(item.id)) models[i].tips = colour.get(item.id)
-      // The three legacy prairie assets otherwise draw fixed star planes.
-      if ([188, 299, 307].includes(item.id)) {
+      // The legacy prairie assets otherwise draw fixed star planes.
+      if ([188, 296, 299, 307].includes(item.id)) {
         models[i].prairieMesh = true
         models[i].detail = 'closeup'
       }
@@ -373,9 +381,12 @@ export function planForest(query = {}, options = {}) {
     const model = species.findIndex(s => s.id === id)
     if (model < 0) throw RangeError('Missing prairie species')
     const height = 1 + signed(rng) * .12 * config.variation
-    const width = height * (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1)
+    // Mature clump spread closes the shaded sedge carpet and spike drifts.
+    const spread = lurie && (id === 1455 ? 2.15 : [1446, 1469, 1502].includes(id) ? 1.65 :
+      [1450, 1494, 1495, 1511, 1520].includes(id) ? 1.42 : 0)
+    const width = height * (spread || (id === 1454 ? 1.12 : id === 1453 ? 1.18 : 1))
     const value = 1 + .12 * signed(rng)
-    return { group: model, model, x: x - 12.5, y: 0, z: z - 7.5, height, width, depth: width,
+    return { group: model, model, x: x - (lurie ? 18 : 12.5), y: 0, z: z - (lurie ? 12 : 7.5), height, width, depth: width,
       yaw: rng() * Math.PI * 2, tint: [value, value, value] }
   }) : populate(points, groups, config, site, rng, species)
   // Bounded garden plots only; never run small-bed packing on forest-scale plans.

@@ -1,3 +1,4 @@
+import { addLurie } from './lurie.js'
 import { bank } from '../../src/forest/bed.js'
 import { defaultGround, terrainMaterial, grassField } from './ground.js'
 import { groundCoverOnly, forestMeshLimit } from '../../src/forest/render.js'
@@ -113,6 +114,7 @@ export function forestScene(forest, settings) {
       scene.remove(floor)
       floor.traverse(mesh => {
         if (plan.config.placements) mesh.material.map?.dispose()
+        if (mesh.isReflector) mesh.dispose()
         mesh.geometry.dispose()
         mesh.material.dispose()
       })
@@ -124,7 +126,7 @@ export function forestScene(forest, settings) {
   }
   scene.setGround = (plan, p = defaultGround(plan)) => {
     clearGround()
-    floor = plan.config.placements ? prairieFloor() : terrain(plan, random(p.seed + 32), p, plan.config.bed)
+    floor = plan.config.placements ? prairieFloor(plan) : terrain(plan, random(p.seed + 32), p, plan.config.bed)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null
@@ -194,7 +196,7 @@ export function forestView(forest, camera, mode) {
 }
 
 // Seeded tile grain and short straw fibres, independent of frame time.
-function prairieFloor() {
+function prairieFloor(plan) {
   const rng = random(2525)
   function surface(geometry, colour, repeat, straw = false) {
     const tile = document.createElement('canvas')
@@ -226,6 +228,10 @@ function prairieFloor() {
   const soil = surface(new T.PlaneGeometry(25, 15).rotateX(-Math.PI / 2), '#755933', [12, 7], true)
   soil.position.y = .02
   lawn.add(soil)
+  if (plan.config.bed === 'lurie') {
+    addLurie(lawn, soil, surface, rng, plan.instances)
+    return lawn
+  }
   // Offset both banks along the unit normal to maintain 1.30 m through bends.
   const strip = new T.PlaneGeometry(1, 1, 1, 256).rotateX(-Math.PI / 2)
   const k = 2 * Math.PI * .85 / 25

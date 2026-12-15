@@ -2400,7 +2400,7 @@ export function rules(input = {}) {
       r[key] = v
     else throw Error('Invalid ' + key)
   }
-  if (input.prairieMesh === true && ['Big Bluestem', 'Wild Bergamot', 'Sideoats Grama'].includes(species))
+  if (input.prairieMesh === true && ['Big Bluestem', 'Wild Bergamot', 'Sideoats Grama', 'Switchgrass'].includes(species))
     r.prairieMesh = true
   if (species === 'Mayapple' && input.sterile === true) r.sterile = true
   if (species === 'Little Bluestem (Michigan)' && input.arching === true) r.arching = true

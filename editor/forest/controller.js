@@ -207,6 +207,12 @@ export function forestController({
         cache.retain(models)
         forest = assembleForest(plan, models, atlases)
         scene ??= forestScene(forest, ground)
+        if (plan.config.bed === 'lurie') {
+          // Represent this surveyed row as one sheared mass on the ground layer.
+          for (const batch of forest.batches)
+            if (plan.models[batch.model].species === 'Northern White Cedar')
+              for (const mesh of batch.draws) mesh.visible = false
+        }
         scene.add(forest)
         if (
           !previous ||
