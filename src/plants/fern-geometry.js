@@ -303,12 +303,13 @@ function drawFern(batch, p, s, rng) {
   for (let i = 0; i < count; i++) {
     const indexStart = batch.pos ? batch.triangles * 3 : 0
     const age = (i + 0.28) / count
-    const fertile = f === 'sensitive' ? i === 0 && rng() < .45
+    const fertile = p.season?.fern ? (f === 'sensitive' ? p.season.resting || (p.season.seedFrac && i < 2)
+      : p.season.seedFrac && i < Math.floor(count * .24)) : f === 'sensitive' ? i === 0 && rng() < .45
       : (f === 'deer' || f === 'royal' || f === 'ostrich') && i < Math.floor(count * (p.species === 'Cinnamon Fern' ? .24 : .19))
     const az = start + i * turn + jitter() * 0.25
     const d = new Vector3(sin(az), 0, cos(az)),
       side = new Vector3(cos(az), 0, -sin(az))
-    const juvenile = p.species !== 'Cinnamon Fern' && count > 5 && i === Math.floor(count * 0.25) && !dry
+    const juvenile = !p.season?.fern && p.species !== 'Cinnamon Fern' && count > 5 && i === Math.floor(count * 0.25) && !dry
     const open = clamp(p.unfurl * (juvenile ? 0.25 : fresh ? 0.35 + 0.59 * age : 1))
     const vigor = 1 + 0.115 * jitter()
     const base = d

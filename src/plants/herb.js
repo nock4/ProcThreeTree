@@ -697,8 +697,9 @@ export function herb(p, s, batch, rng) {
     const origin = new Vector3(), down = up.clone().negate()
     const point = (q, a, r, h) => off(q, ray(a), r).addScaledVector(up, h)
     function lamina(q, a, scale = 1, rise = 0, lobes = 1) {
+      if (season?.resting && season.woodland && !season.winter.endsWith('evergreen')) return
       const length = L * scale, width = W * scale * (type === 'plume' || type === 'seal' ? 1.38 : 1)
-      if (type === 'heart') {
+      if (type === 'heart' || (season?.woodland && type === 'big')) {
         const joint = point(q, a, length * .73, rise + .033)
         twig(q, joint, .0014)
         for (const side of [-1, 1])
@@ -739,6 +740,7 @@ export function herb(p, s, batch, rng) {
       focus ??= [...rim.clone().multiplyScalar(p.height / H), length * 1.5, .35, .5, .79]
     }
     function spray(q, n, reach, rise, size, petals) {
+      if (!showing) return
       for (let k = 0; k < n; k++) {
         const a = phase + k * turn, t = (k + rng()) / n
         const tip = point(q, a, reach * Math.sqrt(t), rise * (1 - t * .34 + .25 * rng()))
@@ -845,7 +847,7 @@ export function herb(p, s, batch, rng) {
           for (const sign of [-1, 1]) tube(lip, point(lip, a, .008 * sign, .016), .005, .002, tips, 7)
           bead(lip, up, .005, .005, core)
         } else if (type === 'foam' && t > .55) spray(q, 3, .028 * (1.4 - t), .012, .005, 5)
-        else if ((type === 'blue' || type === 'zig') && t > .26) spray(q, 10, .022, .019, .005, 6)
+        else if ((type === 'blue' || type === 'zig') && t > .26) spray(q, 10, .022, .019, season?.woodland ? .009 : .005, 6)
         else if (type === 'beauty' && j === 3) {
           lamina(q, a, 1, .043)
           lamina(q, a + Math.PI, 1, .035)

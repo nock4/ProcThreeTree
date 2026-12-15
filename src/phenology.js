@@ -245,9 +245,10 @@ export function seasonalRecipe(p) {
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
   }
   const id = ids.get(p.species)
-  if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1518)) {
+  if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1525)) {
     const c = calendar[id]
     s.woodland = true
+    if (s.winter.startsWith('standing') && !s.stubble && (s.resting || s.day > c.bloom_end)) s.seedFrac = 1
     if (id === 1491 && s.day > 248) q.leaf = mix(q.leaf, c.fall_colour_hex, amount)
     if (id === 1487 && !s.resting) q.height *= 1.18
     if (s.resting && s.winter === 'collapses') s.seedFrac = 0
@@ -261,6 +262,16 @@ export function seasonalRecipe(p) {
       q.leaf = mix(q.leaf, '#ba944c', fade)
     }
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? '#978044' : q.leaf
+  }
+  if (id === 1493 || id === 1494) {
+    const c = calendar[id]
+    s.fern = true
+    if (id === 1493 && !s.resting) q.density *= 1.3
+    if (id === 1494 && s.day >= c.senesce) q.height = p.height * (.015 + .47 * (1 - ramp(s.day, c.senesce, 324)))
+    q.unfurl = s.resting ? 1 : ramp(s.day, c.emerge + 8, c.leafout_full)
+    if (!s.resting) q.height = p.height * (.16 + .84 * ramp(s.day, c.emerge, c.leafout_full))
+    if (s.resting && id === 1493) q.density *= .17
+    q.tips = s.resting ? s.dry : id === 1494 ? '#ba6329' : '#684827'
   }
   for (const [habit, members] of Object.entries(meadow)) {
     if (members.includes(id)) meadowRecipe(p, q, id, habit)
