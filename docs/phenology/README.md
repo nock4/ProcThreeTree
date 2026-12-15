@@ -1,5 +1,39 @@
 # Detroit planting calendar
 
+The calendar describes how 103 plants change through a typical southeast Michigan year. It drives optional seasonal geometry and colour, not just bloom labels. Omit `phenology` to keep the original undated model. See the [visual scorecard](scorecard.md) for the current review of each species.
+
+## Try a date
+
+In TreeGen Studio, select a calendar species, open **Shape**, check **Day of year** and enter a number. Compare May 1 (121), July 10 (191), October 20 (293) and January 15 (15). Uncheck it to remove the date. The control is hidden for plants outside the calendar.
+
+For a bed, put `phenology` on the bed configuration, not on every instance:
+
+```js
+import { planForest } from '../../src/index.js'
+
+const bed = planForest({}, {
+  species: ['Prairie Dropseed', 'Common Milkweed'], count: 12,
+  phenology: { day: 121, cutback: 79 },
+})
+```
+
+The planner offsets biological timing by up to six days so neighbors need not flower together. `cutback: true` means day 79 (March 20); a number selects another spring day. Omit it or use `false` to leave last year's stems. Maintenance runs on the shared site date, not the offset plant date. It affects supported standing stems and thatch from the cut through day 189, not woody pruning. A single specimen can take `phenology: { day: 191 }` directly.
+
+## What changes
+
+- Meadow forbs bolt from crowns, flower and retain heads, pods or capsules. Grasses and sedges can keep last year's thatch while new blades emerge.
+- Woodland ephemerals can disappear by midsummer. Other groundcovers retain sterile shoots; ferns unfurl fronds rather than bloom.
+- Wetland plants include fans, emergent stems and floating leaves. A dormant rhizome may be entirely below the water plane.
+- Woody crowns keep their framework. Leaf, flower and fruit clocks can overlap or cross New Year. Evergreens change tint rather than dropping the whole canopy.
+
+These are visual approximations at planting scale. Some transitions are abrupt, and individual recipes can extend the display of old fruit beyond the calendar window. A blank winter crown or a missed short bloom on a sampled date need not indicate missing data. Leaf close-ups and new texture work are deferred.
+
+## Add a species
+
+1. Keep the catalog ID stable and match the recipe name exactly. Add a record to [the calendar](michigan-phenology.json) using the schema below, including sources, confidence and a winter habit.
+2. In `src/phenology.js`, choose an existing growth pattern or add a dated branch in `seasonalRecipe`. Use `p.season` in the relevant plant renderer for special organs. Don't consume random numbers or change geometry on the undated path.
+3. Update the coverage list and expected count in `test/phenology.test.js`. Test emergence, peak, seed retention across New Year and dormancy. Compare the same seed undated, dated and planted in a group; verify the original undated output is unchanged. Run `npm test`, `npm run test:forest` and `npm run build`, then update the scorecard and charts.
+
 ## Schema
 
 `michigan-phenology.json` maps decimal catalog IDs to records. It covers local recipes 1441–1540 (including parked 1478 and 1490) and 188, 299 and 307 only. No preset reads these data by default. Dates are inclusive **1–365**, Jan 1 = 1, using a non-leap year. For leap years map Feb 29 to Feb 28 and subtract one after February. The chart runs from day 60 through day 59 of the following year.
