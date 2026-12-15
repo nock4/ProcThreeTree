@@ -115,7 +115,7 @@ function backyardWeather(floor, forest, day) {
     material.customProgramCacheKey = () => 'backyard:' + key
     material.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer)
-      shader.uniforms.dusting = { value: snow * weight + frost * .035 }
+      shader.uniforms.dusting = { value: Math.min(.98, snow * weight + frost * .025) }
       shader.fragmentShader = 'uniform float dusting;\n' + shader.fragmentShader.replace(
         '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float facing = inverseTransformDirection(normal, viewMatrix).y;
@@ -124,9 +124,10 @@ function backyardWeather(floor, forest, day) {
     }
   }
   floor.traverse(mesh => coat(mesh, mesh === floor || !mesh.name ? .95 :
-    mesh.name === 'Mown lawn' ? .48 : mesh.name === 'Understory' ? .83 :
-      ['Patio', 'Gravel walk', 'Stepper', 'Seat circle'].includes(mesh.name) ? .4 : .24))
-  forest.traverse(mesh => coat(mesh, .36))
+    mesh.name === 'Mown lawn' ? .53 : mesh.name === 'Understory' ? .89 :
+      ['Gravel walk', 'Stepper', 'Seat circle'].includes(mesh.name) ? .49 :
+        mesh.name === 'Joints' ? .72 : 1.24))
+  forest.traverse(mesh => coat(mesh, .58))
 }
 
 export function forestScene(forest, settings, seasonShader) {

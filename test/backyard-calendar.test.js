@@ -52,3 +52,22 @@ test('snow builds gradually and standing heads survive seed loss until maintenan
     assert.ok(recipe({ day: 84, cutback: 79 }).height <= .1)
   }
 })
+
+test('dated winter blades vary within the summer footprint and survive New Year without a scale jump', () => {
+  const { config, species } = readProject(project)
+  const clumps = day => {
+    const { instances, models } = planForest({}, { ...config, species, phenology: { day, cutback: 79 } })
+    return instances.filter(item => models[item.model].species === 'Prairie Dropseed')
+  }
+  const summer = clumps(227), winter = clumps(365)
+  assert.deepEqual(winter, clumps(1))
+  assert.ok(new Set(winter.map(item => item.lean)).size > 100)
+  for (const [i, item] of winter.entries()) {
+    assert.ok(item.height >= .82 && item.height <= 1.18)
+    assert.ok(item.width < summer[i].width && item.depth < summer[i].depth)
+  }
+  const recipe = day => seasonalRecipe(rules({ species: 'Gray-headed Coneflower', phenology: { day } }))
+  assert.ok(recipe(227).season.flowerOpen > 0)
+  assert.equal(recipe(324).season.snow, 0)
+  assert.ok(recipe(15).season.snow > .7)
+})

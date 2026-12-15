@@ -436,6 +436,18 @@ export function planForest(query = {}, options = {}) {
       const model = models[plant.model]
       const id = phenologyId(model.species)
       if (!id) continue
+      // Break the repeated silhouette without moving survey roots or
+      // consuming the layout RNG. Yaw already varies per specimen.
+      if (home && [1453, 1454, 1485, 1507].includes(id)) {
+        const day = config.phenology.day
+        const rest = day < 180 ? 1 - Math.max(0, Math.min(1, (day - 105) / 54)) :
+          Math.max(0, Math.min(1, (day - 282) / 55))
+        const gene = Math.sin(plant.yaw * 13 + i)
+        plant.height += rest * (1 + .18 * gene - plant.height)
+        plant.width *= 1 - rest * (.23 - .14 * gene)
+        plant.depth *= 1 - rest * (.29 + .13 * Math.cos(i * 7))
+        plant.lean = rest * (.09 + .18 * Math.sin(i * 17))
+      }
       const cohort = (plant.seed ?? (config.seed + i)) % 3
       const key = plant.model + ':' + cohort
       if (!cohorts.has(key)) {

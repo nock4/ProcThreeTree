@@ -55,6 +55,16 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     const ninebark = name === 'Ninebark' && p.season
     const length = h * size * (ninebark ? .38 + 1.17 * p.season.flowerOpen : 1) * (1 + 0.13 * j()) * (service && p.season ?
       p.season.seedFrac ? .78 : .6 + p.season.flowerOpen : 1)
+    if (service && p.season?.flowerOpen) {
+      // Short raceme of small flowers at different depths and pitches.
+      for (let k = 0; k < 5; k++) {
+        const az = angle + k * turn
+        const dir = ray(az, .65, .32 + k * .15).normalize()
+        const base = anchor.clone().addScaledVector(dir, length * .19).addScaledVector(ray(0, 0, 1), k * length * .08)
+        blade(base, dir, ray(az + Math.PI / 2), length * .36, path[0], 1.25, .48, true, 0)
+      }
+      return
+    }
     // Balanced cutouts need depth even when the viewer looks down the row.
     if (p.detail !== 'closeup')
       blade(

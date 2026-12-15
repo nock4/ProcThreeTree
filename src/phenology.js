@@ -77,7 +77,12 @@ export function seasonalRecipe(p) {
       q.leaf = mix(q.leaf, '#826937', cold * .8)
     }
     q.tips = s.flowerOpen ? s.flower : q.leaf
-    if (p.species === 'Pennsylvania Sedge') q.tips = mix(q.leaf, '#c89552', cold)
+    if (p.species === 'Pennsylvania Sedge') {
+      const flush = ramp(s.day, 78, 102) * (1 - ramp(s.day, 120, 157))
+      q.leaf = mix(q.leaf, '#92ba43', flush)
+      q.tips = mix(q.leaf, '#c89552', cold * (1 - flush))
+      q.height *= 1 + .35 * flush
+    }
   } else if (s.winter.startsWith('woody')) {
     const flush = ramp(s.day, 111, 147)
     q.leafSize *= .18 + .82 * flush
@@ -106,17 +111,25 @@ export function seasonalRecipe(p) {
     }
   } else {
     q.leaf = s.resting ? s.dry : mix(p.leaf, hex, amount)
+    if (!s.resting && ['Wild Geranium', 'June Grass', 'Gray-headed Coneflower', 'Prairie Dock'].includes(p.species)) {
+      const growth = ramp(s.day, calendar[ids.get(p.species)].emerge, calendar[ids.get(p.species)].emerge + 12)
+      s.flush = growth * (1 - ramp(s.day, 117, 151))
+      q.leaf = mix(q.leaf, '#88b844', s.flush)
+      q.height += .11 * s.flush
+    }
     if (s.winter.startsWith('standing')) {
       const id = ids.get(p.species)
       // Dry receptacles outlast the viable seed crop. Phase down old
       // stems over the final week of maintenance, complete on cut day.
       if (s.resting && s.day < 100 && [299, 1470, 1475, 1477, 1497].includes(id)) s.seedFrac = 1
-      if (s.seedFrac && [299, 1446, 1470, 1475].includes(id) && s.day >= 221) s.flowerOpen = 0
+      if (s.seedFrac && [299, 1446, 1475].includes(id) && s.day >= 221) s.flowerOpen = 0
       if (id === 1447 && s.flowerOpen) s.flowerOpen = Math.min(1, s.flowerOpen * 1.65)
       const grass = calendar[id].guild === 'grasses/sedges'
+      s.snow = seasonWeather(p.phenology.siteDay ?? s.day).snow
       // Spent tussocks draw in as the outer blades lodge under snow.
       const lodging = s.day < 180 ? 1 - ramp(s.day, 72, 115) : ramp(s.day, 288, 342)
-      q.spread *= 1 - lodging * (grass ? .48 : .34)
+      if (grass) s.lodging = lodging
+      q.spread *= 1 - lodging * (grass ? .21 : .34)
       const { cutback, siteDay = s.day } = p.phenology
       const cut = cutback && siteDay >= cutback && siteDay < 190
       if (s.day < 160) {
@@ -153,6 +166,10 @@ export function seasonalRecipe(p) {
         s.panicleStep = Math.round(32 + 31 * gene)
         if (!s.resting) q.leaf = mix(p.leaf, mix('#be7036', '#e9bb54', gene), amount)
       }
+      if (id === 1453 && !s.resting) q.leaf = mix(q.leaf, '#a44e3c', .54 * ramp(s.day, 213, 242) * (1 - ramp(s.day, 254, 276)))
+      if (grass) q.leaf = mix(q.leaf, '#cfbb93', lodging)
+      if (s.flush) q.height = Math.max(q.height, .24 * s.flush)
+      if (id === 1497 || id === 1447) q.height *= 1 + .17 * ramp(s.day, 194, 216) * (1 - ramp(s.day, 260, 298))
       if (!grass && amount && !s.resting) q.leaf = mix(q.leaf, s.dry, .68 * ramp(s.day, 282, 295))
     }
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf

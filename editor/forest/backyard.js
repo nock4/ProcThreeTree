@@ -4,8 +4,9 @@ import * as T from 'three'
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
 export function addBackyard(lawn, soil, surface, rng, day) {
   const ease = (a, b) => T.MathUtils.smoothstep(day, a, b)
-  const green = day ? ease(98, 146) * (1 - ease(301, 336)) : 1
-  const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), green)
+  const green = day ? ease(82, 120) * (1 - ease(301, 336)) : 1
+  const shoots = day ? ease(84, 106) * (1 - ease(117, 145)) : 0
+  const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), green).lerp(new T.Color('#8fac43'), shoots * .82)
   if (day) lawn.material.color.set('#e5cd99').lerp(new T.Color('white'), green)
   soil.scale.set(20 / 25, 1, 14 / 15)
   soil.material.color.set('#b1be98')
@@ -93,7 +94,7 @@ export function addBackyard(lawn, soil, surface, rng, day) {
   geo.computeVertexNormals()
   const cover = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide }), centres.length)
   centres.forEach(([x, z], i) => {
-    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).scale(new T.Vector3().setScalar(.46 + .54 * green)).setPosition(x, 0, z))
+    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).scale(new T.Vector3().setScalar(.46 + .54 * green + .19 * shoots)).setPosition(x, 0, z))
     cover.setColorAt(i, coverColour.clone().multiplyScalar(.54 + .58 * rng()))
   })
   place(cover, 'Understory', 0, 0, 0)
