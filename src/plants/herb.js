@@ -10,12 +10,26 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
+  const season = p.season
+  const showing = !season || season.stage === 'bud' || season.flowerOpen || season.seedFrac
+  const spent = season && !season.flowerOpen && season.seedFrac > 0
   const { tube, blade, bead, compassLeaf, fanLeaf } = surfaces(batch, { ...p, height: p.height / s.height })
   const H = s.height,
     phase = rng() * 6.28
   const leaf = new Color(p.leaf),
     tips = new Color(p.tips),
     core = new Color(s.core ?? p.tips)
+  if (season) {
+    if (season.stage === 'bud') tips.copy(leaf)
+    if (season.flowerOpen && s.head === 'globe') tips.set(season.flower)
+    if (spent) {
+      core.set(season.dry)
+      tips.set(s.head === 'brush' ? '#d8be94' : season.dry)
+    }
+    if (season.resting && s.tuft === 'upright') leaf.set(season.stage === 'winter' ? '#b96e40' : '#c7a170')
+    if (spent && s.tuft === 'upright') tips.set('#eee2c9')
+    if (season.flowerOpen && s.head === 'daisy') core.set('#a8a58c')
+  }
   if (['dry', 'faded'].includes(p.variant)) {
     leaf.lerp(new Color('#b99452'), 0.75)
     tips.lerp(new Color('#dec194'), 0.6)
@@ -95,6 +109,11 @@ export function herb(p, s, batch, rng) {
     return { count: number, bloomFocus: focus }
   }
   function head(q, r) {
+    if (!showing) return
+    if (season?.stage === 'bud') {
+      bead(q, up, r * .29, r * .43, leaf)
+      return
+    }
     const score = q.y + q.z * 0.65
     if (score > best) {
       best = score
@@ -141,7 +160,8 @@ export function herb(p, s, batch, rng) {
       const cone = p.species === 'Gray-headed Coneflower'
       bead(cone ? off(q, axis, .39 * r) : q, axis, r * (cone ? .28 : .32),
         r * (cone ? .54 : s.drop ? .56 : .2), core, 12, 5)
-      for (let k = 0; k < s.rays; k++) {
+      const rays = season ? Math.ceil(s.rays * Math.min(1, season.flowerOpen * 1.7)) : s.rays
+      for (let k = 0; k < rays; k++) {
         const dir = radial(k * Math.PI * 2 / s.rays)
         blade(off(q, dir, .2 * r), axis, dir, r * (cone ? .29 : s.drop ? .5 : .8), r * (s.rays > 15 ? .1 : .2),
           r * (s.drop ?? (rng() - .7) * .32), .11 * r, color, { panel: 1, flare: .75, notch: p.species === 'Lance-leaved Coreopsis' ? .29 : .15 })
@@ -270,6 +290,7 @@ export function herb(p, s, batch, rng) {
     return off(q, d, length * (2.4 - 1.65 * tier)).addScaledVector(up, H * (.06 + .62 * tier))
   }
   function foliage(point, nodes, angle, scale, basal = false) {
+    if (season?.resting && !season.winter.endsWith('evergreen')) return
     const n = basal ? 1 : s.arrangement === 'opposite' ? 2 : (s.whorl ?? 1)
     for (let i = 0; i < nodes; i++) {
       const t = i / nodes,
@@ -958,6 +979,7 @@ export function herb(p, s, batch, rng) {
       )
     if (!side && s.shape === 'lobed') foliage(t => point(0.38 + t * 0.22), 2, a, 0.58)
     if (!side && s.basal && (!s.spike || habit)) foliage(point, s.basal, a, s.basalScale ?? 1.7, true)
+    if (!showing && !(season.resting && s.branches)) return
     if (habit && s.spike && !focus) {
       const center = point(1 - s.spike * .36).multiplyScalar(p.height / H)
       focus = [...center, p.height * s.spike * .4, .35, .5, .79]
@@ -1043,7 +1065,13 @@ export function herb(p, s, batch, rng) {
           best = q.y + q.z * 0.65
           focus = [...q.clone().multiplyScalar(p.height / H), (0.07 * p.height) / H, 0.35, 0.5, 0.79]
         }
-        const bud = p.variant === 'buds' || (brush ? t < 0.24 : t > 0.87)
+        if (brush && season?.stage === 'fading' && t > season.flowerOpen) {
+          tube(base, q, w * .29, w * .36, leaf, 5)
+          bead(q, up, w * .56, w * .64, new Color('#bba080'), 5, 3)
+          continue
+        }
+        const bud = brush && season ? !spent && season.stage !== 'fading' && t < 1 - season.flowerOpen :
+          p.variant === 'buds' || (brush ? t < 0.24 : t > 0.87)
         tube(base, q, w * 0.29, w * 0.36, bud ? leaf : tips, 5)
         if (bud) {
           bead(q, up, w * 0.42, w * 0.55, brush ? shade(tips, 0.46) : leaf, 5, 3)
@@ -1149,6 +1177,10 @@ export function herb(p, s, batch, rng) {
       end.addScaledVector(ray(a + 1.57), .11 * (rng() - .5))
     }
     if (!s.tuft) {
+      if (season && !showing && !season.resting && p.species === 'Gray-headed Coneflower') {
+        foliage(() => base, 8, a, 2.2, true)
+        continue
+      }
       if (!woodland(base, end, a, i)) shoot(base, end, a, false)
       continue
     }
@@ -1193,7 +1225,7 @@ export function herb(p, s, batch, rng) {
         shade(i % 17 ? leaf : tips, 0.72 + 0.6 * rng()),
         { rows: 8, cols: 1, shape: 0.26, flare: -0.76 },
       )
-      if (i % 26 === 0) {
+      if (showing && i % 26 === 0) {
         twig(base, end, 0.0013)
         for (let j = 0; j < 6; j++) {
           const q = base.clone().lerp(end, 0.79 + j * 0.038)
@@ -1229,7 +1261,7 @@ export function herb(p, s, batch, rng) {
       { rows: 11, cols: 1, shape: 0.36, flare: -1.2, torsion: rng() * 2 },
     )
     if (s.tuft === 'fountain') {
-      if (i % 47) continue
+      if (!showing || i % 47) continue
       // Carry each open panicle along its own bending culm.
       const rise = H * (.66 + .34 * rng()), reach = spread * (.24 + .36 * rng())
       const culm = t => off(base, d, reach * t * t).addScaledVector(up, rise * t * (1.28 - .28 * t))

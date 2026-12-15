@@ -36,6 +36,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     0.23,
   )
   function head(path, t, angle) {
+    if (service && p.season && !(p.season.flowerOpen || p.season.seedFrac)) return
     const axis = ray(angle, 0.13, 1)
     if (service || choke) axis.setY(-0.86).add(ray(angle, 0.45))
     if (p.detail === 'closeup' && choke) axis.copy(ray(angle, 1, -0.42))
@@ -51,7 +52,8 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     }[name]
     const anchor = at(path, t)
     const side = ray(angle + Math.PI / 2)
-    const length = h * size * (1 + 0.13 * j())
+    const length = h * size * (1 + 0.13 * j()) * (service && p.season ?
+      p.season.seedFrac ? .48 : .6 + p.season.flowerOpen : 1)
     // Balanced cutouts need depth even when the viewer looks down the row.
     if (p.detail !== 'closeup')
       blade(
@@ -73,7 +75,8 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
       for (let k = 0; k < 8; k++) head(path, 0.09 + k * 0.12 + 0.035 * j(), angle + k * turn)
       return
     }
-    const count = Math.max(2, Math.round(p.density * (service ? 5 : elder ? 5 : sumac ? 12 : 13)))
+    const count = service && p.season ? Math.round(p.density * 8 * p.season.leafFrac) :
+      Math.max(2, Math.round(p.density * (service ? 5 : elder ? 5 : sumac ? 12 : 13)))
     for (let k = 0; k < count; k++) {
       // Leave the end of the shoot bare below the upright fruit spike.
       const t = (sumac ? 0.64 : 0.12) + ((sumac ? 0.2 : elder ? 0.49 : choke ? 0.64 : 0.84) * k) / count

@@ -34,6 +34,14 @@ export function treeBloom(
   const form = p.shape
   const start = shift(base, dir, len * 0.2)
   tube(base, start, 0.018 * len, 0.012 * len, green)
+  if (p.species === 'Serviceberry' && p.season?.seedFrac) {
+    for (let i = 0; i < 6; i++) {
+      const end = shift(shift(start, dir, len * (.12 + i * .1)), around(i * 2.4), len * .15)
+      tube(start, end, .012 * len, .008 * len, green)
+      bead(end, dir, len * .11, len * .12, colour, 6, 4)
+    }
+    return
+  }
   // Cane templates are built at unit length, then scaled to the actual shoot.
   const elder = p.species === 'American Elderberry'
   const choke = p.species === 'Black Chokeberry'

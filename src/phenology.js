@@ -23,7 +23,7 @@ export function phenology(id, day, seed) {
   const before = d < c.emerge
   const resting = before || (c.senesce != null && d >= c.senesce)
   const leafFrac = retained ? 1 : resting ? 0 : ramp(d, c.emerge, c.leafout_full) *
-    (woody ? 1 - ramp(d, c.fall_colour_peak, c.senesce) : 1)
+    (woody ? 1 - ramp(d, c.fall_colour_peak, c.senesce) ** 3 : 1)
   const fall = ramp(d, c.fall_colour_start, c.fall_colour_peak)
   const bud = c.bud_start != null && d >= c.bud_start && d < c.bloom_start
   const flowering = c.bloom_start != null && d >= c.bloom_start && d <= c.bloom_end
@@ -65,8 +65,23 @@ export function seasonalRecipe(p) {
     else q.leaf = mix(p.leaf, hex, amount)
     if (s.resting && !s.flowerOpen && !s.seedFrac) q.habit = 'winter'
     q.density *= Math.max(s.leafFrac, s.flowerOpen, s.seedFrac)
+    if (p.species === 'Serviceberry') {
+      q.tips = s.seedFrac ? mix('#d03738', '#622547', ramp(s.day, 153, 180)) : s.flower
+      q.leaf = '#467537'
+      q.autumnColour = '#dc5524'
+      q.leafSize *= .55 + .95 * s.leafFrac
+    }
   } else {
     q.leaf = s.resting ? s.dry : mix(p.leaf, hex, amount)
+    // The calendar measures shoots, not the old crown. In a maintained bed
+    // cut last year's grass down shortly before the warm-season flush.
+    if (s.winter.startsWith('standing')) {
+      const grass = p.species === 'Prairie Dropseed' || p.species === 'Little Bluestem (Michigan)'
+      if (grass && s.stage === 'dormant') q.height *= 1 - .76 * ramp(s.day, 85, 112)
+      if (!s.resting) q.height = p.height * (grass ? .2 + .8 * s.heightFrac : Math.max(.12, s.heightFrac))
+      if (p.species === 'Little Bluestem (Michigan)' && !s.resting) q.leaf = mix('#50887e', hex, amount)
+      if (!grass && amount && !s.resting) q.leaf = mix(q.leaf, s.dry, .68 * ramp(s.day, 282, 295))
+    }
     q.tips = s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : s.flowerOpen ? p.tips : q.leaf
   }
   return q
