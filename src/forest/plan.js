@@ -52,7 +52,25 @@ export function forestSettings(input) {
     config[key] = value
   }
   if (input.bed != null) {
-    if (!['wet', 'wood', 'prairie', 'oudolf', 'lurie', 'backyard'].includes(input.bed)) throw RangeError('Invalid bed')
+    if (!['wet', 'wood', 'prairie', 'oudolf', 'lurie', 'backyard', 'nock'].includes(input.bed)) throw RangeError('Invalid bed')
+    if (input.bed === 'nock') {
+      const g = input.garden, pts = input.placements
+      const pair = p => Array.isArray(p) && p.length === 2 && p.every(n => Number.isFinite(n) && n >= 0 && n <= 200)
+      const poly = p => Array.isArray(p) && p.length >= 3 && p.length <= 128 && p.every(pair)
+      const list = (a, test) => Array.isArray(a) && a.length <= 128 && a.every(test)
+      const b = g?.basin
+      if (!pair(g?.center) || !poly(g.house) || !poly(g.lot) || !list(g.doors, pair) ||
+          ![g.beds,g.walks,g.patio,g.driveway].every(a => list(a, poly)) ||
+          !list(g.trees,t => pair(t?.at) && Number.isFinite(t.canopyM) && t.canopyM > 0 && t.canopyM <= 200) ||
+          (b && (!pair([b.x,b.z]) || !pair(b.feed) || !pair(b.inlet) || !pair(b.overflow) ||
+            ![b.radius,b.depth,b.rim,b.bottom].every(n => Number.isFinite(n) && n > 0) || b.bottom >= b.rim || b.rim >= 1 || b.depth > .2 || b.radius > 20)) ||
+          !Array.isArray(pts) || pts.length !== config.count || config.trail || config.relief || config.variants !== 1 ||
+          !pts.every(p => Number.isInteger(p?.id) && (p.id === 299 || p.id >= 1444 && p.id <= 1543) && pair([p.x,p.z])) ||
+          new Set(pts.map(p => p.id)).size !== config.speciesLimit) throw RangeError('Invalid garden')
+      config.garden = structuredClone(g)
+      config.placements = pts.map(({id,x,z}) => ({id,x,z}))
+      if (input.look === 'afternoon') config.look = input.look
+    }
     config.bed = input.bed
     const home = config.bed === 'backyard'
     if (home && input.look === 'afternoon') config.look = input.look
@@ -376,7 +394,10 @@ export function planForest(query = {}, options = {}) {
   const lurie = config.bed === 'lurie'
   const home = config.bed === 'backyard'
   const blazingStars = new Set([1449, 1472, 1505])
-  if (config.placements) {
+  if (config.garden) {
+    const [x,z] = config.garden.center
+    site.radius = Math.max(4,...points.map(p => Math.hypot(p.x-x,p.z-z)+1))
+  } else if (config.placements) {
     site.radius = home ? 13 : lurie ? 22 : 15
     // Late summer, before the bluestems turn russet. Keep the original
     // legacy grass presets intact for other sites and single specimens.
@@ -408,11 +429,14 @@ export function planForest(query = {}, options = {}) {
     const drift = home && config.look && config.phenology && [1469, 1471, 1508].includes(id) ? 1.66 : 0
     const width = height * (drift || spread || tuft || (id === 1457 ? 1.12 : id === 1456 ? 1.18 : 1))
     const value = 1 + .12 * signed(rng)
-    return { group: model, model, x: x - (home ? 10 : lurie ? 18 : 12.5), y: 0, z: z - (home ? 7 : lurie ? 12 : 7.5), height, width, depth: width,
+    const b = config.garden?.basin
+    const y = b ? -b.depth * Math.min(1, Math.max(0,(b.rim-Math.hypot(x-b.x,z-b.z)/b.radius)/(b.rim-b.bottom))) : 0
+    const [cx,cz] = config.garden?.center ?? [home ? 10 : lurie ? 18 : 12.5, home ? 7 : lurie ? 12 : 7.5]
+    return { group: model, model, x: x - cx, y, z: z - cz, height, width, depth: width,
       yaw: rng() * Math.PI * 2, tint: [value, value, value] }
   }) : populate(points, groups, config, site, rng, species)
   // Bounded garden plots only; never run small-bed packing on forest-scale plans.
-  if (config.bed && !site.amplitude && !site.trailWidth && instances.length <= 512 &&
+  if (config.bed && !config.garden && !site.amplitude && !site.trailWidth && instances.length <= 512 &&
       species.every(s => Object.hasOwn(michiganPresets, s.name) ||
         (config.bed === 'prairie' && s.name === 'Sideoats Grama')))
     plantBed(site, config, instances, models)

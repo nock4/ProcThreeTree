@@ -1,5 +1,11 @@
 # Nock Garden · Michigan concepts
 
+From the repository root with Node 24+ and npm ci:
+
+    node scripts/nock-garden.mjs docs/nock-garden/examples/detroit-bungalow.json front-yard out/front 42
+
+Substitute rain-garden or oudolf-backyard. Open the resulting bed.json in Studio as a Forest project (sample copies in docs/beds). Plans show the street-side detail from two metres behind the front door or first bed. Block ratios and density are targets before suitability, safety and spacing filters, not quotas. The ground spacing slider is unrelated to plug spacing. Bed polygons are supplied by the designer; only the basin outline is automatic. Check the full footprint against exclusions, not just the generated plug centres.
+
 Use the fictional 40 × 120 ft Detroit example as a tracing form, not a survey. Each field has a value and a status inherited by all its components. Use the least certain status in a mixed group. Points are [x,z] metres from upper left, +z down toward street, northDeg clockwise from page up. Use simple polygons without repeating the first point. Trace the public verge too. Include service easements and sight triangles in noDig. Trees use canopy radius. Trace nonoverlapping planting envelopes in beds, keeping paving, fences and lawn separate. Last overlapping sun/water polygon wins. Record downhill slope toward the street as a positive percent. First door and downspout are the front ones. Budget and HOA are briefing notes, not code checks.
 
 Traits follow [Michigan collection](../michigan.md) IDs, not the old demo. Wildtype catalog upper heights rounded to cm; average = medium, wet includes moist for transitional use. NC State profiles supplement with upper spread and positive resistance/soil flags; null means unverified, not false. Curb candidates use Madison's median list and Four Season Nursery. Keystone positives are conservative genus matches to [NWF region 8](https://nwf.org/-/media/Documents/PDFs/Garden-for-Wildlife/Keystone-Plants/NWF-GFW-keystone-plant-list-ecoregion-8-eastern-temperate-forests.pdf). Roles, spacing (plug centres), zones and recipe percentages are design choices, not measurements; wet bottom means intermittent pooling, not permanent water. Check local provenance and availability.
