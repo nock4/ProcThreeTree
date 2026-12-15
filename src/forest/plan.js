@@ -456,7 +456,7 @@ export function planForest(query = {}, options = {}) {
       if (home && config.look && ![1456, 1457, 1528].includes(id)) {
         const variation = Math.sin(i * 17 + plant.yaw)
         const spring = Math.exp(-(((config.phenology.day - 111) / 18) ** 2))
-        const size = 1 + spring * (-.16 + .15 * Math.cos(i * 7))
+        const size = 1 + spring * (-.24 + .15 * Math.cos(i * 7))
         plant.width *= size
         plant.depth *= size * (1 + .16 * variation)
         if (![1453, 1454, 1485, 1507].includes(id)) plant.height *= 1 + .16 * variation + .07 * spring

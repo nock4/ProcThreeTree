@@ -161,7 +161,7 @@ function snowpack(floor, snow, day, forest) {
   if (tips.length) {
     const caps = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), white, tips.length)
     tips.forEach(({ x, y, z }, i) => {
-      const radius = (.018 + .014 * Math.abs(Math.sin(i))) * snow
+      const radius = (.023 + .017 * Math.abs(Math.sin(i))) * snow
       caps.setMatrixAt(i, transform.makeScale(radius, radius * .56, radius * .89).setPosition(x, y + .025, z))
     })
     caps.name = 'Snow tips'

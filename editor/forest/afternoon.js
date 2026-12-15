@@ -127,7 +127,7 @@ function lens(autumn, winter) {
         c=max(c*balance*ao,vec3(0.));
         // Compress the gamut near saturated reds and blue-green highlights.
         float hot=max(c.r-max(c.g,c.b),min(c.g,c.b)-c.r);
-        c=mix(c,vec3(dot(c,vec3(.30,.56,.14))),.16*smoothstep(.04,.24,hot));
+        c=mix(c,vec3(dot(c,vec3(.30,.56,.14))),.105*smoothstep(.04,.24,hot));
         float peak=max(c.r,max(c.g,c.b));
         c*=1.54/(1.+.74*peak);
         c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.945);
@@ -173,7 +173,7 @@ export function afternoon(scene, sun, hemi, forest) {
   sun.intensity = 3.25 + 2 * summer
   hemi.intensity = 1.58 + .61 * summer
   const gold = T.MathUtils.smoothstep(day, 224, 254) * (1 - T.MathUtils.smoothstep(day, 295, 319))
-  sun.color.lerp(new T.Color(0xffc479), .43 * gold)
+  sun.color.lerp(new T.Color(0xffc479), .23 * gold)
   hemi.color.set(0xb9d5ff).lerp(new T.Color(0xe5efff), gold)
   hemi.groundColor.set(0xc7ac8d)
   sun.shadow.mapSize.set(4096, 4096)

@@ -243,7 +243,7 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   const speciesList = ['Red Maple', 'White Oak']
   if (lit) speciesList.push('American Basswood', 'Sugar Maple')
   for (const [index, species] of speciesList.entries()) {
-    const full = day ? (lit ? .185 * ease(98 + index * 2, 114) + .815 * ease(115 + index * 2, 146) : ease(106 + index * 7, 146)) * (1 - (lit && index === 0 ? ease(273, 293) : ease(289, 308))) : 1
+    const full = day ? (lit ? .26 * ease(98 + index * 2, 114) + .74 * ease(115 + index * 2, 146) : ease(106 + index * 7, 146)) * (1 - (lit && index === 0 ? ease(273, 293) : ease(289, 308))) : 1
     const leaf = new T.Color(index ? '#42652d' : '#64813c')
     if (day) leaf.lerp(new T.Color('#adc860'), 1 - ease(121, 151))
       .lerp(new T.Color(index ? '#996035' : '#ca5831'), ease(265, 291))
