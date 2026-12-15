@@ -28,6 +28,10 @@ export function herb(p, s, batch, rng) {
       blade(new Vector3(0, -.08, 0), up, ray(rng() * 6.28), .012, .004, .002, 0, new Color('#463626'))
       return { count: 1 }
     }
+    if (season.woodland && ["Dutchman’s Breeches", "Dutchman's Breeches", 'Spring Beauty', 'Trout Lily'].includes(p.species)) {
+      blade(new Vector3(0, -.05, 0), up, ray(0), .012, .004, .002, 0, new Color(season.dry))
+      return { count: 1 }
+    }
     for (let i = 0; i < 9; i++) blade(new Vector3(), up, ray(i * turn), .045 + .04 * rng(), .009, .024, .018, new Color(season.dry))
     return { count: 9 }
   }
@@ -723,7 +727,10 @@ export function herb(p, s, batch, rng) {
         }
       }
     }
+    const fruit = type === 'seal' ? new Color(season?.day > 213 ? '#162039' : '#839644')
+      : type === 'plume' ? new Color(season?.day > 220 ? '#c72d19' : '#99a048') : tips
     function pendant(q, a, length, r, color = tips) {
+      if (spent) return bead(q, up, .009, .011, fruit)
       const rim = point(q, a, length * .28, -length)
       tube(q, rim, r * .42, r, color, 7)
       for (let j = 0; j < 6; j++)
@@ -736,7 +743,8 @@ export function herb(p, s, batch, rng) {
         const a = phase + k * turn, t = (k + rng()) / n
         const tip = point(q, a, reach * Math.sqrt(t), rise * (1 - t * .34 + .25 * rng()))
         twig(q, tip, .00065)
-        if (type === 'ladder' || type === 'water') {
+        if (spent) bead(tip, up, .006, .007, fruit)
+        else if (type === 'ladder' || type === 'water') {
           pendant(tip, a, size * 1.26, size * .72)
           if (type === 'water') twig(tip, point(tip, a, .004, -.018), .0004, tips)
         } else {
@@ -783,6 +791,7 @@ export function herb(p, s, batch, rng) {
         else lamina(q, a, scale, trout ? .091 : .009, type === 'hepatic' ? 3 : type === 'foam' ? 5 : 1)
       }
     }
+    if (!showing && basal) return { count: number }
     const arch = ['seal', 'plume', 'bell', 'blue', 'breeches'].includes(type)
     const daisy = ['gold', 'heart', 'big'].includes(type)
     for (let i = 0; i < number; i++) {
@@ -822,6 +831,7 @@ export function herb(p, s, batch, rng) {
             lamina(base, b, 1.34 - .47 * t, type === 'bell' ? -.055 : .014, type === 'water' ? 5 : 1)
           }
         }
+        if (!showing && type !== 'beauty') continue
         if (type === 'seal' && t > .32 && t < .89) {
           for (const sign of [-1, 1]) {
             const bud = point(q, b, .008 * sign, -.016)
@@ -831,6 +841,7 @@ export function herb(p, s, batch, rng) {
         } else if (type === 'breeches' && t > .37) {
           const lip = point(q, b, .008, -.018)
           twig(q, lip, .0011)
+          if (spent) { bead(lip, up, .004, .009, tips); continue }
           for (const sign of [-1, 1]) tube(lip, point(lip, a, .008 * sign, .016), .005, .002, tips, 7)
           bead(lip, up, .005, .005, core)
         } else if (type === 'foam' && t > .55) spray(q, 3, .028 * (1.4 - t), .012, .005, 5)
@@ -851,6 +862,8 @@ export function herb(p, s, batch, rng) {
           }
         } else if (type === 'water' && j === nodes - 2) spray(q, 17, .035, .052, .008, 5)
       }
+      if (!showing) continue
+      if (spent && ['trout', 'hepatic'].includes(type)) { bead(prev, up, .006, .009, tips); continue }
       if (trout) {
         const q = point(prev, a, .026, -.021)
         twig(prev, q, .0013)

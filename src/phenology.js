@@ -245,7 +245,7 @@ export function seasonalRecipe(p) {
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
   }
   const id = ids.get(p.species)
-  if (id === 1483 || (id >= 1486 && id <= 1492)) {
+  if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1518)) {
     const c = calendar[id]
     s.woodland = true
     if (id === 1491 && s.day > 248) q.leaf = mix(q.leaf, c.fall_colour_hex, amount)
@@ -256,7 +256,7 @@ export function seasonalRecipe(p) {
       if (s.resting) q.leaf = mix(p.leaf, '#773d37', .64)
     }
     if (!s.resting && c.senesce) {
-      const fade = ramp(s.day, c.senesce - 15, c.senesce)
+      const fade = ramp(s.day, c.senesce - (id === 1513 ? 46 : id === 1517 ? 24 : 15), c.senesce)
       q.height *= 1 - fade * .67
       q.leaf = mix(q.leaf, '#ba944c', fade)
     }
