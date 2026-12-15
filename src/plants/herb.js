@@ -11,6 +11,11 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
   const season = p.season
+  if (season?.meadow && season.resting && season.winter === 'collapses') {
+    const { blade } = surfaces(batch, { ...p, height: 1 })
+    for (let i = 0; i < 9; i++) blade(new Vector3(), up, ray(i * turn), .045 + .04 * rng(), .009, .024, .018, new Color(season.dry))
+    return { count: 9 }
+  }
   if (season && p.species === 'Tall Coreopsis') s = { ...s, width: .022, radius: .032, nodes: 15 }
   const dock = season && p.species === 'Prairie Dock'
   const mint = season && p.species === 'Virginia Mountain Mint'
@@ -52,6 +57,7 @@ export function herb(p, s, batch, rng) {
       tips.set(s.head === 'brush' ? '#d8be94' : season.dry)
     }
     if (spent && s.tuft === 'upright') tips.set('#eee2c9')
+    if (spent && season.meadow === 'spray' && !season.resting) tips.set('#d6be98')
     if (s.tuft === 'panicle' && showing) tips.set('#cf913e')
     if (s.tuft === 'fountain' && showing) tips.set('#dbbc83')
     if (s.tuft && season.lodging) tips.lerp(new Color('#ddcba8'), season.lodging)
@@ -305,6 +311,10 @@ export function herb(p, s, batch, rng) {
       twig(q, joint, w * 0.11, pendant ? c : leaf)
       twig(joint, end, w * 0.09, pendant ? c : leaf)
       const axis = pendant ? end.clone().sub(q).normalize() : up
+      if (spent && season.meadow) {
+        bead(end, axis, w * .8, w * 1.1, c, 5, 3)
+        continue
+      }
       if (s.head !== 'compound') bead(end, axis, w, w * 0.77, c, 5, 2)
       if (s.head === 'corymb')
         for (let k = 0; k < 7; k++)
@@ -998,6 +1008,10 @@ export function herb(p, s, batch, rng) {
           twig(base, bend, .0014)
           twig(bend, neck, .0011)
         } else twig(base, neck, .0011)
+        if (season?.meadow && !season.flowerOpen) {
+          bead(neck, up, .004, .008, tips)
+          continue
+        }
         const axis = d.clone().addScaledVector(up, blue ? -1.8 : 1.6).normalize()
         const q = off(neck, axis, .022)
         if (blue && k < 3) bead(neck, axis, .007, .011, new Color('#ed86aa'))

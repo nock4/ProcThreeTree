@@ -63,6 +63,8 @@ export function phenology(id, day, seed) {
 
 // The calendar tracks viable seed, not the empty receptacles left standing.
 const meadow = {
+  spray: [1445, 1466, 1467, 1508, 1471, 1472],
+  spring: [1448, 1509],
   composite: [1468, 1473, 1478, 1480, 1496, 1498, 1501, 1505],
 }
 
@@ -74,7 +76,12 @@ function meadowRecipe(p, q, id, habit) {
     const flush = ramp(s.day, c.emerge, c.emerge + 10) * (1 - ramp(s.day, c.emerge + 20, c.leafout_full))
     q.leaf = mix(q.leaf, '#91b855', flush * .45)
     q.spread *= 1 + flush * .65
-    s.rosette = s.day < Math.min(c.bud_start, c.emerge + 34)
+    s.rosette = s.day < Math.min(c.bud_start, c.emerge + (habit === 'spray' ? 22 : 34))
+    if (habit === 'spring' && s.day > c.bloom_end) {
+      // Empty capsules linger above the runners as flowering stems lodge.
+      s.seedFrac = 1
+      q.height *= 1 - .55 * ramp(s.day, c.seed_persist_until, c.senesce)
+    }
     if (s.flowerOpen) q.tips = s.flower
   }
   // Stable individual stature across dates, independent of the organ RNG.
