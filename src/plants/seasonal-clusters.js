@@ -22,11 +22,12 @@ export function seasonalClusters(batch, p, tips) {
     const tip = base.clone().addScaledVector(up, rise * size)
     tube(base, tip, size * .035, size * .02, twig, 4)
     if (id === 1527 && bloom) {
-      colour.set('#ffe126')
+      colour.set('#ffdf13').multiplyScalar(1.55)
+      const ribbon = size * (.65 + .85 * s.flowerOpen)
       for (let j = 0; j < 8; j++) {
         const a = i + j * 2.4
-        blade(tip, up, new Vector3(Math.sin(a), 0, Math.cos(a)), size * .64, size * .072,
-          size * Math.sin(j) * .35, .16 * size, colour, { torsion: 1.7, cols: 2 })
+        blade(tip, up, new Vector3(Math.sin(a), 0, Math.cos(a)), ribbon * .79, ribbon * .105,
+          ribbon * Math.sin(j) * .35, .16 * ribbon, colour, { torsion: 1.7, cols: 2 })
       }
       continue
     }

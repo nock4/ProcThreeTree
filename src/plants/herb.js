@@ -16,8 +16,9 @@ export function herb(p, s, batch, rng) {
   const milkweed = season && p.species === 'Common Milkweed'
   if (milkweed) {
     // Blades expand ahead of stem elongation; don't shrink them twice in June.
-    const expansion = Math.min(1.7, Math.sqrt(s.height / Math.max(.1, p.height)))
-    s = { ...s, width: .145 * expansion, length: .24 * expansion, nodes: p.height < .7 ? 6 : 9, radius: .058 }
+    const expansion = Math.min(3, (s.height / p.height) ** .72)
+    s = { ...s, width: .18 * expansion, length: .27 * expansion,
+      nodes: p.height < .26 ? 3 : p.height < .7 ? 5 : 9, radius: .078 }
   }
   if (season?.rosette && p.species === 'Lance-leaved Coreopsis') {
     const crown = surfaces(batch, { height: Math.min(1, p.height / .28) })
@@ -28,10 +29,11 @@ export function herb(p, s, batch, rng) {
     return { count: 18 }
   }
   if (season?.meadow === 'capsule') {
-    const basal = surfaces(batch, { ...p, height: season.resting && p.species === 'Foxglove Beardtongue' ? 1.35 : 1 })
-    const colour = new Color(season.resting ? '#783946' : '#507b38')
+    const burgundy = season.resting && p.species === 'Foxglove Beardtongue'
+    const basal = surfaces(batch, { ...p, height: burgundy ? 1.6 : 1 })
+    const colour = new Color(burgundy ? '#932745' : season.resting ? '#783946' : '#507b38')
     for (let i = 0; i < 16; i++) basal.blade(new Vector3(), up, ray(i * turn + p.seed),
-      .105 + .035 * Math.sin(i), .024, .025, .014, shade(colour, .85 + .025 * i))
+      .105 + .035 * Math.sin(i), burgundy ? .036 : .024, burgundy ? .05 : .025, .014, shade(colour, .85 + .025 * i))
     if (season.resting && season.stubble) return { count: 16 }
   }
   if ((season?.meadow || season?.woodland) && season.resting && season.winter === 'collapses') {
@@ -83,7 +85,8 @@ export function herb(p, s, batch, rng) {
     core = new Color(s.core ?? p.tips)
   if (season) {
     if (season.stage === 'bud') tips.copy(leaf)
-    if (season.flowerOpen && p.species === 'Foxglove Beardtongue') tips.setRGB(1.5, 1.5, 1.65)
+    if (season.flowerOpen && p.species === 'Foxglove Beardtongue') tips.setRGB(3, 3, 3)
+    if (milkweed && season.flowerOpen) tips.set('#ff80b3')
     if (season.flowerOpen && s.head === 'globe') tips.set(season.flower)
     if (spent) {
       core.set(season.dry)
@@ -216,14 +219,28 @@ export function herb(p, s, batch, rng) {
       // Two valves gape in autumn; the silks disperse before winter.
       const split = season.day >= 270 || season.day < 80 || (season.meadow && season.resting)
       const husk = new Color('#996d42')
-      if (!split && milkweed) bead(off(q, up, .083), up, .041, .094, new Color('#95a058'), 9, 7)
-      else if (!split) bead(q, up, .012, .048, tips)
+      if (!split && milkweed) {
+        const centre = off(q, up, .095)
+        bead(centre, up, .047, .105, new Color('#adba60'), 12, 9)
+        // Scatter raised tubercles along the ellipsoid rather than painting the atlas.
+        for (let i = 0; i < 48; i++) {
+          const t = (i + .5) / 24 - 1
+          const axis = ray(i * turn)
+          const bump = off(centre, axis, .046 * Math.sqrt(1 - t * t)).addScaledVector(up, .105 * t)
+          bead(bump, axis, .006, .009, new Color('#829345'), 5, 3)
+        }
+      } else if (!split) bead(q, up, .012, .048, tips)
       else for (const sign of [-1, 1]) {
         const size = milkweed ? 2 : 1
         blade(q, up, ray(phase + sign * 1.57), .023 * size, .009 * size, .075 * size, .018 * size, husk, { fold: .8 })
         if (season.day >= 270 && season.day < 315) for (let i = 0; i < 17; i++) {
-          const foot = off(q, up, .026 * size)
-          blade(foot, up, ray(phase + i * turn), .014 + i * .001, .001, .055 + .017 * Math.sin(i), .012, new Color('#fcf6dc'))
+          const foot = off(q, up, milkweed ? .108 : .026 * size)
+          const silk = new Color('#fcf6dc')
+          if (milkweed) {
+            silk.multiplyScalar(2)
+            foot.x += sign * .016
+            blade(foot, up, ray(phase + i * turn), .032 + i * .003, .007, .095 + .025 * Math.sin(i), .014, silk)
+          } else blade(foot, up, ray(phase + i * turn), .014 + i * .001, .001, .055 + .017 * Math.sin(i), .012, silk)
         }
       }
       return
@@ -589,7 +606,7 @@ export function herb(p, s, batch, rng) {
             cols: 1,
           })
         if (showing && s.head === 'axillary' && j === 0 && i >= nodes - 3) {
-          const end = off(q, d, milkweed ? .129 : .086).addScaledVector(up, milkweed ? .065 : .04)
+          const end = off(q, d, milkweed ? .174 : .086).addScaledVector(up, milkweed ? .065 : .04)
           twig(q, end, 0.0025)
           head(end, s.radius)
         }
@@ -1261,8 +1278,10 @@ export function herb(p, s, batch, rng) {
           twig(base, q, .0014)
           for (const sign of [-1, 1]) {
             const axis = ray(a + j * turn + sign * .49)
-            const mouth = off(q, axis, .026).addScaledVector(up, .005)
-            tube(q, mouth, season ? .006 : .003, season ? .012 : .007, tips, 8)
+            const white = season && p.species === 'Foxglove Beardtongue'
+            const mouth = off(q, axis, white ? .042 : .026).addScaledVector(up, .005)
+            if (white) tube(q, mouth, .009, .016, tips, 10)
+            else tube(q, mouth, season ? .006 : .003, season ? .012 : .007, tips, 8)
             for (const lip of [-1, 1])
               blade(mouth, up, axis, lip > 0 ? .006 : .011, .007, lip * .006, 0, tips,
                 { panel: 1, notch: .22, rows: 4 })

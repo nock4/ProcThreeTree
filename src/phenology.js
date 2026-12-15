@@ -84,7 +84,10 @@ function meadowRecipe(p, q, id, habit) {
     // Keep the crown at ground level until flowering shoots bolt.
     if (!s.resting && s.day < c.bud_start) s.rosette = true
   }
-  if (id === 1441 && !s.resting) q.height = .5 * ramp(s.day, 124, 152) + (p.height - .5) * ramp(s.day, 152, 177)
+  if (id === 1441 && !s.resting) {
+    // A short spring shoot, then rapid elongation between June and bloom.
+    q.height = .06 + .44 * ramp(s.day, c.emerge, 152) + (p.height - .5) * ramp(s.day, 152, 177)
+  }
   if (id === 1504 || id === 1473 || id === 1496) {
     const dry = id === 1504 ? 184 : id === 1473 ? 250 : 276
     q.leaf = mix(q.leaf, id === 1496 ? '#432e21' : '#90643e', ramp(s.day, dry, dry + 16))
@@ -265,13 +268,16 @@ export function seasonalRecipe(p) {
     s.woodyId = id
     if (id === 1532) s.leafFrac *= ramp(s.day, 104, 138)
     if ((id === 1462 && s.day <= 151) || (id === 1529 && s.day <= 95)) s.seedFrac = 1
-    if (id === 1527 && s.flowerOpen) s.leafFrac *= 1 - ramp(s.day, 283, 302)
+    if (id === 1527) s.leafFrac *= 1 - ramp(s.day, 289, c.senesce)
     if (id === 1459 || id === 1531) s.leafFrac *= ramp(s.day, 106, 141)
     s.fruit = mix('#8eab44', fruits[id], s.day < c.seed_start ? 1 : ramp(s.day, c.seed_start, c.seed_start + 34))
     q.density = p.density * s.leafFrac
     q.leafSize = p.leafSize * (.26 + .74 * s.leafFrac)
     q.leaf = mix('#a3be61', [1459, 1461, 1527, 1531, 1532].includes(id) ? '#497135' : p.leaf, s.leafFrac)
-    if (!supportsAutumn(p)) q.leaf = mix(q.leaf, hex, amount)
+    if (id === 1527) {
+      q.leaf = mix(q.leaf, '#ffce29', amount)
+      q.autumnColour = '#ffce29'
+    } else if (!supportsAutumn(p)) q.leaf = mix(q.leaf, hex, amount)
   }
   if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1525)) {
     const c = calendar[id]

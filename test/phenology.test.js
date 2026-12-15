@@ -7,6 +7,14 @@ import { michiganRows } from '../src/plants/michigan.js'
 
 test('dated shoots, crowns and overwintered fruit follow their own clocks', () => {
   const at = (species, day) => seasonalRecipe(rules({ species, phenology: { day } }))
+  const shoot = at('Common Milkweed', 121)
+  assert.ok(!shoot.season.resting && shoot.height > .1 && shoot.height < .25)
+  const gold = at('American Witch-hazel', 293)
+  assert.equal(gold.leaf, '#ffce29')
+  assert.ok(gold.season.leafFrac > .5)
+  const bloom = at('American Witch-hazel', 310).season
+  assert.equal(bloom.leafFrac, 0)
+  assert.equal(bloom.flowerOpen, 1)
   assert.ok(Math.abs(at('Common Milkweed', 152).height - .5) < .06)
   assert.equal(at('Lance-leaved Coreopsis', 121).season.rosette, true)
   assert.equal(at('Lance-leaved Coreopsis', 227).leaf, at('Lance-leaved Coreopsis', 191).leaf)
