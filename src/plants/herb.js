@@ -60,8 +60,8 @@ export function herb(p, s, batch, rng) {
   if (dock) s = { ...s, stems: 2, branches: 3, radius: .041, girth: .006, reach: .34 }
   if (season && p.species === 'Spotted Joe Pye Weed') s = { ...s, stems: 5, radius: s.radius * 1.58 }
   if (mint) s = { ...s, stems: 10, girth: .0026, width: .011, radius: .019, branches: 5 }
-  if (butterfly) s = { ...s, stems: 6, branches: 3, reach: .119, nodes: 31, radius: .036, florets: 24,
-    width: .033, length: .107, habit: { ...s.habit, variation: .11, root: .45 } }
+  if (butterfly) s = { ...s, stems: 6, branches: 2, reach: .137, nodes: 27, radius: .029, florets: 20,
+    width: .019, length: .104, habit: { ...s.habit, variation: .23, root: .16, splay: .68 } }
   const culver = season && p.species === "Culver's Root"
   if (culver) s = { ...s, stems: 3, radius: .008, length: .14, width: .031, spike: .24 }
   if (season && s.head === 'onion') s = { ...s, length: s.length * .72 }
@@ -118,6 +118,7 @@ export function herb(p, s, batch, rng) {
     if (p.species === 'Spotted Joe Pye Weed' && season.flowerOpen) tips.set('#c27da8')
     if (season.flowerOpen && s.head === 'daisy') core.copy(dock ? tips : new Color('#a8a58c'))
     if (butterfly && season.flowerOpen) tips.lerp(core, .34)
+    if (s.head === 'onion' && season.flowerOpen) tips.lerp(new Color('#fff4ea'), .68)
     if (season.flowerOpen && p.species === 'Gray-headed Coneflower') core.lerp(leaf, .32).lerp(new Color(s.core), season.seedFrac)
     if (dock) tips.set(spent ? '#45372b' : '#ffce16')
     if (season.meadow === 'composite') {
@@ -1108,8 +1109,8 @@ export function herb(p, s, batch, rng) {
         const neck = off(hub, axis, season ? .032 + .008 * rng() : .035 + .017 * rng())
         twig(hub, neck, .0006)
         const rim = off(neck, up, season ? -.005 : -.01)
-        tube(neck, rim, .002, .005, tips, 7)
-        flower(rim, up.clone().negate(), .006, 6)
+        tube(neck, rim, .002, season ? .004 : .005, tips, 7)
+        flower(rim, up.clone().negate(), season ? .005 : .006, 6)
       }
       return true
     }
@@ -1510,10 +1511,10 @@ export function herb(p, s, batch, rng) {
       if (!showing || i % 10) continue
       twig(base, end, .0012)
       for (let j = 0; j < 40; j++) {
-        const t = j / 40, dir = ray(j * turn), width = .0016 + .0032 * Math.sin(Math.PI * t)
+        const t = j / 40, dir = ray(j * turn), width = .0013 + .001 * Math.sin(Math.PI * t)
         const q = base.clone().lerp(end, .827 + .173 * t)
-        const glume = tips.clone().lerp(glaucous, spent ? .13 : .43)
-        bead(off(q, dir, width), up, width * .73, .007, shade(glume, .79 + .39 * rng()), 5, 3)
+        const glume = tips.clone().lerp(glaucous, spent ? .13 : .24)
+        bead(off(q, dir, width * .64), up, width * .88, .006, shade(glume, .94 + .18 * rng()), 5, 3)
       }
       continue
     }

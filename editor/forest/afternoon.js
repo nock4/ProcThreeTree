@@ -90,7 +90,7 @@ function lens(autumn, winter) {
     depthTexture: new T.DepthTexture(1, 1) })
   const size = new T.Vector2(), camera = new T.OrthographicCamera()
   const uniforms = { image: { value: target.texture }, depthMap: { value: target.depthTexture },
-    balance: { value: new T.Vector3(1 + .045 * autumn - .06 * winter, 1, .98 - .08 * autumn + .08 * winter) },
+    balance: { value: new T.Vector3(1 + .045 * autumn - .025 * winter, 1, .98 - .08 * autumn + .04 * winter) },
     size: { value: size }, clip: { value: new T.Vector2() }, focus: { value: 0 }, debugAO: { value: false } }
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
     uniforms, depthTest: false, depthWrite: false,

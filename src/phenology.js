@@ -237,7 +237,9 @@ export function seasonalRecipe(p) {
       }
       if (id === 1497 && s.resting) q.leaf = '#574539'
       if (id === 1453 && !s.resting) {
-        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 262, 282)), hex, ramp(s.day, 267, 291))
+        const gene = (Math.imul(p.seed, 2654435761) >>> 0) / 4294967296
+        const wax = mix(p.leaf, '#94a599', .26 + .34 * gene)
+        q.leaf = mix(mix(wax, '#943f54', ramp(s.day, 262, 282)), hex, ramp(s.day, 267, 291))
       }
       if (id === 1454) {
         const gene = (Math.imul(p.seed, 2654435761) >>> 0) / 4294967296

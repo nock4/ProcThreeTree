@@ -208,7 +208,8 @@ function backyardWeather(floor, forest, day) {
         '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float facing = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.76,.84,.94),
-          dusting * smoothstep(.15,.86,facing) ${mottled ? `* (.65 + .35 * sin(vMapUv.x * 33. + sin(vMapUv.y * 24.)) * cos(vMapUv.y * 15.))` : ''});`)
+          dusting * smoothstep(.15,.86,facing) ${mottled ? `* (.65 + .15 * sin(vMapUv.x * 23. + 2. * sin(vMapUv.y * 7.))
+            * cos(vMapUv.y * 13. + sin(vMapUv.x * 8.)) + .12 * sin(dot(vMapUv, vec2(4.7, 5.2))))` : ''});`)
     }
   }
   floor.traverse(mesh => coat(mesh, mesh === floor || !mesh.name ? .95 :
