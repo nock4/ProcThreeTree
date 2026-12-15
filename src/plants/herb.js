@@ -25,6 +25,23 @@ export function herb(p, s, batch, rng) {
   )
   if (p.leafImages && p.species === 'Wild Geranium') tips.set('#b69ce3')
   const twig = (a, b, r, c = leaf) => tube(a, b, r, r * 0.74, c, 4)
+  // Only the three Michigan Liatris recipes supply a floret spread.
+  // Fan individual corollas out from inside the involucre. Their tapered
+  // styles extend past the rim; there is no shared cap seen from above.
+  function tuft(hub, angle, count) {
+    const radius = s.floretRadius
+    for (let i = 0; i < count; i++) {
+      const d = ray(angle + i * turn + .35 * rng())
+      const r = Math.sqrt((i + .5) / count)
+      const root = off(hub, d, .22 * radius * r)
+      const mouth = off(root, d, .62 * radius * r)
+        .addScaledVector(up, radius * (.85 - .52 * r * r + .26 * rng()))
+      const tip = off(mouth, d, radius * (.12 + .36 * rng()) * r)
+        .addScaledVector(up, radius * (.24 + .55 * rng()))
+      tube(root, mouth, .13 * radius, .075 * radius, shade(tips, .68 + .54 * rng()), 3)
+      tube(mouth, tip, .037 * radius, .009 * radius, shade(tips, 1.2 + .6 * rng()), 3)
+    }
+  }
   let focus,
     best = -Infinity
   if (s.tuft === 'mound') {
@@ -848,7 +865,10 @@ export function herb(p, s, batch, rng) {
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
         bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#73447d') : shade(leaf, .74))
-        if (s.floretRadius) bead(off(hub, up, .009), up, s.floretRadius, .006, tips, 9, 4)
+        if (s.floretRadius) {
+          tuft(off(hub, up, .006), a + k * turn, 48)
+          continue
+        }
         for (let j = 0; j < 38; j++) {
           const d = ray(j * turn), neck = off(hub, d, .007).addScaledVector(up, cone ? -.009 + j * .00024 : .006)
           blade(neck, up, d, .006 + .005 * rng(), .0027, cone ? .005 : .014 * rng(), .002, shade(tips, .74 + .56 * rng()))
@@ -980,9 +1000,13 @@ export function herb(p, s, batch, rng) {
         const base = point(1 - s.spike * j / heads), dir = ray(a + j * turn)
         const q = off(base, dir, button ? .009 : .037)
         if (button) {
-          // Sessile heads: a dark involucre under a rounded cushion of florets.
+          // Sessile heads with a dark involucre.
           bead(q, up, .009, .008, shade(leaf, .74))
           const cap = off(q, up, .006)
+          if (s.floretRadius) {
+            tuft(cap, a + j * turn, 48)
+            continue
+          }
           bead(cap, up, s.floretRadius ?? .012, .010, tips, 12, 7)
           for (let k = 0; k < 28; k++) {
             const v = ray(k * turn), r = (s.floretRadius ?? .011) * Math.sqrt(rng())
@@ -1027,6 +1051,10 @@ export function herb(p, s, batch, rng) {
         }
         if (lip) blade(base, up, dir, w * 1.41, w * 0.32, -0.008, 0.003, leaf, { serration: 0.12 })
         if (brush) {
+          if (s.floretRadius) {
+            tuft(q, a + k * turn, 22)
+            continue
+          }
           // A cushion of open florets below the styles keeps the spike legible end-on.
           bead(q, up, s.floretRadius ?? w * 0.32, w * 0.34, tips, 5, 3)
           for (let j = 0; j < 24; j++)
