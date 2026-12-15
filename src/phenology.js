@@ -12,6 +12,16 @@ export function wholeDay(day) {
   return Math.round(day)
 }
 
+// Keep the maintenance date synchronous across biological timing cohorts.
+export function dateOptions({ day, cutback, siteDay }) {
+  const date = { day: wholeDay(day) }
+  if (cutback != null && cutback !== false) {
+    date.cutback = cutback === true ? 79 : wholeDay(cutback)
+    if (siteDay != null) date.siteDay = wholeDay(siteDay)
+  }
+  return date
+}
+
 export function phenology(id, day, seed) {
   const c = calendar[id]
   if (!c || day == null) return
@@ -27,7 +37,7 @@ export function phenology(id, day, seed) {
   const fall = ramp(d, c.fall_colour_start, c.fall_colour_peak)
   const bud = c.bud_start != null && d >= c.bud_start && d < c.bloom_start
   const flowering = c.bloom_start != null && d >= c.bloom_start && d <= c.bloom_end
-  const flowerOpen = flowering ? Math.min(ramp(d, c.bloom_start - 2, c.bloom_peak),
+  const flowerOpen = id === 1446 && flowering ? Math.min(ramp(d, 189, 198), 1 - ramp(d, 226, 234)) : flowering ? Math.min(ramp(d, c.bloom_start - 2, c.bloom_peak),
     1 - ramp(d, c.bloom_peak, c.bloom_end + 2)) : 0
   // Independent crop clock: Jan/Feb are the tail of last year's display.
   // Witch hazel ripens last year's capsules before this year's flowers.
@@ -66,20 +76,37 @@ export function seasonalRecipe(p) {
     if (s.resting && !s.flowerOpen && !s.seedFrac) q.habit = 'winter'
     q.density *= Math.max(s.leafFrac, s.flowerOpen, s.seedFrac)
     if (p.species === 'Serviceberry') {
-      q.tips = s.seedFrac ? mix('#d03738', '#622547', ramp(s.day, 153, 180)) : s.flower
+      q.tips = s.seedFrac ? mix(mix('#97ad49', '#c94238', ramp(s.day, 148, 159)), '#3c203f', ramp(s.day, 159, 176)) : s.flower
       q.leaf = '#467537'
       q.autumnColour = '#dc5524'
       q.leafSize *= .55 + .95 * s.leafFrac
     }
   } else {
     q.leaf = s.resting ? s.dry : mix(p.leaf, hex, amount)
-    // The calendar measures shoots, not the old crown. In a maintained bed
-    // cut last year's grass down shortly before the warm-season flush.
     if (s.winter.startsWith('standing')) {
-      const grass = p.species === 'Prairie Dropseed' || p.species === 'Little Bluestem (Michigan)'
-      if (grass && s.stage === 'dormant') q.height *= 1 - .76 * ramp(s.day, 85, 112)
-      if (!s.resting) q.height = p.height * (grass ? .2 + .8 * s.heightFrac : Math.max(.12, s.heightFrac))
-      if (p.species === 'Little Bluestem (Michigan)' && !s.resting) q.leaf = mix('#50887e', hex, amount)
+      const id = ids.get(p.species)
+      const grass = calendar[id].guild === 'grasses/sedges'
+      const { cutback, siteDay = s.day } = p.phenology
+      const cut = cutback && siteDay >= cutback && siteDay < 190
+      if (s.day < 160) {
+        s.thatch = cut ? 0 : 1 - ramp(s.day, 83, 154)
+        s.stubble = cut ? 1 - ramp(s.day, 134, 160) : 0
+        if (s.resting) {
+          s.seedFrac = cut ? 0 : s.seedFrac
+          q.height = cut ? .08 : p.height * (.28 + .58 * s.thatch)
+        }
+      }
+      if (!s.resting) q.height = p.height * (grass ? .23 + .77 * s.heightFrac : Math.max(.12, s.heightFrac))
+      if (id === 1470 && s.day >= 139 && s.day <= 165) q.height *= .83
+      if (id === 1453 && !s.resting) {
+        q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 251, 273)), hex, ramp(s.day, 267, 291))
+      }
+      if (id === 1454) {
+        const gene = (Math.imul(p.seed, 2654435761) >>> 0) / 4294967296
+        q.height *= .82 + .36 * gene
+        s.panicleStep = Math.round(32 + 31 * gene)
+        if (!s.resting) q.leaf = mix(p.leaf, mix('#be7036', '#e9bb54', gene), amount)
+      }
       if (!grass && amount && !s.resting) q.leaf = mix(q.leaf, s.dry, .68 * ramp(s.day, 282, 295))
     }
     q.tips = s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : s.flowerOpen ? p.tips : q.leaf

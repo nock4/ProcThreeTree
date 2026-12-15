@@ -17,6 +17,19 @@ test('inclusive flowering and independent leaf and seed clocks', () => {
   assert.equal(seasonWeather(290).snow, 0)
   assert.ok(seasonWeather(290).frost > 0 && seasonWeather(15).snow > 0)
 })
+test('cutback is synchronous, optional and independent of cohort growth', () => {
+  const species = 'Prairie Dropseed'
+  const plan = planForest({}, { species: [species], count: 12, variants: 1, phenology: {day: 79, cutback: true} })
+  const top = input => grow(input).foliage.attributes.position.array.reduce((y, v, i) => i % 3 === 1 ? Math.max(y, v) : y, 0)
+  for (const i of plan.instances) {
+    const model = plan.models[i.model]
+    assert.equal(model.phenology.cutback, 79)
+    assert.ok(top(model) >= .05 && top(model) <= .105)
+  }
+  assert.ok(top({species, phenology: {day: 79}}) > .2)
+  assert.ok(top({species, phenology: {day: 79, cutback: 80}}) > .2)
+  assert.throws(() => rules({species, phenology: {day: 79, cutback: 366}}), RangeError)
+})
 test('calendar nulls and deterministic jitter', () => {
   for (const [id, row] of Object.entries(data)) {
     for (let day=1; day<=365; day++) {

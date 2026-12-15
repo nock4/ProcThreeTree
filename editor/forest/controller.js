@@ -196,6 +196,7 @@ export function forestController({
         if (
           previous &&
           previous.config.phenology?.day === plan.config.phenology?.day &&
+          previous.config.phenology?.cutback === plan.config.phenology?.cutback &&
           previous.site.phase === plan.site.phase &&
           previous.site.rockOnly === plan.site.rockOnly &&
           groundCoverOnly(previous) === groundCoverOnly(plan) &&

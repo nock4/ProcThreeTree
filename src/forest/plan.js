@@ -1,7 +1,7 @@
 import { plantBed } from './bed.js'
 import { footprints } from '../nature/footprints.js'
 import { epiphyteSettings } from '../epiphyte-settings.js'
-import { phenology, phenologyId, wholeDay } from '../phenology.js'
+import { phenology, phenologyId, dateOptions } from '../phenology.js'
 import { growthSettings } from '../growth-settings.js'
 import { cardLayouts, michiganPresets } from '../plants/catalog.js'
 import { findSpecies, findAssets, assetVariants, variantRecipe, assetCatalog } from '../catalog.js'
@@ -81,7 +81,7 @@ export function forestSettings(input) {
   }
   if (input.epiphytes != null && input.epiphytes !== false)
     config.epiphytes = epiphyteSettings(input.epiphytes)
-  if (input.phenology) config.phenology = { day: wholeDay(input.phenology.day) }
+  if (input.phenology) config.phenology = dateOptions(input.phenology)
   if (input.growth != null && input.growth !== false) config.growth = growthSettings(input.growth)
   if (input.nearDetail != null && input.nearDetail !== false) {
     const near = input.nearDetail === true ? {} : input.nearDetail
@@ -441,7 +441,7 @@ export function planForest(query = {}, options = {}) {
       if (!cohorts.has(key)) {
         const { day } = phenology(id, config.phenology.day, [0, undefined, 12][cohort])
         cohorts.set(key, models.length)
-        models.push({ ...model, phenology: { day } })
+        models.push({ ...model, phenology: { ...config.phenology, day, ...(config.phenology.cutback ? { siteDay: config.phenology.day } : {}) } })
       }
       plant.model = cohorts.get(key)
     }

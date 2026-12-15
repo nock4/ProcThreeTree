@@ -11,6 +11,24 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
   const season = p.season
+  // Draw the old crown in metres, independent of the new shoot scale and RNG.
+  if (season?.stubble || (season?.thatch && !season.resting)) {
+    const old = surfaces(batch, { ...p, height: 1 })
+    const dry = new Color(season.dry)
+    const cut = season.stubble > 0
+    const left = cut ? season.stubble : season.thatch
+    const count = Math.ceil((s.tuft ? 320 : 14) * left)
+    for (let i = 0; i < count; i++) {
+      const d = ray(i * turn + p.seed)
+      const f = Math.sqrt((i * .618 % 1))
+      const base = d.clone().multiplyScalar(f * (s.tuft ? .115 : .046))
+      const rise = cut ? .098 - .04 * f : s.height * left * (.8 - .5 * f)
+      const tip = off(base, d, cut ? .024 : s.height * (.1 + .32 * f)).addScaledVector(up, rise)
+      if (s.tuft) old.blade(base, up, d, base.distanceTo(tip) * (cut ? .16 : .72), .0024, rise, cut ? 0 : rise * .44, dry, { rows: 5, cols: 1 })
+      else old.tube(base, tip, .003, .002, dry, 4)
+    }
+    if (cut && season.resting) return { count }
+  }
   const showing = !season || season.stage === 'bud' || season.flowerOpen || season.seedFrac
   const spent = season && !season.flowerOpen && season.seedFrac > 0
   const { tube, blade, bead, compassLeaf, fanLeaf } = surfaces(batch, { ...p, height: p.height / s.height })
@@ -978,7 +996,7 @@ export function herb(p, s, batch, rng) {
         s.arrangement === 'basal',
       )
     if (!side && s.shape === 'lobed') foliage(t => point(0.38 + t * 0.22), 2, a, 0.58)
-    if (!side && s.basal && (!s.spike || habit)) foliage(point, s.basal, a, s.basalScale ?? 1.7, true)
+    if (!side && s.basal && (!s.spike || habit)) foliage(point, s.basal, a, season && p.species === 'Rattlesnake Master' && season.day < 180 ? 2.55 : s.basalScale ?? 1.7, true)
     if (!showing && !(season.resting && s.branches)) return
     if (habit && s.spike && !focus) {
       const center = point(1 - s.spike * .36).multiplyScalar(p.height / H)
@@ -1064,6 +1082,10 @@ export function herb(p, s, batch, rng) {
         if (t > 0.38 && q.y + q.z * 0.65 > best) {
           best = q.y + q.z * 0.65
           focus = [...q.clone().multiplyScalar(p.height / H), (0.07 * p.height) / H, 0.35, 0.5, 0.79]
+        }
+        if (brush && spent && season.resting) {
+          if (k % 3 === 0) bead(base, up, w * .47, w * .62, tips, 5, 3)
+          continue
         }
         if (brush && season?.stage === 'fading' && t > season.flowerOpen) {
           tube(base, q, w * .29, w * .36, leaf, 5)
@@ -1177,8 +1199,8 @@ export function herb(p, s, batch, rng) {
       end.addScaledVector(ray(a + 1.57), .11 * (rng() - .5))
     }
     if (!s.tuft) {
-      if (season && !showing && !season.resting && p.species === 'Gray-headed Coneflower') {
-        foliage(() => base, 8, a, 2.2, true)
+      if (season && !showing && !season.resting && p.species === 'Gray-headed Coneflower' && season.day < 139) {
+        foliage(() => base, 9, a, 3.4, true)
         continue
       }
       if (!woodland(base, end, a, i)) shoot(base, end, a, false)
@@ -1225,10 +1247,14 @@ export function herb(p, s, batch, rng) {
         shade(i % 17 ? leaf : tips, 0.72 + 0.6 * rng()),
         { rows: 8, cols: 1, shape: 0.26, flare: -0.76 },
       )
-      if (showing && i % 26 === 0) {
+      if (showing && i % (spent ? 12 : 26) === 0) {
         twig(base, end, 0.0013)
         for (let j = 0; j < 6; j++) {
           const q = base.clone().lerp(end, 0.79 + j * 0.038)
+          if (spent && p.species === 'Little Bluestem (Michigan)' && (season.day >= 274 || season.day <= 31)) {
+            for (let k = 0; k < 7; k++)
+              blade(q, up, ray(a + k * turn), .019, .0035, .026 + .004 * k, 0, new Color('#faf6ed'), {rows: 3, cols: 1})
+          }
           blade(q, up, ray(a + j * turn), 0.017, 0.0024, 0.041, 0, tips, { rows: 4, cols: 1 })
         }
       }
@@ -1261,7 +1287,7 @@ export function herb(p, s, batch, rng) {
       { rows: 11, cols: 1, shape: 0.36, flare: -1.2, torsion: rng() * 2 },
     )
     if (s.tuft === 'fountain') {
-      if (!showing || i % 47) continue
+      if (!showing || i % (season?.panicleStep ?? 47)) continue
       // Carry each open panicle along its own bending culm.
       const rise = H * (.66 + .34 * rng()), reach = spread * (.24 + .36 * rng())
       const culm = t => off(base, d, reach * t * t).addScaledVector(up, rise * t * (1.28 - .28 * t))
