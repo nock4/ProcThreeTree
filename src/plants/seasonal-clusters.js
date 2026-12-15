@@ -17,13 +17,15 @@ export function seasonalClusters(batch, p, tips) {
     const bloom = s.flowerOpen && (!s.seedFrac || i % 4 !== 0)
     const colour = new Color(bloom ? (id === 1532 ? '#eeeae0' : s.flower) : s.fruit)
     const size = scale * (.8 + .2 * Math.cos(i))
+    const ripe = id === 1530 && s.day >= 244 && s.day <= 304
     const rise = spike ? 1.45 : bloom ? .83 : -.65
     const tip = base.clone().addScaledVector(up, rise * size)
     tube(base, tip, size * .035, size * .02, twig, 4)
     if (id === 1527 && bloom) {
+      colour.set('#ffe126')
       for (let j = 0; j < 8; j++) {
         const a = i + j * 2.4
-        blade(tip, up, new Vector3(Math.sin(a), 0, Math.cos(a)), size * .39, size * .04,
+        blade(tip, up, new Vector3(Math.sin(a), 0, Math.cos(a)), size * .64, size * .072,
           size * Math.sin(j) * .35, .16 * size, colour, { torsion: 1.7, cols: 2 })
       }
       continue
@@ -36,14 +38,14 @@ export function seasonalClusters(batch, p, tips) {
       }
       continue
     }
-    const count = spike ? 25 : id === 1458 ? 13 : 6
+    const count = spike ? 25 : id === 1458 || ripe ? 13 : 6
     for (let j = 0; j < count; j++) {
       const a = i + j * 2.4, t = j / count
       const reach = size * (spike ? .23 * (1 - t) : .4 * Math.sqrt(t))
       const foot = spike ? base.clone().lerp(tip, t) : tip
       const q = foot.clone().add(new Vector3(Math.cos(a) * reach, size * .14 * (1 - t), Math.sin(a) * reach))
       tube(foot, q, size * .016, size * .009, twig, 3)
-      const r = size * (spike ? .17 - .074 * t : bloom ? .145 : .126)
+      const r = size * (spike ? .17 - .074 * t : bloom ? .145 : ripe ? .19 : .126)
       bead(q, up, r, r * (id === 1531 && bloom ? 3 : 1.1), colour, 5, 3)
     }
   }

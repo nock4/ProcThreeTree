@@ -79,10 +79,14 @@ const meadow = {
 function meadowRecipe(p, q, id, habit) {
   const s = q.season, c = calendar[id]
   s.meadow = habit
-  if (id === 1473) s.snow = 0
+  if (id === 1473) {
+    s.snow = 0
+    // Keep the crown at ground level until flowering shoots bolt.
+    if (!s.resting && s.day < c.bud_start) s.rosette = true
+  }
   if (id === 1441 && !s.resting) q.height = .5 * ramp(s.day, 124, 152) + (p.height - .5) * ramp(s.day, 152, 177)
   if (id === 1504 || id === 1473 || id === 1496) {
-    const dry = id === 1504 ? 184 : id === 1473 ? 205 : 276
+    const dry = id === 1504 ? 184 : id === 1473 ? 250 : 276
     q.leaf = mix(q.leaf, id === 1496 ? '#432e21' : '#90643e', ramp(s.day, dry, dry + 16))
   }
   if (habit === 'tussock' && id !== 1506) q.prairieMesh = true
@@ -260,7 +264,8 @@ export function seasonalRecipe(p) {
     const c = calendar[id]
     s.woodyId = id
     if (id === 1532) s.leafFrac *= ramp(s.day, 104, 138)
-    if (id === 1462 && s.day < 115) s.seedFrac = 1
+    if ((id === 1462 && s.day <= 151) || (id === 1529 && s.day <= 95)) s.seedFrac = 1
+    if (id === 1527 && s.flowerOpen) s.leafFrac *= 1 - ramp(s.day, 283, 302)
     if (id === 1459 || id === 1531) s.leafFrac *= ramp(s.day, 106, 141)
     s.fruit = mix('#8eab44', fruits[id], s.day < c.seed_start ? 1 : ramp(s.day, c.seed_start, c.seed_start + 34))
     q.density = p.density * s.leafFrac
@@ -271,11 +276,17 @@ export function seasonalRecipe(p) {
   if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1525)) {
     const c = calendar[id]
     s.woodland = true
+    if (id === 1483 && (s.day > c.bloom_end || s.day < c.bud_start)) {
+      s.runnersOnly = true
+      s.seedFrac = 0
+      q.height = p.height
+      q.leaf = mix(p.leaf, '#714139', s.resting ? .42 : .12)
+    }
     if (s.winter.startsWith('standing') && !s.stubble && (s.resting || s.day > c.bloom_end)) s.seedFrac = 1
     if (id === 1491 && s.day > 248) q.leaf = mix(q.leaf, c.fall_colour_hex, amount)
     if (id === 1487 && !s.resting) q.height *= 1.18
     if (s.resting && s.winter === 'collapses') s.seedFrac = 0
-    if (s.winter === 'semi-evergreen' && !s.flowerOpen && !s.seedFrac) {
+    if (!s.runnersOnly && s.winter === 'semi-evergreen' && !s.flowerOpen && !s.seedFrac) {
       q.height *= .55 + .37 * s.leafFrac
       if (s.resting) q.leaf = mix(p.leaf, '#773d37', .64)
     }

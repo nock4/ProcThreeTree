@@ -1,8 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { assetCatalog } from '../src/index.js'
+import { assetCatalog, rules } from '../src/index.js'
+import { seasonalRecipe } from '../src/phenology.js'
 import { michiganRows } from '../src/plants/michigan.js'
+
+test('dated shoots, crowns and overwintered fruit follow their own clocks', () => {
+  const at = (species, day) => seasonalRecipe(rules({ species, phenology: { day } }))
+  assert.ok(Math.abs(at('Common Milkweed', 152).height - .5) < .06)
+  assert.equal(at('Lance-leaved Coreopsis', 121).season.rosette, true)
+  assert.equal(at('Lance-leaved Coreopsis', 227).leaf, at('Lance-leaved Coreopsis', 191).leaf)
+  assert.ok(at('Wild Blue Phlox', 141).season.flowerOpen)
+  for (const day of [191, 293, 15]) assert.ok(at('Wild Blue Phlox', day).season.runnersOnly)
+  assert.ok(at('Staghorn Sumac', 151).season.seedFrac)
+  assert.ok(at('American Cranberrybush', 84).season.seedFrac)
+})
 
 const calendar = JSON.parse(readFileSync(new URL('../docs/phenology/michigan-phenology.json', import.meta.url)))
 const ids = [188, 299, 307, ...michiganRows.map((_, i) => i + 1441)]
