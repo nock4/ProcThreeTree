@@ -3,14 +3,10 @@
   "palette": [
     1509,
     1455,
-    1446,
-    1449,
-    1451,
     1511,
+    1449,
     1503,
-    1494,
-    1510,
-    1476
+    1508
   ],
   "layersPct": {
     "matrix": 35,
@@ -18,8 +14,6 @@
     "emergent": 15
   },
   "plantsPerM2": 7,
-  "blockPlants": 2,
-  "repeatBlocks": 3,
   "edge": "mown reveal",
   "lowBandM": 0.65,
   "lowMaxM": 0.61,
@@ -34,13 +28,28 @@
   ],
   "saltCurb": false,
   "roofFraction": 0.25,
-  "depthM": 0.1,
+  "depthM": 0.15,
   "bottomFraction": 0.52,
-  "rimFraction": 0.82,
+  "rimFraction": 0.76,
   "zoneMoisture": {
     "bottom": "wet",
     "slope": "moist",
     "rim": "medium"
   },
-  "source": "https://canr.msu.edu/tollgate/uploads/raingarden%20web%20attachment2022.pdf"
+  "source": "https://canr.msu.edu/tollgate/uploads/raingarden%20web%20attachment2022.pdf",
+  "bands": {
+    "bottom": [
+      1509,
+      1455
+    ],
+    "slope": [
+      1455,
+      1511,
+      1449
+    ],
+    "rim": [
+      1503,
+      1508
+    ]
+  }
 }

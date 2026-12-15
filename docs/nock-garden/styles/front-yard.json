@@ -21,8 +21,6 @@
     "emergent": 10
   },
   "plantsPerM2": 8,
-  "blockPlants": 3,
-  "repeatBlocks": 3,
   "edge": "mown reveal",
   "lowBandM": 0.65,
   "lowMaxM": 0.61,
@@ -35,5 +33,26 @@
     "light",
     "moisture"
   ],
-  "saltCurb": true
+  "saltCurb": true,
+  "bands": {
+    "salt": [
+      1482,
+      1494
+    ],
+    "edge": [
+      1503,
+      1510,
+      1503,
+      1476,
+      1503
+    ],
+    "field": [
+      1457,
+      1508,
+      1457,
+      1449,
+      1456,
+      1508
+    ]
+  }
 }

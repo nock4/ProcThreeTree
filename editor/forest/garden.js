@@ -35,9 +35,9 @@ export function gardenFloor({garden:g,phenology},surface,rng) {
       const lip=new T.LatheGeometry([.78,.88,.94,1].map((f,i)=>new T.Vector2(f*b.radius,[0,.095,.085,0][i])),36,sign>0?.24:-1.66,1.42)
       add('Berm',lip,winter?'#d9d8d1':'#786142',b.x,.014,b.z)
     }
-    for(let i=0;i<36;i++) {
-      const t=i/36, f=1-t*(1-b.bottom)
-      add('Splash apron',new T.DodecahedronGeometry(.07+rng()*.05),'#ada393',b.x+(rng()-.5)*.42,.048-b.depth*Math.max(0,(b.rim-f)/(b.rim-b.bottom)),b.z-f*b.radius).scale.y=.55
+    for(let i=0;i<64;i++) {
+      const t=i/64, f=1-t*.94
+      add('Splash apron',new T.DodecahedronGeometry(.07+rng()*.05),'#ada393',b.x+(rng()-.5)*.42,.048-b.depth*Math.min(1,Math.max(0,(b.rim-f)/(b.rim-b.bottom))),b.z-f*b.radius).scale.y=.55
     }
     for(const [x,z] of [b.inlet,b.overflow]) for(let i=0;i<32;i++) {
       const stone=add('Fieldstone',new T.DodecahedronGeometry(.07+rng()*.07),i%2?'#97897b':'#b0a48c',x+rng()*.6-.3,.05,z+rng()*.47-.235)
@@ -45,8 +45,8 @@ export function gardenFloor({garden:g,phenology},surface,rng) {
     }
     const [x,z]=b.feed
     box('Leader','#e2d8bd',x,1.5,z+.09,.11,3,.13)
-    const run=box('Extension','#756f60',(x+b.x)/2,.075,(z+b.inlet[1])/2,.14,.12,Math.hypot(b.x-x,b.inlet[1]-z))
-    run.rotation.y=Math.atan2(b.x-x,b.inlet[1]-z)
+    // Buried connection: only the open outlet is visible.
+    add('Daylight',new T.CylinderGeometry(.095,.095,.29,16,1,true),'#3d4141',b.x,.065,b.inlet[1]).rotation.x=Math.PI/2
   }
   slab('Brick bungalow',g.house,'#99533d',3.2)
   const xs=g.house.map(p=>p[0]), zs=g.house.map(p=>p[1]), a=Math.min(...xs), w=Math.max(...xs)-a, back=Math.min(...zs), front=Math.max(...zs)

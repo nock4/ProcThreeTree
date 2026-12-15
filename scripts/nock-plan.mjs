@@ -14,7 +14,7 @@ export function publish(out,input,bed,traits,calendar) {
   save('bed.json',JSON.stringify(bed,null,2)+'\n')
   save('plants.csv',[header,...rows].map(row=>row.map(v=>JSON.stringify(v)).join(',')).join('\n')+'\n')
   save('plants.md',[header,header.map(()=>'---'),...rows].map(row=>row.join(' | ')).join('\n')+'\n\nMichigan native nurseries: Wildtype (Mason), Michigan Wildflower Farm (Portland). Confirm local stock.\n')
-  save('design.md',`# ${g.style} · ${input.county.value} County\n\n${input.description.value}. Concept only; verify dimensions, utilities and permissions. ${placements.length} plugs. Maintain a mown reveal and cut standing stems in spring. `+(b?`${input.downspouts.value[0].roofM2} m² roof × 25% = ${b.area} m² (MSU Tollgate). Level 10 cm basin, stone inlet, spill toward street via lawn. Verify infiltration before construction.`:'Repeat low blocks along the walk and leave taller stems behind them.')+'\n')
+  save('design.md',`# ${g.style} · ${input.county.value} County\n\n${input.description.value}. Concept only; verify dimensions, utilities and permissions. ${placements.length} plugs. Maintain a mown reveal and cut standing stems in spring. `+(b?`${input.downspouts.value[0].roofM2} m² roof × 25% = ${b.area} m² (MSU Tollgate). Clay sizing assumption. Level ${Math.round(b.depth*100)} cm basin, buried lead to stone inlet, spill toward street via lawn. Verify infiltration before construction.`:'Repeat low blocks along the walk and leave taller stems behind them.')+'\n')
   const maxZ=Math.max(...g.lot.map(p=>p[1])), maxX=Math.max(...g.lot.map(p=>p[0]))
   const top=Math.max(0,Math.min(g.doors[0][1],...g.beds.flat().map(p=>p[1]))-2)
   const k=Math.min(850/maxX,1070/(maxZ-top)), X=x=>40+x*k,Y=z=>120+(z-top)*k
@@ -28,11 +28,11 @@ export function publish(out,input,bed,traits,calendar) {
   for(const t of g.trees) dot(X(t.at[0]),Y(t.at[1]),k*t.canopyM,'#8cab76')
   if(b){
     for(const f of [b.rim,b.bottom])dot(X(b.x),Y(b.z),k*f*b.radius,f===b.rim?'#b5ceb3':'#86b8bc')
-    svg+=`<path d="M${X(b.feed[0])} ${Y(b.feed[1])} L${X(b.x)} ${Y(b.inlet[1])}" stroke="#467482" stroke-width="6"/>`
+    svg+=`<path d="M${X(b.feed[0])} ${Y(b.feed[1])} L${X(b.x)} ${Y(b.inlet[1])}" stroke-dasharray="9 7" stroke="#467482" stroke-width="6"/>`
     label(X(b.x)+12,Y(b.inlet[1])-10,'Stone inlet',18);label(X(b.x)-56,Y(b.overflow[1])+26,'↓ Spill to lawn',18)
   }
   const color=i=>`hsl(${i*137%360},52%,56%)`
-  for(const {id,x,z} of placements)dot(X(x),Y(z),k*.136,color(ids.indexOf(id)))
+  for(const {id,x,z} of placements)dot(X(x),Y(z),k*(traits[id].spreadM??traits[id].spacingM)/2,color(ids.indexOf(id)))
   svg+='</g>'
   label(40,70,'NOCK   /   '+g.style.toUpperCase().replaceAll('-',' '),44)
   label(940,145,`${placements.length} plants   /   ${ids.length} natives`,32)

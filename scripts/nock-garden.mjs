@@ -24,6 +24,13 @@ const extent = (poly,i) => [Math.min(...poly.map(p=>p[i])),Math.max(...poly.map(
 const zoneAt = (p,zones) => zones.findLast(z=>inside(p,z.area))?.value
 const round = n => Math.round(n*1000)/1000
 
+const calendar=data('../phenology/michigan-phenology')
+export function checkBloom(points) {
+  const peaks=points.map(({id})=>calendar[id].bloom_peak)
+  const early=peaks.filter(d=>d>=121&&d<=181).length
+  if(early>points.length/2||!peaks.some(d=>d>=213)) throw Error('Revise palette for late bloom')
+  return early
+}
 export function design(input,style=input.style?.value,seed=42) {
   if (!valid(input)) throw Error(JSON.stringify(valid.errors))
   if (!['front-yard','rain-garden','oudolf-backyard'].includes(style) || !Number.isInteger(seed) || seed<0 || seed>999999) throw Error('Invalid style or seed')
@@ -45,12 +52,15 @@ export function design(input,style=input.style?.value,seed=42) {
     basin={x,z,radius,area,feed:feed.at,inlet:[x,z-radius],overflow:[x,z+radius],depth:rule.depthM,bottom:rule.bottomFraction,rim:rule.rimFraction}
     beds=[Array.from({length:96},(_,i)=>[x+radius*Math.cos(i*Math.PI/48),z+radius*Math.sin(i*Math.PI/48)])]
   }
-  const step=1/Math.sqrt(rule.plantsPerM2), phase=Math.floor(rng()*100)
+  // Sample free positions, then grow single-species sweeps along a local axis.
+  // Never carry a sweep over a moisture, access or height boundary.
+  const step=1/Math.sqrt(rule.plantsPerM2)
   for (const poly of beds) {
     const [left,right]=extent(poly,0), [top,end]=extent(poly,1)
-    for(let j=0;j<(end-top)/step;j++) for(let i=0;i<(right-left)/step;i++) {
-      const x=round(left+(i+.42+.16*(j%2)+.12*(rng()-.5))*step)
-      const z=round(top+(j+.5+.12*(rng()-.5))*step), p=[x,z]
+    const sites=[]
+    for(let i=0;i<40*(end-top)*(right-left)/step**2;i++) {
+      const x=round(left+rng()*(right-left)), z=round(top+rng()*(end-top)), p=[x,z]
+      if(sites.some(q=>dist(q.p,p)<step*.85)) continue
       if(!inside(p,poly)||edge(p,poly)<.12||!clear(p,.13)) continue
       const curb=inside(p,s.curb), walk=Math.min(...walks.map(w=>gap(p,w)),extent(lot,1)[1]-z)
       const sight=driveway.some(d=>gap(p,d)<rule.driveSightM)
@@ -59,7 +69,7 @@ export function design(input,style=input.style?.value,seed=42) {
         sight||walk<rule.lowBandM||curb||end-z<rule.lowBandM?rule.lowMaxM:Infinity)
       let zone=null
       if(basin) {
-        if(dist(p,basin.inlet)<.48 || dist(p,basin.overflow)<.35) continue
+        if(Math.abs(x-basin.x)<.31 && (z<basin.z+.12 || z>basin.z+.7*basin.radius)) continue
         const f=dist(p,s.basinCenter)/basin.radius
         zone=f<basin.bottom?'bottom':f<basin.rim?'slope':'rim'
       }
@@ -67,18 +77,35 @@ export function design(input,style=input.style?.value,seed=42) {
       const candidates=rule.palette.filter(id=>{
         const t=traits[id]
         return t.heightM<=limit && t.light.includes(light) && t.moisture.includes(moisture) &&
-          (!zone||t.zones.includes(zone)) && (!curb||!rule.saltCurb||t.salt) &&
-          points.every(q=>Math.hypot(x-q.x,z-q.z)>=.36*(traits[q.id].spacingM+t.spacingM))
+          (!zone||t.zones.includes(zone) && rule.bands[zone].includes(id)) && (!curb||!rule.saltCurb||t.salt)
       })
-      if (!candidates.length) continue
-      const block=Math.floor(i/rule.blockPlants)%rule.repeatBlocks+Math.floor(j/2)*5+phase
-      const {matrix,drift}=rule.layersPct, roll=(block*37)%100
-      const role=roll<matrix?'matrix':roll<matrix+drift?'drift':'emergent'
-      const group=candidates.filter(id=>traits[id].role===role)
-      const pool=group.length?group:candidates
-      points.push({id:pool[block%pool.length],x,z})
+      if(candidates.length) sites.push({p,candidates,band:zone??(curb?'salt':edge(p,poly)<.71?'edge':'field'),moisture})
+    }
+    sites.sort((a,b)=>Number(b.band==='field')-Number(a.band==='field'))
+    let n=0
+    while(sites.length) {
+      const {p,band,moisture,candidates}=sites.shift()
+      const order=rule.bands?.[band]??rule.palette
+      const angle=basin?Math.atan2(p[1]-basin.z,p[0]-basin.x)+Math.PI/2:rng()*Math.PI
+      const cost=([x,z])=>dist([x,z],p)+Math.abs((x-p[0])*Math.sin(angle)-(z-p[1])*Math.cos(angle))
+      const near=sites.filter(q=>q.band===band&&q.moisture===moisture&&dist(q.p,p)<step*5).sort((a,b)=>cost(a.p)-cost(b.p))
+      const fits=(a,id)=>points.every(q=>dist(a,[q.x,q.z])>=.36*(traits[q.id].spacingM+traits[id].spacingM))
+      const sequence=order.slice(n%order.length).concat(order.slice(0,n%order.length))
+      for(const id of new Set([...sequence,...candidates])) {
+        if(!candidates.includes(id)||!fits(p,id)) continue
+        const sweep=[p], target=5+Math.floor(rng()*7)
+        for(const q of near) {
+          if(sweep.length>=target) break
+          if(q.candidates.includes(id)&&fits(q.p,id)&&sweep.every(a=>dist(a,q.p)>=.72*traits[id].spacingM)&&
+            sweep.some(a=>dist(a,q.p)<Math.max(step*2,traits[id].spacingM*1.6))) sweep.push(q.p)
+        }
+        if(sweep.length<5) continue
+        for(const [x,z] of sweep) points.push({id,x,z})
+        n++;break
+      }
     }
   }
+  checkBloom(points)
   if(!points.length) throw Error('No compatible planting positions')
   const ids=[...new Set(points.map(p=>p.id))].sort((a,b)=>a-b)
   const center=[0,1].map(k=>extent(beds.flat(),k).reduce((a,b)=>(a+b)/2))
