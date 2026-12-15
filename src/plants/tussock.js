@@ -31,7 +31,8 @@ function draw(batch, p, rng) {
     const arch = (0.216 + rng() * 0.289) * age ** 2.04
     const rise = (0.57 + 0.235 * rng()) * (1 - Math.min(1, age ** 2.4 * 1.29)) + 0.051 * rng()
     const straw = age > (lush ? 0.85 : 0.7) + 0.23 * (rng() - 0.5)
-    const c = leaf.clone().lerp(tip, straw ? 0.44 + rng() * 0.56 : rng() * 0.34)
+    const tint = straw ? 0.44 + rng() * 0.56 : rng() * 0.34
+    const c = leaf.clone().lerp(tip, p.season?.meadow && !p.season.resting ? .09 * tint : tint)
     c.multiplyScalar(0.81 + (rng() - 0.5) * p.variation)
     blade(root, up, d, reach, s.size * (0.45 + 0.82 * rng()), rise, arch, c, {
       rows: 8,
@@ -42,6 +43,7 @@ function draw(batch, p, rng) {
       phase: a,
     })
   }
+  if (p.season?.meadow && !(p.season.flowerOpen || p.season.seedFrac)) return count
   const heads = Math.ceil(p.density * (p.variant === 'seeded' ? 23 : lush ? 4 : 11))
   for (let i = 0; i < heads; i++) {
     const a = phase + i * turn

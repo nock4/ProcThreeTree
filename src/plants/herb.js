@@ -13,6 +13,11 @@ export function herb(p, s, batch, rng) {
   const season = p.season
   if (season?.meadow && season.resting && season.winter === 'collapses') {
     const { blade } = surfaces(batch, { ...p, height: 1 })
+    if (s.wetland === 'pad') {
+      // Dormant rhizome below the water plane, no emergent litter.
+      blade(new Vector3(0, -.08, 0), up, ray(rng() * 6.28), .012, .004, .002, 0, new Color('#463626'))
+      return { count: 1 }
+    }
     for (let i = 0; i < 9; i++) blade(new Vector3(), up, ray(i * turn), .045 + .04 * rng(), .009, .024, .018, new Color(season.dry))
     return { count: 9 }
   }
@@ -111,10 +116,13 @@ export function herb(p, s, batch, rng) {
       blade(crown, up, ray(a + .42 * rng()), reach, .003,
         .49 - .59 * layer ** 2 + .12 * (rng() - .5), .12 + .21 * layer,
         shade(leaf, .68 + rng() * .75), {rows: 14, cols: 2, flare: -.6})
-      if (i % 29 === 0) {
+      if (showing && i % (season?.spentSedge ? 87 : 29) === 0) {
         const tip = off(crown, d, .19 * rng()).setY(H - .115 * rng())
         twig(crown, tip, .0016)
-        for (const dy of [0, -.056, -.092]) bead(off(tip, up, dy), up, .0026, .019, shade(tips, .56), 6, 4)
+        for (const dy of [0, -.056, -.092]) {
+          const q = season ? tip.clone().lerp(crown, -dy / (tip.y - crown.y)) : off(tip, up, dy)
+          bead(q, up, season ? .004 : .0026, .019, shade(tips, .56), 6, 4)
+        }
       }
     }
     return { count: number }
@@ -584,6 +592,10 @@ export function herb(p, s, batch, rng) {
             {shape: .08, flare: 1.95, rows: 5, cols: 2})
       }
       const q = point(origin, phase, .025, .012)
+      if (season && !season.flowerOpen) {
+        if (season.stage === 'bud') bead(q, up, .023, .032, leaf)
+        return { count: pads }
+      }
       for (let i = 0; i < 30; i++)
         blade(q, up, ray(i * turn), .074 - .00175 * i, .018, .025 + i * .0017, -.012, tips)
       bead(q, up, .022, .038, core)
@@ -595,13 +607,17 @@ export function herb(p, s, batch, rng) {
         else {
           const q = point(origin, a, .12 + .11 * rng(), rise * .77)
           twig(origin, q, .004)
-          blade(q, up, ray(a), .095, .069, .19, .015, leaf, {flare: -1.35})
-          for (const sign of [-1, 1]) blade(q, up, ray(a + sign * 1.36), .074, .033, -.094, .006, leaf)
+          blade(q, up, ray(a), .095, .069, .19, .015, leaf, {flare: season ? -.82 : -1.35})
+          for (const sign of [-1, 1]) blade(q, up, ray(a + sign * 1.36), season ? .107 : .074, .033, season ? -.146 : -.094, .006, leaf)
         }
       }
-      for (let j = 0; j < 2; j++) {
+      for (let j = 0; showing && j < 2; j++) {
         const q = point(origin, phase + j * Math.PI, .086, H - .06 - .12 * j)
         twig(origin, q, .005)
+        if (iris && season && !season.flowerOpen) {
+          for (let k = 0; k < 3; k++) bead(point(q, k * 2.094, .008, .011), up, .011, .018, tips)
+          continue
+        }
         for (let k = 0; k < 3; k++) {
           const a = phase + k * 2.094
           if (iris) {
@@ -609,9 +625,11 @@ export function herb(p, s, batch, rng) {
             blade(q, up, ray(a), .039, .007, .002, .016, core)
             blade(q, up, ray(a + 1), .026, .014, .052, .012, tips)
           } else for (let l = 0; l < 4; l++) {
-            const base = off(q, up, -.042 * l), tip = point(base, a + l, .04, .033)
+            const base = season ? q.clone().multiplyScalar(1 - .042 * l / q.y) : off(q, up, -.042 * l)
+            const tip = point(base, a + l, .04, .033)
             twig(base, tip, .0015)
-            flower(tip, point(up, a + l, 1, 0).normalize(), .017, 3)
+            if (season && !season.flowerOpen) bead(tip, up, .011, .011, tips)
+            else flower(tip, point(up, a + l, 1, 0).normalize(), season ? .022 : .017, 3)
           }
         }
       }

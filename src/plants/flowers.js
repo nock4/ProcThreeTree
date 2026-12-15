@@ -515,6 +515,7 @@ function drawFlowers(p, batch, rng) {
   const wild = wildflowerProfile(p.species)
   const s = cover[p.species],
     form = s.form
+  if (p.season?.meadow && form === 'iris') return herb(p, { ...s, wetland: 'iris' }, batch, rng)
   if (p.season && p.species === 'Wild Bergamot') {
     return herb(p, { ...s, arrangement: 'opposite', nodes: 10, length: .115, width: .036,
       shape: 'lance', head: 'bergamot', radius: .036, girth: .003 }, batch, rng)

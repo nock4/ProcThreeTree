@@ -63,6 +63,8 @@ export function phenology(id, day, seed) {
 
 // The calendar tracks viable seed, not the empty receptacles left standing.
 const meadow = {
+  tussock: [188, 307, 1506],
+  aquatic: [1481, 1537, 1539, 1540],
   spike: [1469, 1502, 1452, 1482, 1484],
   emergent: [1536, 1538, 1474],
   milkweed: [1441, 1443, 1503],
@@ -77,6 +79,12 @@ const meadow = {
 function meadowRecipe(p, q, id, habit) {
   const s = q.season, c = calendar[id]
   s.meadow = habit
+  if (habit === 'tussock' && id !== 1506) q.prairieMesh = true
+  if (habit === 'tussock' && !s.resting) {
+    // New blades grow through last year's crown, especially on raised sedge tussocks.
+    q.height = Math.max(q.height, p.height * (id === 1506 ? .69 : .17))
+  }
+  if (id === 1506) s.spentSedge = s.resting || s.day > c.seed_persist_until
   if (habit === 'plume') {
     s.rosette = !s.flowerOpen && !s.seedFrac && s.stage !== 'bud'
     q.leaf = mix(q.leaf, c.fall_colour_hex, .87 * ramp(s.day, c.fall_colour_start, c.fall_colour_peak))
@@ -105,6 +113,9 @@ function meadowRecipe(p, q, id, habit) {
       q.height *= 1 - .55 * ramp(s.day, c.seed_persist_until, c.senesce)
     }
     if (s.flowerOpen) q.tips = s.flower
+    if (habit === 'aquatic' && s.seedFrac && !s.flowerOpen) {
+      q.tips = mix(q.leaf, s.dry, ramp(s.day, c.seed_start + 28, c.fall_colour_start))
+    }
   }
   // Stable individual stature across dates, independent of the organ RNG.
   if (!s.stubble) q.height *= .91 + .18 * ((Math.imul(p.seed, 2654435761) >>> 0) / 4294967296)
