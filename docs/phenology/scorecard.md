@@ -2,9 +2,11 @@
 
 [Calendar confidence](README.md#how-to-read-the-estimates) describes the timing evidence. The visual verdict describes the seasonal model at planting scale: good means the main changes read clearly, close means a cue is subtle or approximate, weak means a key phase still needs work. These are the latest specimen reviews, not a fresh rating of every planting or a botanical certification. The main gaps are March structure in June Grass, fruit in Pagoda Dogwood, spring display in Golden Ragwort and fertile-frond timing in Sensitive Fern.
 
+AX: Common Milkweed now shows May shoots, broad June leaves, pink upper umbels and splitting pods. The silk is subtle in groups. Foxglove Beardtongue has brighter white tubes and a burgundy winter rosette. American Witch-hazel turns gold before the November flower peak. Dormant labels and soil patches belong to the review sheets only, not the plant models.
+
 Nodding Wild Onion is close rather than good: January 15 shows no above-ground geometry despite its standing-stem calendar entry.
 
-47 good, 52 close, 4 weak (103 total).
+49 good, 50 close, 4 weak (103 total).
 
 ID | Name | Guild | Calendar confidence | Phenology
 --- | --- | --- | --- | ---
@@ -33,7 +35,7 @@ ID | Name | Guild | Calendar confidence | Phenology
 188 | Big Bluestem | grasses/sedges | med | close
 307 | Sideoats Grama | grasses/sedges | med | good
 1506 | Tussock Sedge | grasses/sedges | med | close
-1441 | Common Milkweed | prairie forbs | high | close
+1441 | Common Milkweed | prairie forbs | high | good
 1445 | Stiff Goldenrod | prairie forbs | high | good
 1448 | Golden Alexanders | prairie forbs | med | close
 1449 | Wild Lupine | prairie forbs | med | good
@@ -44,7 +46,7 @@ ID | Name | Guild | Calendar confidence | Phenology
 1471 | Missouri Ironweed | prairie forbs | high | close
 1473 | Lance-leaved Coreopsis | prairie forbs | med | good
 1474 | Ohio Spiderwort | prairie forbs | high | close
-1476 | Foxglove Beardtongue | prairie forbs | med | close
+1476 | Foxglove Beardtongue | prairie forbs | med | good
 1478 | Compass Plant | prairie forbs | med | close
 1479 | Prairie Smoke (Michigan) | prairie forbs | med | good
 1480 | Sweet Black-eyed Susan | prairie forbs | low | close
