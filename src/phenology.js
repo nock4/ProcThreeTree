@@ -63,6 +63,8 @@ export function phenology(id, day, seed) {
 
 // The calendar tracks viable seed, not the empty receptacles left standing.
 const meadow = {
+  spike: [1469, 1502, 1452, 1482, 1484],
+  emergent: [1536, 1538, 1474],
   milkweed: [1441, 1443, 1503],
   legume: [1449, 1510],
   capsule: [1476, 1504],
@@ -88,6 +90,14 @@ function meadowRecipe(p, q, id, habit) {
     if (habit === 'milkweed' || habit === 'legume') {
       s.rosette = false
       if (id === 1449) q.height *= 1 - .72 * ramp(s.day, c.seed_start, c.seed_persist_until + 14)
+    }
+    if (habit === 'emergent') {
+      s.rosette = false
+      if (id === 1538) q.height = Math.max(q.height, p.height * .81 * ramp(s.day, c.emerge, c.bud_start))
+    }
+    if (habit === 'spike' && s.rosette) {
+      q.height = Math.max(q.height, p.height * .18 * ramp(s.day, c.emerge - 1, c.emerge + 4))
+      s.rosette = s.day < c.emerge + 20
     }
     if (habit === 'spring' && s.day > c.bloom_end) {
       // Empty capsules linger above the runners as flowering stems lodge.

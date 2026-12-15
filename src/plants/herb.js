@@ -620,15 +620,21 @@ export function herb(p, s, batch, rng) {
       for (let i = 0; i < (lily ? 1 : 3); i++) {
         const tip = point(origin, phase + i * turn, lily ? .04 : .091, H - .05 - .064 * i)
         twig(origin, tip, .005)
-        for (let j = 1; j <= 10; j++) {
+        for (let j = 1; !season?.resting && j <= 10; j++) {
           const q = origin.clone().lerp(tip, .08 * j), n = lily ? 6 : 2
           for (let k = 0; k < n; k++)
             blade(q, up, ray(phase + j * 1.57 + k * 6.283 / n), .153 - j * .005, lily ? .011 : .019, .025, .032, leaf)
         }
+        if (!showing) continue
         for (let j = 0; j < (lily ? 5 : 10); j++) {
-          const a = phase + j * turn, base = off(tip, up, -j * (lily ? .049 : .012))
+          const a = phase + j * turn, drop = j * (lily ? .049 : .012)
+          const base = season ? tip.clone().multiplyScalar(1 - drop / tip.y) : off(tip, up, -drop)
           const q = point(base, a, lily ? .142 : .018, lily ? .017 : .016)
           twig(base, q, .0027)
+          if (season && !season.flowerOpen) {
+            bead(q, up, lily ? .013 : .007, lily ? .026 : .011, tips)
+            continue
+          }
           if (lily) for (let k = 0; k < 6; k++) {
             const b = a + k * 1.047
             blade(q, up, ray(b), .049, .014, .039, -.042, tips)
@@ -981,6 +987,10 @@ export function herb(p, s, batch, rng) {
         const q = point(1 - k * .092)
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
+        if (!cone && season?.meadow && !season.flowerOpen) {
+          bead(hub, up, .01, .013, tips)
+          continue
+        }
         if (spent && cone) {
           bead(hub, up, .009, .024, tips)
           continue
@@ -1052,7 +1062,7 @@ export function herb(p, s, batch, rng) {
         const d = ray(a + k * (vervain ? turn : Math.PI / 2)).addScaledVector(up, .36).normalize()
         const r = vervain ? .004 : .006
         bead(off(q, d, r), d, r, r * 1.3, t > .7 ? tips : leaf, 5, 3)
-        if (t > (vervain ? .38 : .1) && t < .72) {
+        if ((!season?.meadow || season.flowerOpen) && t > (vervain ? .38 : .1) && t < .72) {
           const lip = off(q, d, vervain ? .009 : .027)
           tube(q, lip, r * .48, r, tips, 6)
           if (vervain) flower(lip, d, .004, 5)
@@ -1125,10 +1135,10 @@ export function herb(p, s, batch, rng) {
       }
       return
     }
-    if (season?.meadow && !season.flowerOpen && ['trumpet', 'pea'].includes(s.head)) {
+    if (season?.meadow && !season.flowerOpen && ['trumpet', 'pea', 'lip', 'button'].includes(s.head)) {
       for (let j = 0; j < 16; j++) {
         const base = point(1 - s.spike * j / 16), dir = ray(a + j * turn)
-        const q = off(base, dir, .026).addScaledVector(up, .016)
+        const q = off(base, dir, s.head === 'button' ? .009 : .026).addScaledVector(up, .016)
         twig(base, q, .0013)
         if (spent && s.head === 'pea') blade(q, up, dir, .032, .006, .024, .004, tips)
         else bead(q, up, .006, .009, tips)
