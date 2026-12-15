@@ -68,12 +68,21 @@ export function herb(p, s, batch, rng) {
       const d = ray(i * turn + p.seed)
       const f = Math.sqrt((i * .618 % 1))
       const base = d.clone().multiplyScalar(f * (s.tuft ? Math.min(.115, s.height * .12) : .046))
-      const rise = cut ? .071 + .021 * Math.sin(i * 13 + p.seed) + .011 * f : s.height * left * (.8 - .5 * f)
+      const rise = cut ? .043 + .039 * (1 - f) + .018 * Math.sin(i * 13 + p.seed) : s.height * left * (.8 - .5 * f)
       const tip = off(base, d, cut ? .024 : s.height * (.05 + .18 * f) * Math.sqrt(left)).addScaledVector(up, rise)
       if (s.tuft) old.blade(base, up, d, base.distanceTo(tip) * (cut ? .2 + .36 * f : .25 + .38 * f), .0024, rise, cut ? 0 : rise * .44, dry, { rows: 5, cols: 1 })
       else old.tube(base, tip, .003, .002, dry, 4)
     }
-    if (cut && season.resting) return { count }
+    if (cut && season.resting) {
+      // Overlapping bud scales at the centre survive the March cleanup.
+      for (let i = 0; i < 17; i++) {
+        const d = ray(i * turn + p.seed), f = Math.sqrt(i / 17)
+        const base = d.clone().multiplyScalar(f * (s.tuft ? .068 : .032))
+        old.blade(base, up, d, .03, .009, .052 - .022 * f, .012,
+          new Color(i % 3 ? '#755533' : '#938544'), { rows: 4, cols: 2 })
+      }
+      return { count }
+    }
   }
   const showing = !season || season.stage === 'bud' || season.flowerOpen || season.seedFrac
   const spent = season && !season.flowerOpen && season.seedFrac > 0
@@ -1462,7 +1471,8 @@ export function herb(p, s, batch, rng) {
     // Keep the same culms as autumn advances. Outer blades fold first;
     // vary the distal heights so tufts do not form one white rim.
     const lodge = season?.lodging ?? 0
-    const bend = lodge * (.5 + .28 * Math.sin(i * 31 + phase) + .22 * Math.cos(a))
+    const load = season?.snow || 0
+    const bend = Math.min(1.28, lodge * (1 + .36 * load)) * (.5 + .28 * Math.sin(i * 31 + phase) + .22 * Math.cos(a))
     end.y *= 1 - bend * (.17 + .39 * f)
     if (lodge) end.addScaledVector(d, H * bend * .13)
     if (s.tuft === 'june') {

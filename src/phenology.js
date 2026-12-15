@@ -161,7 +161,9 @@ export function seasonalRecipe(p) {
       q.height *= 1 + .35 * flush
     }
   } else if (s.winter.startsWith('woody')) {
-    const flush = ramp(s.day, 111, 147)
+    const gardenTree = ['Serviceberry', 'Pagoda Dogwood', 'Ninebark'].includes(p.species)
+    const flush = gardenTree ? ramp(s.day, 119, 145) : ramp(s.day, 111, 147)
+    if (gardenTree) s.leafFrac *= ramp(s.day, 113, 137)
     q.leafSize *= .18 + .82 * flush
     q.leaf = mix(p.leaf, '#a6bf60', 1 - flush)
     if (supportsAutumn(p)) Object.assign(q, { autumn: amount, autumnColour: hex })
@@ -316,13 +318,22 @@ export function seasonalRecipe(p) {
   for (const [habit, members] of Object.entries(meadow)) {
     if (members.includes(id)) meadowRecipe(p, q, id, habit)
   }
+  // C4 shoots are still shorter than last year's cut stems at first.
+  if ([188, 1453, 1454, 1485].includes(id) && !s.resting && s.day < 155) {
+    const green = ramp(s.day, 133, 155)
+    q.height *= .12 + .88 * green
+    q.leaf = mix('#958651', q.leaf, green)
+    s.stubble = Math.max(s.stubble || 0, 1 - green)
+  }
   return q
 }
 
 export function seasonWeather(day) {
   const d = wholeDay(day)
   const frost = d > 288 ? ramp(d, 288, 330) : 1 - ramp(d, 60, 104)
-  const cover = d > 180 ? ramp(d, 334, 344) : 1 - ramp(d, 57, 85)
-  const snow = cover * cover * (3 - 2 * cover) * (.74 + .16 * Math.cos((d - 15) * Math.PI * 8 / 365))
+  // Accumulation crosses the New Year without resetting the snowpack.
+  const winter = d > 180 ? d - 365 : d
+  const cover = ramp(winter, -31, 16) * (1 - ramp(winter, 49, 85))
+  const snow = cover * cover * (3 - 2 * cover)
   return { snow, frost, litter: ramp(d, 260, 305) * (1 - ramp(d, 330, 365)) }
 }

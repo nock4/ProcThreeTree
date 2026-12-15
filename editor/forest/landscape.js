@@ -104,9 +104,41 @@ function seasonalGround(floor, plan, fragmentShader) {
 // A transparent copy of every mesh put frost on walls and stacked the
 // lawn, soil and walk at overhead depth precision. Shade the visible face
 // instead, preserving depth, timber colour, shadows and alpha-tested leaves.
+function snowpack(floor, snow, day) {
+  const depth = .145 * snow
+  const geometry = new T.PlaneGeometry(20, 14, 200, 140).rotateX(-Math.PI / 2)
+  const pos = geometry.attributes.position
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i)
+    const bank = Math.exp(-Math.min(10 - Math.abs(x), 7 - z) * 2.6)
+    const hummock = Math.sin(3 * x + z) * Math.cos(4 * z) + .35 * Math.sin(10 * x - 5 * z)
+    const melt = day < 100 ? (1 - snow) * (.102 + .064 * Math.sin(x + 2 * z)) : 0
+    pos.setY(i, .025 + depth * (1 + bank * 1.6 + .14 * hummock) - melt)
+  }
+  geometry.computeVertexNormals()
+  const white = new T.MeshStandardMaterial({ color: '#ebf2ff' })
+  const blanket = new T.Mesh(geometry, white)
+  blanket.name = 'Snowpack'
+  blanket.receiveShadow = true
+  floor.add(blanket)
+  for (const mesh of [...floor.children]) {
+    const { width, height, depth: span } = mesh.geometry.parameters ?? {}
+    if (!['Cap', 'Rail', 'Bench'].includes(mesh.name) || !width || height > .15) continue
+    const h = depth * (mesh.name === 'Cap' ? .65 : .4)
+    const cap = new T.Mesh(new T.BoxGeometry(width + .014, h, span + .014), white)
+    cap.position.copy(mesh.position).y += (height + h) / 2
+    cap.castShadow = cap.receiveShadow = true
+    cap.name = 'Powder'
+    floor.add(cap)
+  }
+}
+
 function backyardWeather(floor, forest, day) {
   const { snow, frost } = seasonWeather(day)
   if (!snow && !frost) return
+  const lit = forest.plan.config.look === 'afternoon'
+  if (lit && snow) snowpack(floor, snow, day)
+  if (lit && day > 49 && day < 90) floor.children[0].material.color.set('#665041')
   function coat(mesh, weight) {
     if (!mesh.isMesh) return
     const material = mesh.material
@@ -128,7 +160,7 @@ function backyardWeather(floor, forest, day) {
     mesh.name === 'Mown lawn' ? .53 : mesh.name === 'Understory' ? .89 :
       ['Gravel walk', 'Stepper', 'Seat circle'].includes(mesh.name) ? .49 :
         mesh.name === 'Joints' ? .72 : 1.24))
-  forest.traverse(mesh => coat(mesh, .58))
+  forest.traverse(mesh => coat(mesh, lit ? 1.18 : .58))
 }
 
 export function forestScene(forest, settings, seasonShader) {

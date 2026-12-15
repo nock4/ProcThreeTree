@@ -9,7 +9,7 @@ test('Backyard preserves the north-up survey and grows legacy patch meshes', () 
   const { config, species } = readProject(project)
   const { models, instances } = planForest({}, { ...config, species })
   assert.equal(instances.length, 911)
-  assert.equal(new Set(models.map(m => m.species)).size, 22)
+  assert.equal(new Set(models.map(m => m.species)).size, 25)
   for (const [i, p] of instances.entries()) {
     const { id, x, z } = project.config.placements[i]
     assert.equal(models[p.model].species, assetCatalog[id].name)

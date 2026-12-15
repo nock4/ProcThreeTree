@@ -12,7 +12,7 @@ test('backyard calendar keeps the survey and dates every active model', () => {
   for (const day of [15, 79, 95, 121, 152, 191, 227, 263, 293, 319]) {
     const { models, instances } = planForest({}, { ...config, species, phenology: { day, cutback: 79 } })
     const active = new Set(instances.map(i => i.model))
-    assert.equal(new Set([...active].map(i => models[i].species)).size, 22)
+    assert.equal(new Set([...active].map(i => models[i].species)).size, 25)
     assert.equal(instances.length, 911)
     for (const [i, item] of instances.entries()) {
       const m = models[item.model]
@@ -70,4 +70,17 @@ test('dated winter blades vary within the summer footprint and survive New Year 
   assert.ok(recipe(227).season.flowerOpen > 0)
   assert.equal(recipe(324).season.snow, 0)
   assert.ok(recipe(15).season.snow > .7)
+})
+
+test('afternoon survey preserves the three late repeats and the January maximum', () => {
+  const { config } = readProject(project)
+  assert.equal(config.look, 'afternoon')
+  for (const id of [1466, 1468, 1505]) assert.equal(config.placements.filter(p => p.id === id).length, 28)
+  assert.ok(seasonWeather(345).snow < seasonWeather(365).snow)
+  assert.ok(seasonWeather(365).snow < seasonWeather(20).snow)
+  assert.ok(seasonWeather(74).snow < seasonWeather(56).snow)
+  for (const species of ['Big Bluestem', 'Indian Grass', 'Little Bluestem (Michigan)', 'Prairie Dropseed']) {
+    const at = day => seasonalRecipe(rules({ species, phenology: { day, cutback: 79 } }))
+    assert.ok(at(129).height < at(160).height * .3, species)
+  }
 })

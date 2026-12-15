@@ -65,6 +65,8 @@ export function forestSettings(input) {
           1475, 1476, 1477, 1480, 1494, 1495, 1497, 1499, 1500, 1502, 1511, 1520, 1526, 1528]
         : [188, 299, 307, 1442, 1444, 1451, 1453, 1454, 1469,
           1470, 1471, 1475, 1477, 1485, 1497, 1499, 1500, 1507]
+      // Retain the original 22-species residential file format as well.
+      if (home && config.speciesLimit === 25) palette.push(1466, 1468, 1505)
       const points = input.placements
       if (!Array.isArray(points) || points.length !== (home ? 911 : lurie ? 2870 : 1156) || config.count !== points.length ||
           config.variants !== 1 || config.speciesLimit !== palette.length || config.relief || config.trail)
