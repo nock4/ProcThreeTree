@@ -245,6 +245,21 @@ export function seasonalRecipe(p) {
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
   }
   const id = ids.get(p.species)
+  const fruits = {
+    1458: '#27142e', 1459: '#c82315', 1460: '#23152b', 1461: '#ef2414', 1462: '#a31620',
+    1527: '#6b442b', 1529: '#d62916', 1530: '#242036', 1531: '#966439',
+  }
+  if (fruits[id]) {
+    const c = calendar[id]
+    s.woodyId = id
+    if (id === 1462 && s.day < 115) s.seedFrac = 1
+    if (id === 1459 || id === 1531) s.leafFrac *= ramp(s.day, 106, 141)
+    s.fruit = mix('#8eab44', fruits[id], s.day < c.seed_start ? 1 : ramp(s.day, c.seed_start, c.seed_start + 34))
+    q.density = p.density * s.leafFrac
+    q.leafSize = p.leafSize * (.26 + .74 * s.leafFrac)
+    q.leaf = mix('#a3be61', [1459, 1461, 1527, 1531].includes(id) ? '#497135' : p.leaf, s.leafFrac)
+    if (!supportsAutumn(p)) q.leaf = mix(q.leaf, hex, amount)
+  }
   if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1525)) {
     const c = calendar[id]
     s.woodland = true

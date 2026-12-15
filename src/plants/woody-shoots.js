@@ -82,7 +82,7 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
   }
   function dress(path, angle) {
     if (!p.density) return
-    if (bare) {
+    if (bare && !p.season?.woodyId) {
       for (let k = 0; k < 8; k++) head(path, 0.09 + k * 0.12 + 0.035 * j(), angle + k * turn)
       return
     }

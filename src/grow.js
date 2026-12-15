@@ -1,3 +1,4 @@
+import { seasonalClusters } from './plants/seasonal-clusters.js'
 import { surfaces } from './plants/surfaces.js'
 import { michiganCover } from './plants/michigan.js'
 import { nativeLeaf } from './plants/native-leaves.js'
@@ -227,6 +228,7 @@ export function grow(input = {}) {
   let leaves = 0,
     barkFocus
   // Transport the radial frame along each limb, including through vertical bends.
+  const cropTips = p.season?.woodyId && (p.season.flowerOpen || p.season.seedFrac) ? [] : null
   function limb(
     origin,
     delta,
@@ -502,6 +504,7 @@ export function grow(input = {}) {
       }
     }
     if (join) fitJunction(join, start, sides, points, tileHeight, joints)
+    if (cropTips && level >= 1 && points.at(-1).y > p.height * .34) cropTips.push(points.at(-1))
     return points
   }
   const bristle = p.species === 'Great Basin Bristlecone Pine',
@@ -996,6 +999,7 @@ export function grow(input = {}) {
     blossom = false,
     flowerTile = leaves % 2,
   ) {
+    if (p.season?.woodyId && (blossom || !p.season.leafFrac)) return
     if (blossom && (!reproductive || p.organ !== 'native')) return
     // Eucalypt flower heads gather at shoot tips and face out or up.
     const chance = gumFlowers && base === sprayBase ? (origins.get(base).t > 0.58 ? 1.8 : 0.16) : 1
@@ -2303,6 +2307,8 @@ export function grow(input = {}) {
   if (roots) trunkMesh.userData.rootFocus = [0, p.radius * 0.77, 0, parent.extent]
   if (forkFocus) trunkMesh.userData.forkFocus = forkFocus
   const attached = p.epiphytes ? attachPlants(p, trunkMesh, foliage, Batch, rootForks) : null
+  // Detail replacement assumes a uniform triangle count per leaf. Append solids last.
+  if (cropTips) seasonalClusters(foliage, p, cropTips)
   const crown = foliage.geometry()
   if (cymes) {
     crown.userData.fruitClusters = cymes.length
