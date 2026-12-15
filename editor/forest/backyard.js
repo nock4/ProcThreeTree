@@ -2,7 +2,7 @@ import { createForestModel } from '../../src/forest/model.js'
 import * as T from 'three'
 
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
-export function addBackyard(lawn, soil, surface, rng) {
+export function addBackyard(lawn, soil, surface, rng, day) {
   soil.scale.set(20 / 25, 1, 14 / 15)
   soil.material.color.set('#b1be98')
   function place(mesh, name, x, y, z) {
@@ -138,7 +138,9 @@ export function addBackyard(lawn, soil, surface, rng) {
   }
   // Reuse two reduced crowns around the block, keeping their leaf masks.
   for (const [index, species] of ['Red Maple', 'White Oak'].entries()) {
-    const tree = createForestModel({ species, organ: 'none', leaf: index ? '#42652d' : '#64813c', tips: '#93a65a' },
+    const dormant = day && (day < 110 || day > 305)
+    const autumn = day && day >= 270 && day <= 305
+    const tree = createForestModel({ species, ...(dormant && { habit: 'winter', density: 0 }), organ: 'none', leaf: autumn ? (index ? '#996035' : '#ca5831') : index ? '#42652d' : '#64813c', tips: '#93a65a' },
       { detail: .09, meshlets: false })
     const height = tree.bounds.getSize(new T.Vector3()).y
     for (const part of tree.children) {

@@ -81,7 +81,7 @@ function seasonalGround(floor, plan, fragmentShader) {
   const { snow, frost, litter } = seasonWeather(plan.config.phenology.day)
   if (!(snow || frost || litter)) return
   const surfaces = []
-  floor.traverse(m => { if (m.isMesh && !m.isReflector) surfaces.push(m) })
+  floor.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !m.isReflector) surfaces.push(m) })
   for (const mesh of surfaces) {
     const material = new T.ShaderMaterial({
       defines: { BED_SEASON: 1 }, transparent: true, depthWrite: false,
@@ -258,7 +258,7 @@ function prairieFloor(plan) {
   soil.position.y = .02
   lawn.add(soil)
   if (plan.config.bed === 'backyard') {
-    addBackyard(lawn, soil, surface, rng)
+    addBackyard(lawn, soil, surface, rng, plan.config.phenology?.day)
     return lawn
   }
   if (plan.config.bed === 'lurie') {

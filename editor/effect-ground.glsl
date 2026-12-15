@@ -32,7 +32,7 @@ void main(){
   float snow=max(fxSeason.w*.69,fxAir.y);
   #ifdef BED_SEASON
     layer=vec4(.42,.18,.045,fxSeason.z*smoothstep(.73,.82,flecks));
-    layer=mix(layer,vec4(.83,.88,.95,.32),fxSeason.w*field);
+    layer=mix(layer,vec4(.83,.88,.95,.53),fxSeason.w*(.3+.7*field));
     snow=fxAir.y;
   #endif
   if(snow>0.) {
