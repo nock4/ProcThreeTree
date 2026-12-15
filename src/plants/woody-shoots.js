@@ -52,7 +52,8 @@ export function cane(p, trunk, i, a, { at, limb, blade, r, j }) {
     }[name]
     const anchor = at(path, t)
     const side = ray(angle + Math.PI / 2)
-    const length = h * size * (name === 'Ninebark' && p.season?.flowerOpen ? 1.55 : 1) * (1 + 0.13 * j()) * (service && p.season ?
+    const ninebark = name === 'Ninebark' && p.season
+    const length = h * size * (ninebark ? .38 + 1.17 * p.season.flowerOpen : 1) * (1 + 0.13 * j()) * (service && p.season ?
       p.season.seedFrac ? .78 : .6 + p.season.flowerOpen : 1)
     // Balanced cutouts need depth even when the viewer looks down the row.
     if (p.detail !== 'closeup')

@@ -124,7 +124,8 @@ function backyardWeather(floor, forest, day) {
     }
   }
   floor.traverse(mesh => coat(mesh, mesh === floor || !mesh.name ? .95 :
-    mesh.name === 'Mown lawn' ? .72 : mesh.name === 'Understory' ? .65 : .24))
+    mesh.name === 'Mown lawn' ? .48 : mesh.name === 'Understory' ? .83 :
+      ['Patio', 'Gravel walk', 'Stepper', 'Seat circle'].includes(mesh.name) ? .4 : .24))
   forest.traverse(mesh => coat(mesh, .36))
 }
 

@@ -4,7 +4,7 @@ import * as T from 'three'
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
 export function addBackyard(lawn, soil, surface, rng, day) {
   const ease = (a, b) => T.MathUtils.smoothstep(day, a, b)
-  const green = day ? ease(98, 146) * (1 - ease(251, 309)) : 1
+  const green = day ? ease(98, 146) * (1 - ease(301, 336)) : 1
   const coverColour = new T.Color('#c3a775').lerp(new T.Color('#708439'), green)
   if (day) lawn.material.color.set('#e5cd99').lerp(new T.Color('white'), green)
   soil.scale.set(20 / 25, 1, 14 / 15)

@@ -94,7 +94,7 @@ export function seasonalRecipe(p) {
       q.organ = 'native'
       q.density *= ramp(s.day, 119, 137)
       q.leaf = mix('#adcb72', '#69964e', flush)
-      q.tips = s.seedFrac ? '#202743' : '#fff6da'
+      q.tips = '#fff6da'
       q.autumnColour = '#772d47'
     }
     if (p.species === 'Serviceberry') {
@@ -114,6 +114,9 @@ export function seasonalRecipe(p) {
       if (s.seedFrac && [299, 1446, 1470, 1475].includes(id) && s.day >= 221) s.flowerOpen = 0
       if (id === 1447 && s.flowerOpen) s.flowerOpen = Math.min(1, s.flowerOpen * 1.65)
       const grass = calendar[id].guild === 'grasses/sedges'
+      // Spent tussocks draw in as the outer blades lodge under snow.
+      const lodging = s.day < 180 ? 1 - ramp(s.day, 72, 115) : ramp(s.day, 288, 342)
+      q.spread *= 1 - lodging * (grass ? .48 : .34)
       const { cutback, siteDay = s.day } = p.phenology
       const cut = cutback && siteDay >= cutback && siteDay < 190
       if (s.day < 160) {

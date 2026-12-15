@@ -13,7 +13,8 @@ export function herb(p, s, batch, rng) {
   const season = p.season
   const dock = season && p.species === 'Prairie Dock'
   const mint = season && p.species === 'Virginia Mountain Mint'
-  if (dock) s = { ...s, stems: 3, branches: 5, radius: .053, girth: .009 }
+  if (dock) s = { ...s, stems: 4, branches: 7, radius: .068, girth: .009 }
+  if (season && p.species === 'Spotted Joe Pye Weed') s = { ...s, radius: s.radius * 1.32 }
   if (mint) s = { ...s, stems: 10, girth: .0026, width: .011, radius: .019, branches: 5 }
   if (season && p.species === 'Butterfly Milkweed') s = { ...s, stems: 5, branches: 2, reach: .085, nodes: 22 }
   // Draw the old crown in metres, independent of the new shoot scale and RNG.
@@ -138,7 +139,8 @@ export function herb(p, s, batch, rng) {
   function head(q, r) {
     if (!showing) return
     if (season?.stage === 'bud') {
-      bead(q, up, r * .29, r * .43, leaf)
+      const aster = p.species === 'New England Aster (Michigan)'
+      bead(q, up, r * (aster ? .46 : .29), r * .43, aster ? new Color('#9c9d69') : leaf)
       return
     }
     if (s.head === 'bergamot') {
@@ -215,7 +217,7 @@ export function herb(p, s, batch, rng) {
       return
     }
     if (s.head === 'daisy') {
-      const axis = ray(rng() * 6.28).addScaledVector(up, s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
+      const axis = ray(rng() * 6.28).addScaledVector(up, dock ? 1.65 : s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
       const radial = frame(axis)
       const cone = p.species === 'Gray-headed Coneflower'
       bead(cone ? off(q, axis, .39 * r) : q, axis, r * (cone ? .28 : .32),

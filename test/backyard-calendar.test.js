@@ -30,6 +30,16 @@ test('bergamot keeps its upstream default; dated heads have a separate winter fo
   assert.ok(positions({day: 206}).length > positions({day: 15}).length)
 })
 
+test('summer drupes are geometry and winter clumps narrow without moving roots', () => {
+  const fruit = day => grow({ species: 'Pagoda Dogwood', phenology: { day } }).foliage
+  const july = fruit(191), june = fruit(153)
+  assert.ok(july.userData.fruitClusters > 0)
+  assert.ok(july.attributes.position.count > june.attributes.position.count)
+  assert.equal(fruit(293).userData.fruitClusters, undefined)
+  const spread = day => seasonalRecipe(rules({ species: 'Prairie Dropseed', phenology: { day } })).spread
+  assert.ok(spread(15) < spread(227))
+})
+
 test('snow builds gradually and standing heads survive seed loss until maintenance', () => {
   for (let day = 335; day <= 344; day++) {
     const change = seasonWeather(day).snow - seasonWeather(day - 1).snow

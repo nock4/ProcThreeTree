@@ -1,3 +1,4 @@
+import { surfaces } from './plants/surfaces.js'
 import { michiganCover } from './plants/michigan.js'
 import { nativeLeaf } from './plants/native-leaves.js'
 import { peelBark } from './peeling.js'
@@ -983,6 +984,7 @@ export function grow(input = {}) {
   const turn = autumnLeaves(p, surfaceNoise.noise, organAtlas && !extra)
   const organRand = random(p.seed + 4127)
   const gumFlowers = gumBlossom(p)
+  const cymes = p.species === 'Pagoda Dogwood' && p.season?.seedFrac ? [] : null
   function blade(
     base,
     dir,
@@ -1053,9 +1055,10 @@ export function grow(input = {}) {
         .45 * Math.max(p.season.flowerOpen, p.season.seedFrac) : (profile.bloom ?? 0.7))
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) w = 0.52
-      if (flower && p.season?.seedFrac && p.species === 'Pagoda Dogwood') {
-        size *= 1.45
-        w = .8
+      if (flower && cymes) {
+        variant %= 2
+        w = width
+        if (leaves % 5 === 0) cymes.push(base.clone())
       }
     }
     if (p.organ === 'native' && flowerShape) {
@@ -2242,6 +2245,25 @@ export function grow(input = {}) {
         )
     }
   }
+  // Append after all blades so their frame offsets and RNG stay unchanged.
+  if (cymes) {
+    const first = foliage.count
+    const { tube, bead } = surfaces(foliage, { height: 1 })
+    const red = new T.Color('#ff3622'), blue = new T.Color('#182752')
+    const scale = p.season.seedFrac
+    for (const base of cymes) {
+      const fork = base.clone().addScaledVector(up, .14 * scale)
+      tube(base, fork, .005, .004, red, 4)
+      for (let i = 0; i < 5; i++) {
+        const tip = fork.clone().addScaledVector(radial(i * 2.4), .043 * scale)
+          .addScaledVector(up, (.04 + .009 * i) * scale)
+        tube(fork, tip, .004, .003, red, 4)
+        bead(tip, up, .019 * scale, .021 * scale, blue, 6, 4)
+      }
+    }
+    // Sample an opaque texel; tint comes from the geometry, not a fruit card.
+    foliage.uv.fill(.25, first * 2, foliage.count * 2)
+  }
   // Integrate canopy density in a coarse voxel field, then shade all vertices.
   const N = 48,
     vox = new Float32Array(N ** 3),
@@ -2282,6 +2304,10 @@ export function grow(input = {}) {
   if (forkFocus) trunkMesh.userData.forkFocus = forkFocus
   const attached = p.epiphytes ? attachPlants(p, trunkMesh, foliage, Batch, rootForks) : null
   const crown = foliage.geometry()
+  if (cymes) {
+    crown.userData.fruitClusters = cymes.length
+    crown.userData.bladeStride = bladeStride / 3
+  }
   crown.leafFrames = placements.finish()
   crown.rigLinks = Float32Array.from(blades)
   if (regions.length) crown.rigDetails = Uint32Array.from(regions)
