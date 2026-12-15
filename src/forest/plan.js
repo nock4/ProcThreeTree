@@ -377,7 +377,7 @@ export function planForest(query = {}, options = {}) {
     const colour = new Map([[188, '#af966c'], [307, '#d2b376'], [1453, '#b78d65']])
     for (const [i, item] of species.entries()) {
       if (colour.has(item.id)) models[i].tips = colour.get(item.id)
-      if (home && (item.id === 1456 || item.id === 1528)) {
+      if (home && !config.phenology && (item.id === 1456 || item.id === 1528)) {
         Object.assign(models[i], { organ: 'none', leaf: '#497335', tips: '#86a14a', density: 1.82, leafSize: .175 })
       }
       // Mature multi-stem clumps in the Lurie drift, not enlarged single specimens.

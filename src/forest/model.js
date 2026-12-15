@@ -22,7 +22,7 @@ export function createForestModel(input, { detail = 0.12, resolution = 256, mesh
           leafSize: p.leafSize * 1.13,
           density: p.density * 1.09,
         }
-  const sliced = !prairieMesh && detail < 1 && Object.hasOwn(michiganPresets, p.species)
+  const sliced = !p.phenology && !prairieMesh && detail < 1 && Object.hasOwn(michiganPresets, p.species)
   const tree = sliced ? slicedModel({ ...p, resolution }) : new ThreeJSTreeGen({ ...recipe, resolution })
   try {
     if (!sliced && detail < 1 && !p.planes) {

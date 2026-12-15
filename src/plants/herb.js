@@ -17,14 +17,14 @@ export function herb(p, s, batch, rng) {
     const dry = new Color(season.dry)
     const cut = season.stubble > 0
     const left = cut ? season.stubble : season.thatch
-    const count = Math.ceil((s.tuft ? 320 : 14) * left)
+    const count = Math.ceil((s.tuft ? (cut ? 320 : 164) : (cut ? 14 : 7)) * left)
     for (let i = 0; i < count; i++) {
       const d = ray(i * turn + p.seed)
       const f = Math.sqrt((i * .618 % 1))
-      const base = d.clone().multiplyScalar(f * (s.tuft ? .115 : .046))
+      const base = d.clone().multiplyScalar(f * (s.tuft ? Math.min(.115, s.height * .12) : .046))
       const rise = cut ? .098 - .04 * f : s.height * left * (.8 - .5 * f)
-      const tip = off(base, d, cut ? .024 : s.height * (.1 + .32 * f)).addScaledVector(up, rise)
-      if (s.tuft) old.blade(base, up, d, base.distanceTo(tip) * (cut ? .16 : .72), .0024, rise, cut ? 0 : rise * .44, dry, { rows: 5, cols: 1 })
+      const tip = off(base, d, cut ? .024 : s.height * (.05 + .18 * f) * Math.sqrt(left)).addScaledVector(up, rise)
+      if (s.tuft) old.blade(base, up, d, base.distanceTo(tip) * (cut ? .16 : .25 + .38 * f), .0024, rise, cut ? 0 : rise * .44, dry, { rows: 5, cols: 1 })
       else old.tube(base, tip, .003, .002, dry, 4)
     }
     if (cut && season.resting) return { count }
@@ -130,6 +130,29 @@ export function herb(p, s, batch, rng) {
     if (!showing) return
     if (season?.stage === 'bud') {
       bead(q, up, r * .29, r * .43, leaf)
+      return
+    }
+    if (s.head === 'bergamot') {
+      bead(q, up, .61 * r, .5 * r, core)
+      if (!spent) for (let k = 0; k < 44; k++) {
+        const d = ray(k * turn)
+        const root = off(q, d, r * .43).addScaledVector(up, r * .18)
+        const tip = off(root, d, .021 * k / 44).addScaledVector(up, .029 - .017 * k / 44)
+        tube(root, tip, .001, .0021, tips, 5)
+        blade(tip, up, d, .009, .002, .006, 0, tips)
+      }
+      return
+    }
+    if (spent && p.species === 'Butterfly Milkweed') {
+      bead(q, up, .012, .048, tips)
+      return
+    }
+    if (spent && s.head === 'fuzz') {
+      bead(q, up, r * .83, r * .38, new Color('#bd9b74'))
+      return
+    }
+    if (spent && ['ray', 'frost', 'flat'].includes(s.head)) {
+      bead(q, up, r * .58, r * .49, tips)
       return
     }
     const score = q.y + q.z * 0.65
@@ -903,6 +926,10 @@ export function herb(p, s, batch, rng) {
         const q = point(1 - k * .092)
         const hub = off(q, ray(a + k * turn), k ? .014 : 0)
         if (k) twig(q, hub, .0016)
+        if (spent && cone) {
+          bead(hub, up, .009, .024, tips)
+          continue
+        }
         bead(hub, up, .009, cone ? .022 : .011, cone ? new Color('#73447d') : shade(leaf, .74))
         if (s.floretRadius) {
           tuft(off(hub, up, .006), a + k * turn, 48)
@@ -1210,7 +1237,7 @@ export function herb(p, s, batch, rng) {
       const crown = off(base, up, 0)
       blade(crown, up, d, spread * (.21 + rng() * .29), s.width * .64,
         H * (.45 - .28 * f + .12 * rng()), H * .08, shade(leaf, .7 + rng() * .68), {rows: 13, cols: 2, flare: -.7})
-      if (i % 9 === 0) {
+      if (showing && i % 9 === 0) {
         twig(base, end, .001)
         for (let j = 0; j < 31; j++) {
           const q = base.clone().lerp(end, .77 + .23 * j / 31)
@@ -1222,7 +1249,7 @@ export function herb(p, s, batch, rng) {
     if (s.tuft === 'panicle') {
       blade(base, up, d, .085 + .25 * f, s.width / 2, .56 + .51 * rng(), .12,
         shade(leaf, .76 + rng() * .56), { shape: .32, flare: -1, cols: 2, rows: 11 })
-      if (i % 13 === 0) {
+      if (showing && i % 13 === 0) {
         twig(base, end, .003)
         for (let k = 1; k <= 3; k++)
           blade(base.clone().lerp(end, .18 * k), up, ray(a + k * turn), .24, .008, .31, .08, leaf)
@@ -1261,6 +1288,10 @@ export function herb(p, s, batch, rng) {
       continue
     }
     if (s.tuft === 'low') {
+      if (season && showing && i % 22 === 0) {
+        twig(base, end, .0008)
+        bead(end, up, .0034, .013, tips)
+      }
       blade(
         base,
         up,

@@ -1049,7 +1049,8 @@ export function grow(input = {}) {
     let variant = mixedFlowers || plumes ? (blossom ? 2 + flowerTile : leaves % 2) : leaves % 4
     if (canes) variant = blossom ? 2 : leaves % 2
     if (bloom && !bush && !canes) {
-      const flower = leafRand() < (profile.bloom ?? 0.7)
+      const flower = leafRand() < (p.season && p.species === 'Pagoda Dogwood' ?
+        .45 * Math.max(p.season.flowerOpen, p.season.seedFrac) : (profile.bloom ?? 0.7))
       variant = (flower ? 2 : 0) + (leaves % 2)
       if (flower) w = 0.52
     }

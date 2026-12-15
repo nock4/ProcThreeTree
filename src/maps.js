@@ -508,7 +508,12 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
             : 0
         vein = exp(-across * 82) + 0.49 * exp(-abs(sin(21 * along - 9 * across)) * 8)
       }
-      if (head && flower) {
+      const dogwoodFruit = flower && p.season?.seedFrac && p.species === 'Pagoda Dogwood'
+      if (dogwoodFruit) {
+        // A fork of scarlet stalks carrying the blue-black drupes.
+        alpha = (x < .045 && f < .73) || (Math.abs(x - (f - .23) * 1.25) < .05 && f < .64) ||
+          Math.hypot(x - .49, (f - .65) * 2) < .24 || Math.hypot(x, (f - .79) * 2) < .24 ? 1 : 0
+      } else if (head && flower) {
         // Reduced silhouette for distant racemes, panicles and compound cymes.
         const flat = p.species === 'American Elderberry',
           cone = p.species === 'Staghorn Sumac',
@@ -795,6 +800,7 @@ function paintLeaves(p, { noise }, tint, { albedo, orm, height, n }) {
         if (p.shape === 'bloom' && flower)
           colour = mix(colour, 1, 0.06 + 0.26 * sat(0.5 + sin(v * 8) * 0.5))
         if (p.shape === 'bloom' && flower) {
+          if (dogwoodFruit) colour = f < .54 || (x < .23 && f < .67) ? [.66, .034, .02][c] : tip[c]
           if (head) colour = tip[c] * (0.84 + 0.31 * speck)
           if (berry) colour = tip[c] * (variant === 2 ? 0.85 : 1.12)
           if (profile.bracts && Math.hypot(signed, (f - 0.5) * 1.74) < 0.166)

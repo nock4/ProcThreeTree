@@ -422,9 +422,10 @@ function drawFern(batch, p, s, rng) {
                   : f === 'deer'
                     ? pow(sin(PI * v), 0.43)
                     : (0.55 + 0.48 * pow(sin(PI * v), 0.67)) * (1 - 0.86 * v ** 4)
-            const contracted = p.species === 'Christmas Fern' && v > .69 && age < .48
+            const contracted = p.species === 'Christmas Fern' && v > .69 && age < .48 && (!p.season || p.season.seedFrac > 0)
             const length = max(0.006, (contracted ? .53 : 1) * s.width * scale * shape * (1 + 0.14 * jitter()))
             const col = shadePinna(color, v, k, sign)
+            if (contracted && p.season) col.lerp(bronze, .48)
             if (fertile && (f !== 'royal' || v > 0.58)) {
               const spores = f === 'deer' ? col : bronze
               if (f === 'sensitive') {

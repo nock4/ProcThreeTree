@@ -69,13 +69,26 @@ export function seasonalRecipe(p) {
   const q = { ...p, season: s, height: p.height * s.heightFrac }
   const { hex, mix: amount } = s.foliageColour
   if (s.winter.endsWith('evergreen')) {
-    q.leaf = mix(p.leaf, s.dry, s.resting || amount ? .38 : 0)
+    const cold = s.day < 175 ? 1 - ramp(s.day, 86, 145) : ramp(s.day, 266, 322)
+    q.leaf = mix(p.leaf, s.dry, cold * .48)
+    q.height *= 1 - .28 * cold
+    q.tips = s.flowerOpen ? s.flower : q.leaf
   } else if (s.winter.startsWith('woody')) {
     if (supportsAutumn(p)) Object.assign(q, { autumn: amount, autumnColour: hex })
     else q.leaf = mix(p.leaf, hex, amount)
     if (s.resting && !s.flowerOpen && !s.seedFrac) q.habit = 'winter'
     q.density *= Math.max(s.leafFrac, s.flowerOpen, s.seedFrac)
+    if (p.species === 'Ninebark') {
+      q.tips = s.flowerOpen ? '#fff5ec' : mix('#bd4140', s.dry, s.day < 80 ? 1 : ramp(s.day, 256, 295))
+      q.barkType = 'paper'
+    }
+    if (p.species === 'Pagoda Dogwood') {
+      q.organ = 'native'
+      q.tips = s.seedFrac ? '#24233c' : '#fff6da'
+      q.autumnColour = '#772d47'
+    }
     if (p.species === 'Serviceberry') {
+      q.organ = 'native'
       q.tips = s.seedFrac ? mix(mix('#97ad49', '#c94238', ramp(s.day, 148, 159)), '#3c203f', ramp(s.day, 159, 176)) : s.flower
       q.leaf = '#467537'
       q.autumnColour = '#dc5524'
@@ -97,6 +110,7 @@ export function seasonalRecipe(p) {
         }
       }
       if (!s.resting) q.height = p.height * (grass ? .23 + .77 * s.heightFrac : Math.max(.12, s.heightFrac))
+      if (!s.resting && id === 1451) q.height *= 1 + .35 * (1 - ramp(s.day, 152, 185))
       if (id === 1470 && s.day >= 139 && s.day <= 165) q.height *= .83
       if (id === 1453 && !s.resting) {
         q.leaf = mix(mix('#478980', '#943f54', ramp(s.day, 251, 273)), hex, ramp(s.day, 267, 291))
@@ -109,7 +123,7 @@ export function seasonalRecipe(p) {
       }
       if (!grass && amount && !s.resting) q.leaf = mix(q.leaf, s.dry, .68 * ramp(s.day, 282, 295))
     }
-    q.tips = s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : s.flowerOpen ? p.tips : q.leaf
+    q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
   }
   return q
 }
