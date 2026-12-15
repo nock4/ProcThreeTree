@@ -119,8 +119,8 @@ function snowpack(floor, snow, day, forest) {
       clearance = Math.min(clearance, Math.hypot(x - 1 - 5.6 * t - 1.6 * Math.sin(a), z + 3 - 7.2 * t + .8 * Math.sin(2 * a)) - .49)
     }
     const melt = day < 100 ? (1 - snow) * (.12 + .05 * hummock + .042 * Math.cos(x * 2.4 - Math.sin(z * 3))) : 0
-    const edge = T.MathUtils.smoothstep(clearance + .04 * hummock, -.16, .19)
-    pos.setY(i, -.03 + edge * (.055 + depth * (1 + bank * 2 + .26 * hummock) - melt))
+    const edge = T.MathUtils.smoothstep(clearance + .04 * hummock, -.21, .12)
+    pos.setY(i, -.03 + edge * (.055 + depth * .8 * Math.exp(-65 * clearance * clearance) + depth * (1 + bank * 2 + .26 * hummock) - melt))
   }
   // Wind catches on the old stems. Accumulate only near each crown.
   for (const { x, z } of forest.plan.instances) {
@@ -192,14 +192,15 @@ function backyardWeather(floor, forest, day) {
     if (lit && ['Patio', 'Gravel walk', 'Joints', 'Seat circle', 'Stepper'].includes(mesh.name)) weight = .09
     if (lit && snow && ['Patio', 'Gravel walk', 'Seat circle'].includes(mesh.name)) {
       // Damp, cleared paving reads darker against the banks.
-      mesh.material.color.multiplyScalar(1 - .39 * snow)
-      weight = .14
+      mesh.material.color.multiplyScalar(1 - .22 * snow)
+      weight = mesh.name === 'Patio' ? .74 : .42
     }
+    const mottled = lit && ['Patio', 'Gravel walk', 'Shingles', 'Roof'].includes(mesh.name)
     const material = mesh.material
     const key = material.customProgramCacheKey()
     if (key.startsWith('backyard:')) return
     const compile = material.onBeforeCompile
-    material.customProgramCacheKey = () => 'backyard:' + key
+    material.customProgramCacheKey = () => 'backyard:' + mottled + key
     material.onBeforeCompile = function (shader, renderer) {
       compile.call(this, shader, renderer)
       shader.uniforms.dusting = { value: Math.min(.98, snow * weight + frost * .025) }
@@ -207,14 +208,14 @@ function backyardWeather(floor, forest, day) {
         '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float facing = inverseTransformDirection(normal, viewMatrix).y;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.76,.84,.94),
-          dusting * smoothstep(.15,.86,facing));`)
+          dusting * smoothstep(.15,.86,facing) ${mottled ? `* (.65 + .35 * sin(vMapUv.x * 33. + sin(vMapUv.y * 24.)) * cos(vMapUv.y * 15.))` : ''});`)
     }
   }
   floor.traverse(mesh => coat(mesh, mesh === floor || !mesh.name ? .95 :
     mesh.name === 'Mown lawn' ? .53 : mesh.name === 'Understory' ? .89 :
       ['Gravel walk', 'Stepper', 'Seat circle'].includes(mesh.name) ? .49 :
         mesh.name === 'Joints' ? .72 : 1.24))
-  forest.traverse(mesh => coat(mesh, lit ? .71 : .58))
+  forest.traverse(mesh => coat(mesh, lit ? .39 : .58))
 }
 
 export function forestScene(forest, settings, seasonShader) {

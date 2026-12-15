@@ -118,8 +118,9 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   geo.computeVertexNormals()
   const cover = new T.InstancedMesh(geo, new T.MeshLambertMaterial({ side: T.DoubleSide }), centres.length)
   centres.forEach(([x, z], i) => {
-    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).scale(new T.Vector3().setScalar(.46 + .54 * matrix + .19 * shoots * (lit ? matrix : 1))).setPosition(x, 0, z))
-    cover.setColorAt(i, coverColour.clone().multiplyScalar(.54 + .58 * rng()))
+    const flush = lit ? shoots * (.62 + .22 * Math.sin(x * 3 + z) + .16 * Math.cos(i)) : 0
+    cover.setMatrixAt(i, new T.Matrix4().makeRotationY(i).scale(new T.Vector3().setScalar(.46 + .64 * flush + .54 * matrix + .19 * shoots * (lit ? matrix : 1))).setPosition(x, 0, z))
+    cover.setColorAt(i, coverColour.clone().lerp(new T.Color('#9cbb41'), flush).multiplyScalar(.54 + .58 * rng()))
   })
   place(cover, 'Understory', 0, 0, 0).castShadow = lit
   if (lit && shoots) {
@@ -184,9 +185,11 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   for (let i = 0; i < 15; i++) {
     const a = i * 2 * Math.PI / 15, r = 34 + rng() * 7, x = 10 + r * Math.sin(a), z = 7 + r * Math.cos(a)
     const h = 3 + rng() * 3
-    box('Neighbour', x, h / 2, z, 8, h, 6, '#cac0af').castShadow = false
+    const first = lawn.children.length
+    const paintTone = lit ? ['#99a6a3', '#af8474', '#ddd4c0', '#9c9587'][i % 4] : '#cac0af'
+    box('Neighbour', x, h / 2, z, 8, h, 6, paintTone).castShadow = false
     if (lit) {
-      const siding = surface(new T.PlaneGeometry(8, h), '#b5afa0', [2, 1])
+      const siding = surface(new T.PlaneGeometry(8, h), paintTone, [2, 1])
       const paint = siding.material.map.image.getContext('2d')
       paint.fillStyle = '#40352e44'
       for (let y = 0; y < 512; y += 18) paint.fillRect(0, y, 512, 2)
@@ -210,18 +213,37 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
       slope.scale.x = 8.6 / 20.64
       place(slope, 'Shingles', x, h + .73, z + side * 1.61).rotation.x = side * .44
     }
+    if (lit) {
+      // Transform each lot around its own foundation, not the survey origin.
+      if (i % 3) box('Chimney', x + 2.5, h + .96, z, .68, 2.6, .75, '#825b50')
+      const lot = new T.Group()
+      lot.position.set(x - 10, 0, z - 7)
+      for (const piece of lawn.children.slice(first)) {
+        piece.position.sub(lot.position)
+        lot.add(piece)
+      }
+      lot.rotation.y = .41 * Math.sin(i * 9 + 1) + (i % 3 === 1 ? Math.PI / 2 : 0)
+      lot.position.multiplyScalar(.88 + .23 * Math.cos(i * 4))
+      lot.scale.set(1 + .24 * Math.sin(i * 7), i % 3 ? 1 : .68, 1)
+      lot.updateMatrix()
+      for (const piece of lot.children.slice()) {
+        piece.applyMatrix4(lot.matrix)
+        lawn.add(piece)
+      }
+    }
     if (!lit) for (const sign of [-1, 1]) box('Roof', x, h + .65, z + sign * 1.6, 8.6, .22, 3.7, '#656363').rotation.x = sign * .44
   }
   // Reuse two reduced crowns around the block, keeping their leaf masks.
   const speciesList = ['Red Maple', 'White Oak']
   if (lit) speciesList.push('American Basswood', 'Sugar Maple')
   for (const [index, species] of speciesList.entries()) {
-    const full = day ? (lit ? .18 * ease(94 + index * 2, 114) + .82 * ease(115 + index * 2, 146) : ease(106 + index * 7, 146)) * (1 - ease(289, 308)) : 1
+    const full = day ? (lit ? .42 * ease(94 + index * 2, 114) + .58 * ease(115 + index * 2, 146) : ease(106 + index * 7, 146)) * (1 - (lit && index === 0 ? ease(273, 293) : ease(289, 308))) : 1
     const leaf = new T.Color(index ? '#42652d' : '#64813c')
     if (day) leaf.lerp(new T.Color('#adc860'), 1 - ease(121, 151))
       .lerp(new T.Color(index ? '#996035' : '#ca5831'), ease(265, 291))
     // Swelling buds and small flower clusters precede the leaf canopy.
-    if (lit) leaf.lerp(new T.Color(index ? '#a98b54' : '#973f33'), 1 - ease(109, 123))
+    if (lit) leaf.lerp(new T.Color(index ? '#bfd65e' : '#973f33'), 1 - ease(109, 123))
+      .lerp(new T.Color(['#ba5338', '#91562f', '#637337', '#e8b934'][index]), ease(266, 290))
     const tree = createForestModel({ species, ...(lit && { seed: 231 + index }), ...(day && { density: full, leafSize: (lit ? .31 : .21) * Math.sqrt(full) }),
       ...(!full && { habit: 'winter' }), organ: 'none', leaf: '#' + leaf.getHexString(), tips: '#93a65a' },
       { detail: lit ? .27 : .09, meshlets: false })
@@ -239,7 +261,7 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
           .setPosition(r * Math.cos(a), 0, r * Math.sin(a)))
       }
       // Off-lot trunks otherwise project across the entire survey at low sun.
-      if (lit) row.castShadow = day > 116 && day < 312
+      if (lit) row.castShadow = day > 56 && day < 312
       place(row, 'Neighbour tree', 10, 0, 7)
     }
     tree.dispose()

@@ -453,12 +453,25 @@ export function planForest(query = {}, options = {}) {
         plant.depth *= 1 - rest * (.29 + .13 * Math.cos(i * 7))
         plant.lean = rest * (.09 + .18 * Math.sin(i * 17))
       }
+      if (home && config.look && ![1456, 1457, 1528].includes(id)) {
+        const variation = Math.sin(i * 17 + plant.yaw)
+        const spring = Math.exp(-(((config.phenology.day - 111) / 18) ** 2))
+        const size = 1 + spring * (.32 + .26 * Math.cos(i * 7))
+        plant.width *= size
+        plant.depth *= size * (1 + .16 * variation)
+        if (![1453, 1454, 1485, 1507].includes(id)) plant.height *= 1 + .16 * variation + .23 * spring
+        plant.lean = (plant.lean || 0) + .13 * Math.sin(i * 11)
+      }
       const cohort = (plant.seed ?? (config.seed + i)) % 3
       const key = plant.model + ':' + cohort
       if (!cohorts.has(key)) {
         const { day } = phenology(id, config.phenology.day, [0, undefined, 12][cohort])
         cohorts.set(key, models.length)
-        models.push({ ...model, phenology: { ...config.phenology, day, ...(config.phenology.cutback ? { siteDay: config.phenology.day } : {}) } })
+        models.push({ ...model, phenology: { ...config.phenology,
+          // A sheltered bed advances cool-season shoots and serviceberry bloom.
+          day: home && config.look && [1455, 1507, 1450, 1456, 1475, 1470, 1444, 1447, 1468, 1505].includes(id)
+            ? day + Math.round(15 * Math.exp(-(((day - 108) / 19) ** 2))) : day,
+          ...(config.phenology.cutback ? { siteDay: config.phenology.day } : {}) } })
       }
       plant.model = cohorts.get(key)
     }

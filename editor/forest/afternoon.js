@@ -32,8 +32,12 @@ function skyDome(direction, summer, day) {
         for(int i=0;i<5;i++){n+=noise2d(p)*w; p=mat2(1.7,1.2,-1.2,1.7)*p;w*=.5;}
         float cloud=smoothstep(.46+.09*summer,.78,n)*smoothstep(.01,.18,d.y);
         vec3 blue=mix(vec3(.58,.76,1.),vec3(.065,.26,.63),pow(max(0.,d.y),.44));
+        float cold=1.-smoothstep(.08,.45,summer);
+        float fall=exp(-pow(abs(date-293.)/33.,2.));
+        blue=mix(blue,vec3(.48,.54,.63),.68*cold)*(1.-.32*fall);
+        cloud*=1.-.85*fall-.1*cold;
         float mu=max(0.,dot(d,sun));
-        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*(.24*pow(mu,18.)+6.*pow(mu,420.));
+        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*((.24+.55*cold+.28*fall)*pow(mu,18.)+9.*pow(mu,310.));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -57,9 +61,9 @@ function transmit(material) {
       .replace('#include <lights_fragment_begin>', T.ShaderChunk.lights_fragment_begin)
       .replace(/(getDirectionalLightInfo\([\s\S]*?)(RE_Direct\()/, `$1
         reflectedLight.directDiffuse += directLight.color * vec3(1.,.84,.57) *
-          (.22*diffuseColor.rgb + .085*sqrt(max(vec3(0.),diffuseColor.rgb))) *
+          (.31*diffuseColor.rgb + .26*sqrt(max(vec3(0.),diffuseColor.rgb))) *
           pow(max(0.,dot(-geometryViewDir,directLight.direction)),3.) *
-          (.42+.58*abs(dot(normal,directLight.direction)));
+          (.32+.95*pow(1.-abs(dot(normal,geometryViewDir)),2.));
         $2`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         // Keep very dark husks responsive to skylight and the key.
@@ -109,6 +113,9 @@ function lens(autumn, winter) {
           c/=weight;
         }
         c=max(c*balance*ao,vec3(0.));
+        // Compress the gamut near saturated reds and blue-green highlights.
+        float hot=max(c.r-max(c.g,c.b),min(c.g,c.b)-c.r);
+        c=mix(c,vec3(dot(c,vec3(.30,.56,.14))),.16*smoothstep(.04,.24,hot));
         float peak=max(c.r,max(c.g,c.b));
         c*=1.54/(1.+.74*peak);
         c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,.945);
@@ -147,11 +154,13 @@ export function afternoon(scene, sun, hemi, forest) {
   const day = forest.plan.config.phenology.day, direction = solarDirection(day)
   const summer = .5 + .5 * Math.cos((day - 172) * 2 * Math.PI / 365)
   const autumn = Math.exp(-(((day - 293) / 32) ** 2))
+  direction.y *= .7 + .3 * summer
+  direction.normalize()
   sun.position.copy(direction).multiplyScalar(36)
-  sun.color.set(0xe1edff).lerp(new T.Color(0xffecd0), Math.min(1, summer * 2)).lerp(new T.Color(0xffce87), autumn)
+  sun.color.set(0xffe4ba).lerp(new T.Color(0xffecd0), Math.min(1, summer * 2)).lerp(new T.Color(0xffce87), autumn)
   sun.intensity = 3.25 + 2 * summer
   hemi.intensity = 1.58 + .61 * summer
-  hemi.color.set(0xe5efff)
+  hemi.color.set(0xb9d5ff)
   hemi.groundColor.set(0xc7ac8d)
   sun.shadow.mapSize.set(4096, 4096)
   Object.assign(sun.shadow, { bias: -.000075, normalBias: .003, radius: 1.55 })
@@ -167,7 +176,7 @@ export function afternoon(scene, sun, hemi, forest) {
     }
   }
   scene.renderGarden = (renderer, camera, options) => {
-    scene.fog.density = (.004 + .006 * summer) * Math.min(1, 4 / Math.max(1, camera.position.y))
+    scene.fog.density = .009 * Math.min(1, 5 / Math.max(5, camera.position.y))
     // A centimetre near plane loses millimetre paving detail at survey height.
     const near = camera.near
     const survey = camera.isPerspectiveCamera && camera.position.y > 25
