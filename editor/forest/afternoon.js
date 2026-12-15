@@ -30,10 +30,10 @@ function skyDome(direction, summer) {
         vec2 p=d.xz*2./max(.08,d.y+.08);
         float n=0.,w=.52;
         for(int i=0;i<5;i++){n+=noise2d(p)*w; p=mat2(1.7,1.2,-1.2,1.7)*p;w*=.5;}
-        float cloud=smoothstep(.38+.13*summer,.75,n)*smoothstep(.01,.18,d.y);
-        vec3 blue=mix(vec3(.86,.92,1.),vec3(.115,.35,.7),pow(max(0.,d.y),.44));
+        float cloud=smoothstep(.46+.09*summer,.78,n)*smoothstep(.01,.18,d.y);
+        vec3 blue=mix(vec3(.58,.76,1.),vec3(.065,.26,.63),pow(max(0.,d.y),.44));
         float mu=max(0.,dot(d,sun));
-        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*(.46*pow(mu,12.)+6.*pow(mu,420.));
+        vec3 c=mix(blue,vec3(1.55,1.54,1.5),cloud)+vec3(1.,.83,.56)*(.24*pow(mu,18.)+6.*pow(mu,420.));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
@@ -54,8 +54,8 @@ function transmit(material) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_begin>',
       T.ShaderChunk.lights_fragment_begin.replace('directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;',
         `directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
-        reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * .32 *
-          pow(max(0.,dot(-geometryViewDir,directLight.direction)),4.) * (.4+.6*abs(dot(normal,directLight.direction)));`))
+        reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * .53 *
+          pow(max(0.,dot(-geometryViewDir,directLight.direction)),2.) * (.4+.6*abs(dot(normal,directLight.direction)));`))
   }
 }
 
