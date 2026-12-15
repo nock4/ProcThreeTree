@@ -73,7 +73,34 @@ function terrain({ site, instances }, rng, p, bed) {
   return mesh
 }
 
-export function forestScene(forest, settings) {
+import { seasonWeather } from '../../src/phenology.js'
+
+
+// Drape Studio's Season surface over the actual terrain (including slopes).
+function seasonalGround(floor, plan, fragmentShader) {
+  const { snow, frost, litter } = seasonWeather(plan.config.phenology.day)
+  if (!(snow || frost || litter)) return
+  const surfaces = []
+  floor.traverse(m => { if (m.isMesh && !m.isReflector) surfaces.push(m) })
+  for (const mesh of surfaces) {
+    const material = new T.ShaderMaterial({
+      defines: { BED_SEASON: 1 }, transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+      uniforms: {
+        fxSeason: { value: new T.Vector4(0, 0, litter, frost) },
+        fxAir: { value: new T.Vector4(0, snow, 0, 0) },
+        fxHarm: { value: new T.Vector4() }, fxTime: { value: 0 },
+      },
+      vertexShader: `varying vec2 coord;
+        void main(){vec4 w=modelMatrix*vec4(position,1.);coord=w.xz;
+          gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader,
+    })
+    mesh.add(new T.Mesh(mesh.geometry, material))
+  }
+}
+
+export function forestScene(forest, settings, seasonShader) {
   const scene = new T.Scene(),
     { plan } = forest,
     { radius: r } = plan.site
@@ -128,6 +155,7 @@ export function forestScene(forest, settings) {
   scene.setGround = (plan, p = defaultGround(plan)) => {
     clearGround()
     floor = plan.config.placements ? prairieFloor(plan) : terrain(plan, random(p.seed + 32), p, plan.config.bed)
+    if (plan.config.phenology && seasonShader) seasonalGround(floor, plan, seasonShader)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null

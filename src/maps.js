@@ -6,6 +6,7 @@ import { outlineWidth, veinPattern, edgeOffset } from './leaf-design.js'
 import { conditionMaterial } from './conditions.js'
 import { paintNature } from './nature/texture.js'
 import { paintStone } from './rocks/material.js'
+import { seasonalRecipe } from './phenology.js'
 import { growthParameters } from './growth.js'
 import { foliageMips } from './foliage-mips.js'
 import { flowerSurface } from './plants/flower-surface.js'
@@ -23,7 +24,7 @@ const sat = (x) => Math.max(0, Math.min(1, x))
 const smooth = (x) => x * x * (3 - 2 * x)
 const mix = (a, b, k) => a + (b - a) * k
 export function generateMaps(input = {}, kind = 'bark') {
-  const p = conditionMaterial(growthParameters(rules(input))),
+  const p = conditionMaterial(growthParameters(seasonalRecipe(rules(input)))),
     wood = kind === 'bark' || kind === 'stone',
     n = (wood && p.barkResolution) || p.resolution,
     field = p.asset === 'rock' ? null : noiseSource(p.seed + 13)

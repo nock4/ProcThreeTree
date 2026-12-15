@@ -24,6 +24,7 @@ import {
 } from './plants/australian-trees.js'
 import { branchReach, woodlandCrowns } from './plants/woodlands.js'
 import { detailCanopy } from './canopy.js'
+import { seasonalRecipe } from './phenology.js'
 import { autumnLeaves } from './autumn.js'
 import { growFlowers } from './plants/flowers.js'
 import { growCards, emptyBark } from './plants/cards.js'
@@ -148,7 +149,7 @@ export function cardGeometry(recipe) {
 }
 const patchGrowers = { flower: growFlowers, crop: growCrop, fern: growFern, grass: growTussock }
 export function grow(input = {}) {
-  const recipe = rules(input)
+  const recipe = seasonalRecipe(rules(input))
   if (recipe.asset === 'nature')
     return { wood: emptyBark(new Batch(1)), ...growNature(recipe, new Batch(8192), random(recipe.seed)) }
   if (recipe.asset === 'rock')

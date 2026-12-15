@@ -77,6 +77,7 @@ export function partKey(part, recipe) {
         part === 'bark' && k === 'resolution' ? recipe.barkResolution || recipe.resolution : recipe[k],
       )
       .join('|') +
+    (recipe.phenology ? '|day' + recipe.phenology.day : '') +
     (part === 'geometry' && recipe.growth ? '|' + JSON.stringify(recipe.growth) : '') +
     (recipe.epiphytes && part !== 'bark'
       ? '|mounts' + (part === 'geometry' ? JSON.stringify(recipe.epiphytes) : '')

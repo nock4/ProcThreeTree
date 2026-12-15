@@ -1,6 +1,7 @@
 import { plantBed } from './bed.js'
 import { footprints } from '../nature/footprints.js'
 import { epiphyteSettings } from '../epiphyte-settings.js'
+import { phenology, phenologyId, wholeDay } from '../phenology.js'
 import { growthSettings } from '../growth-settings.js'
 import { cardLayouts, michiganPresets } from '../plants/catalog.js'
 import { findSpecies, findAssets, assetVariants, variantRecipe, assetCatalog } from '../catalog.js'
@@ -80,6 +81,7 @@ export function forestSettings(input) {
   }
   if (input.epiphytes != null && input.epiphytes !== false)
     config.epiphytes = epiphyteSettings(input.epiphytes)
+  if (input.phenology) config.phenology = { day: wholeDay(input.phenology.day) }
   if (input.growth != null && input.growth !== false) config.growth = growthSettings(input.growth)
   if (input.nearDetail != null && input.nearDetail !== false) {
     const near = input.nearDetail === true ? {} : input.nearDetail
@@ -425,6 +427,23 @@ export function planForest(query = {}, options = {}) {
         models.push({ ...models[p.model], detail: 'closeup' })
       }
       p.model = promoted.get(p.model)
+    }
+  }
+  if (config.phenology) {
+    // Share three timing cohorts per model; never duplicate an entire mesh per specimen.
+    const cohorts = new Map()
+    for (const [i, plant] of instances.entries()) {
+      const model = models[plant.model]
+      const id = phenologyId(model.species)
+      if (!id) continue
+      const cohort = (plant.seed ?? (config.seed + i)) % 3
+      const key = plant.model + ':' + cohort
+      if (!cohorts.has(key)) {
+        const { day } = phenology(id, config.phenology.day, [0, undefined, 12][cohort])
+        cohorts.set(key, models.length)
+        models.push({ ...model, phenology: { day } })
+      }
+      plant.model = cohorts.get(key)
     }
   }
   return { config, site, models, instances }

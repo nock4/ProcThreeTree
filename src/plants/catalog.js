@@ -158,7 +158,7 @@ export const hasPatchMesh = (name) =>
   !!michiganCover[name]?.tuft ||
   Object.hasOwn(colombiaGrass, name) ||
   Object.hasOwn(meadowGrasses, name)
-export const isPatchMesh = (p) => p.detail === 'closeup' && (p.prairieMesh || hasPatchMesh(p.species))
+export const isPatchMesh = (p) => (p.detail === 'closeup' || !!p.phenology) && (p.prairieMesh || hasPatchMesh(p.species))
 export const isTreeMesh = (p) => !p.asset && p.detail === 'closeup' && (!plantKind[p.species] || Object.hasOwn(woodyShrubs, p.species))
 export const meshAtlas = (p) => isPatchMesh(p) || isTreeMesh(p)
 export const fruitShape = (s) => s === 'apple' || s === 'citrus'

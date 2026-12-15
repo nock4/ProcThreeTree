@@ -17,6 +17,7 @@ import { naturePresets, isNature, natureLimits, natureRecipe } from './nature/ca
 import { countryNature } from './plants/countries/index.js'
 import { isRock, rockRules, rockLimits } from './rocks/catalog.js'
 import { epiphyteSettings } from './epiphyte-settings.js'
+import { phenologyId, wholeDay } from './phenology.js'
 import { growthSettings } from './growth-settings.js'
 import {
   bushPresets,
@@ -2422,6 +2423,7 @@ export function rules(input = {}) {
     r.epiphytes = epiphyteSettings(input.epiphytes)
   if (!plantKind[species] && input.growth != null && input.growth !== false)
     r.growth = growthSettings(input.growth)
+  if (input.phenology && phenologyId(species)) r.phenology = { day: wholeDay(input.phenology.day) }
   if (input.leafImages === true && nativeLeaf(r)) r.leafImages = true
   return r
 }

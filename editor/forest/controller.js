@@ -1,3 +1,5 @@
+import noise from '../effect-noise.glsl?raw'
+import groundEffect from '../effect-ground.glsl?raw'
 import { defaultGround } from './ground.js'
 import { grassPresets, groundSettings } from '../../src/ground.js'
 import { spanDistance } from '../framing.js'
@@ -193,6 +195,7 @@ export function forestController({
         // invalidating the trail, grass, contact shade or shadow target.
         if (
           previous &&
+          previous.config.phenology?.day === plan.config.phenology?.day &&
           previous.site.phase === plan.site.phase &&
           previous.site.rockOnly === plan.site.rockOnly &&
           groundCoverOnly(previous) === groundCoverOnly(plan) &&
@@ -206,7 +209,7 @@ export function forestController({
         } else disposeScene()
         cache.retain(models)
         forest = assembleForest(plan, models, atlases)
-        scene ??= forestScene(forest, ground)
+        scene ??= forestScene(forest, ground, noise + groundEffect)
         if (plan.config.bed === 'lurie') {
           // Represent this surveyed row as one sheared mass on the ground layer.
           for (const batch of forest.batches)
@@ -444,6 +447,7 @@ export function forestController({
     },
     enter(file, initialSeed, initialCount) {
       delete config.bed
+      delete config.phenology
       delete config.placements
       ground = file?.ground
       if (file) {
