@@ -2,7 +2,7 @@ import { createForestModel } from '../../src/forest/model.js'
 import * as T from 'three'
 
 // Survey metres from the north-west corner. Ground sits 25 mm below plant roots.
-export function addBackyard(lawn, soil, surface, rng, day) {
+export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   const ease = (a, b) => T.MathUtils.smoothstep(day, a, b)
   const green = day ? ease(82, 120) * (1 - ease(301, 336)) : 1
   const shoots = day ? ease(84, 106) * (1 - ease(117, 145)) : 0
@@ -64,11 +64,34 @@ export function addBackyard(lawn, soil, surface, rng, day) {
     const side = i >= 125, x = side ? (i < 213 ? 0 : 20) : (i + .5) * .16
     const z = side ? ((i - 125) % 88 + .5) * 14 / 88 : 14
     boards.setMatrixAt(i, new T.Matrix4().makeRotationY(side ? Math.PI / 2 : 0).setPosition(x, .9, z))
-    boards.setColorAt(i, new T.Color('#a47955').multiplyScalar(.78 + rng() * .36))
+    boards.setColorAt(i, new T.Color(lit ? '#998879' : '#a47955').multiplyScalar(.78 + rng() * .36))
   }
   place(boards, 'Cedar fence', 0, 0, 0).castShadow = true
   for (const x of [0, 20]) box('Cap', x, 1.78, 7, .1, .04, 14, '#815f42')
   box('Cap', 10, 1.78, 14, 20, .04, .1, '#815f42')
+  if (lit) {
+    const grain = surface(boards.geometry, '#f2f0ea', [1, 1]).material.map
+    const ctx = grain.image.getContext('2d')
+    for (let i = 0; i < 800; i++) {
+      ctx.fillStyle = rng() < .5 ? '#ffffff22' : '#3023191e'
+      ctx.fillRect(rng() * 512, rng() * 512, 1 + 6 * rng(), 80 * rng())
+    }
+    boards.material.map = grain
+    for (const y of [.36, 1.43]) {
+      for (const x of [.06, 19.94]) box('Rail', x, y, 7, .08, .11, 14, '#796b60')
+      box('Rail', 10, y, 13.94, 20, .11, .08, '#796b60')
+    }
+    for (const x of [-5, 25]) {
+      place(surface(new T.PlaneGeometry(10, 19).rotateX(-Math.PI / 2), '#758552', [4, 9]), 'Yard', x, -.014, 7)
+      box('Hedge', x, .36, 3, 10, .76, .45, '#475933')
+      box('Drive', x + 1, -.01, 7, 1.2, .03, 17, '#acaa9a')
+    }
+    for (let i = 0; i < 12; i++) {
+      const shrub = new T.Mesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ color: '#536637' }))
+      shrub.scale.set(1.45, .55 + rng(), 1.1)
+      place(shrub, 'Hedge', i * 1.8, .3, 15.4 + rng()).castShadow = true
+    }
+  }
   // Low, arching ground layer. Leave a clear margin along the hardscape.
   const blades = [], centres = []
   for (let i = 0; i < 90; i++) {
@@ -142,25 +165,30 @@ export function addBackyard(lawn, soil, surface, rng, day) {
     for (const sign of [-1, 1]) box('Roof', x, h + .65, z + sign * 1.6, 8.6, .22, 3.7, '#656363').rotation.x = sign * .44
   }
   // Reuse two reduced crowns around the block, keeping their leaf masks.
-  for (const [index, species] of ['Red Maple', 'White Oak'].entries()) {
-    const full = day ? ease(106 + index * 7, 146) * (1 - ease(289, 308)) : 1
+  const speciesList = ['Red Maple', 'White Oak']
+  if (lit) speciesList.push('American Basswood', 'Sugar Maple')
+  for (const [index, species] of speciesList.entries()) {
+    const full = day ? ease(lit ? 115 + index * 2 : 106 + index * 7, 146) * (1 - ease(289, 308)) : 1
     const leaf = new T.Color(index ? '#42652d' : '#64813c')
     if (day) leaf.lerp(new T.Color('#adc860'), 1 - ease(121, 151))
       .lerp(new T.Color(index ? '#996035' : '#ca5831'), ease(265, 291))
-    const tree = createForestModel({ species, ...(day && { density: full, leafSize: .21 * Math.sqrt(full) }),
+    const tree = createForestModel({ species, ...(lit && { seed: 231 + index }), ...(day && { density: full, leafSize: .21 * Math.sqrt(full) }),
       ...(!full && { habit: 'winter' }), organ: 'none', leaf: '#' + leaf.getHexString(), tips: '#93a65a' },
-      { detail: .09, meshlets: false })
+      { detail: lit ? .27 : .09, meshlets: false })
     const height = tree.bounds.getSize(new T.Vector3()).y
     for (const part of tree.children) {
       const { map, alphaTest, side, vertexColors } = part.material
       const material = new T.MeshLambertMaterial({ map: map?.clone() ?? null, alphaTest, side, vertexColors })
-      const row = new T.InstancedMesh(part.geometry.clone(), material, 18)
+      const row = new T.InstancedMesh(part.geometry.clone(), material, lit ? 6 : 18)
       for (let j = 0; j < row.count; j++) {
-        const i = 2 * j + index, a = i * Math.PI / 18, r = 21 + 4 * Math.sin(i * 4)
-        const scale = (10 + 3 * Math.cos(i * 5)) / height
-        row.setMatrixAt(j, new T.Matrix4().makeRotationY(i).scale(new T.Vector3(scale, scale, scale))
+        const i = speciesList.length * j + index
+        const a = lit ? (i + .44 * Math.sin(5 * i)) * Math.PI / 12 : i * Math.PI / 18
+        const r = lit ? 20 + 6 * Math.sin(i * 17) : 21 + 4 * Math.sin(i * 4)
+        const scale = (lit ? 10 + 5 * Math.sin(i * 8) : 10 + 3 * Math.cos(i * 5)) / height
+        row.setMatrixAt(j, new T.Matrix4().makeRotationY(i).scale(new T.Vector3(scale, lit ? scale * (1 + .15 * Math.sin(i)) : scale, scale))
           .setPosition(r * Math.cos(a), 0, r * Math.sin(a)))
       }
+      if (lit) row.castShadow = true
       place(row, 'Neighbour tree', 10, 0, 7)
     }
     tree.dispose()

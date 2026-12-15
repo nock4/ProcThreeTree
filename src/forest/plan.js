@@ -54,6 +54,7 @@ export function forestSettings(input) {
     if (!['wet', 'wood', 'prairie', 'oudolf', 'lurie', 'backyard'].includes(input.bed)) throw RangeError('Invalid bed')
     config.bed = input.bed
     const home = config.bed === 'backyard'
+    if (home && input.look === 'afternoon') config.look = input.look
     if (home || config.bed === 'oudolf' || config.bed === 'lurie') {
       const lurie = config.bed === 'lurie'
       const palette = home

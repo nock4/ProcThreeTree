@@ -194,7 +194,7 @@ export function forestController({
         // Within a seed family, wind, tint and tree size can change without
         // invalidating the trail, grass, contact shade or shadow target.
         if (
-          previous &&
+          previous && !scene.renderGarden && !plan.config.look &&
           previous.config.phenology?.day === plan.config.phenology?.day &&
           previous.config.phenology?.cutback === plan.config.phenology?.cutback &&
           previous.site.phase === plan.site.phase &&
@@ -436,7 +436,8 @@ export function forestController({
         redraw()
       }, 105)
       scene.updateGround(camera, time, wind)
-      renderer.render(scene, camera)
+      if (scene.renderGarden) scene.renderGarden(renderer, camera)
+      else renderer.render(scene, camera)
     },
     get name() {
       return 'forest-' + config.seed

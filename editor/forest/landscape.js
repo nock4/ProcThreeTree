@@ -1,3 +1,4 @@
+import { afternoon } from './afternoon.js'
 import { addBackyard } from './backyard.js'
 import { addLurie } from './lurie.js'
 import { bank } from '../../src/forest/bed.js'
@@ -193,9 +194,11 @@ export function forestScene(forest, settings, seasonShader) {
     if (field) scene.add(field)
   }
   scene.setGround(plan, settings)
+  const disposeLook = plan.config.look && plan.config.phenology ? afternoon(scene, sun, hemi, forest) : null
   scene.updateGround = (...args) => field?.update(...args)
   scene.dispose = () => {
     clearGround()
+    disposeLook?.()
     shadow.dispose()
     scene.clear()
   }
@@ -289,7 +292,7 @@ function prairieFloor(plan) {
   soil.position.y = .02
   lawn.add(soil)
   if (plan.config.bed === 'backyard') {
-    addBackyard(lawn, soil, surface, rng, plan.config.phenology?.day)
+    addBackyard(lawn, soil, surface, rng, plan.config.phenology?.day, !!(plan.config.look && plan.config.phenology))
     return lawn
   }
   if (plan.config.bed === 'lurie') {
