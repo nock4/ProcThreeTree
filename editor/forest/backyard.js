@@ -26,7 +26,13 @@ export function addBackyard(lawn, soil, surface, rng, day, lit = false) {
   }
   function disc(name, x, z, rx, rz, y, color) {
     const geo = new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2).scale(rx, 1, rz)
-    place(surface(geo, color, [rx * 2, rz * 2]), name, x, y, z)
+    const patch = place(surface(geo, color, [rx * 2, rz * 2]), name, x, y, z)
+    if (lit && name === 'Mown lawn') {
+      const tile = patch.material.map.image.getContext('2d')
+      tile.globalAlpha = .76
+      tile.fillStyle = '#' + new T.Color('#908361').lerp(new T.Color('#597848'), green).getHexString()
+      tile.fillRect(0, 0, tile.canvas.width, tile.canvas.height)
+    }
     if (name === 'Stepper') {
       const edge = new T.CylinderGeometry(rx, rx, y + .01, 48).scale(1, 1, rz / rx)
       place(surface(edge, '#83796a', [1, 1]), name, x, y / 2 - .006, z).castShadow = true

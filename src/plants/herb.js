@@ -57,10 +57,15 @@ export function herb(p, s, batch, rng) {
   const butterfly = season && p.species === 'Butterfly Milkweed'
   const dock = season && p.species === 'Prairie Dock'
   const mint = season && p.species === 'Virginia Mountain Mint'
-  if (dock) s = { ...s, stems: 6, branches: 8, radius: .082, girth: .009 }
+  if (dock) s = { ...s, stems: 2, branches: 3, radius: .041, girth: .006, reach: .34 }
   if (season && p.species === 'Spotted Joe Pye Weed') s = { ...s, stems: 5, radius: s.radius * 1.58 }
   if (mint) s = { ...s, stems: 10, girth: .0026, width: .011, radius: .019, branches: 5 }
-  if (season && p.species === 'Butterfly Milkweed') s = { ...s, stems: 4, branches: 2, reach: .102, nodes: 25, radius: .031, florets: 24 }
+  if (butterfly) s = { ...s, stems: 6, branches: 3, reach: .119, nodes: 31, radius: .036, florets: 24,
+    width: .033, length: .107, habit: { ...s.habit, variation: .11, root: .45 } }
+  const culver = season && p.species === "Culver's Root"
+  if (culver) s = { ...s, stems: 3, radius: .008, length: .14, width: .031, spike: .24 }
+  if (season && s.head === 'onion') s = { ...s, length: s.length * .72 }
+  if (season && p.species === 'Gray-headed Coneflower') s = { ...s, length: .185, width: .115, divided: 3 }
   // Draw the old crown in metres, independent of the new shoot scale and RNG.
   if (season?.stubble || (season?.thatch && !season.resting && s.tuft !== 'june')) {
     const old = surfaces(batch, { ...p, height: 1 })
@@ -111,7 +116,9 @@ export function herb(p, s, batch, rng) {
     if (s.tuft === 'fountain' && showing) tips.set('#dbbc83')
     if (s.tuft && season.lodging) tips.lerp(new Color('#ddcba8'), season.lodging)
     if (p.species === 'Spotted Joe Pye Weed' && season.flowerOpen) tips.set('#c27da8')
-    if (season.flowerOpen && s.head === 'daisy') core.set(dock ? '#bc7210' : '#a8a58c')
+    if (season.flowerOpen && s.head === 'daisy') core.copy(dock ? tips : new Color('#a8a58c'))
+    if (butterfly && season.flowerOpen) tips.lerp(core, .34)
+    if (season.flowerOpen && p.species === 'Gray-headed Coneflower') core.lerp(leaf, .32).lerp(new Color(s.core), season.seedFrac)
     if (dock) tips.set(spent ? '#45372b' : '#ffce16')
     if (season.meadow === 'composite') {
       if (season.flowerOpen) core.set(s.core ?? '#b57614')
@@ -312,12 +319,12 @@ export function herb(p, s, batch, rng) {
       return
     }
     if (s.head === 'daisy') {
-      const axis = ray(rng() * 6.28).addScaledVector(up, dock ? 1.65 : s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
+      const axis = ray(rng() * 6.28).addScaledVector(up, dock ? 1.65 : season && p.species === 'Gray-headed Coneflower' ? 12 : s.drop ? 4 : s.rays === 24 ? .35 + rng() * .32 : .5 + rng()).normalize()
       const radial = frame(axis)
       const ratibida = season && p.species === 'Gray-headed Coneflower'
       const cone = p.species === 'Gray-headed Coneflower'
-      bead(cone ? off(q, axis, (ratibida ? .54 : .39) * r) : q, axis, r * (ratibida ? .19 : cone ? .28 : .32),
-        r * (ratibida ? .66 : cone ? .54 : s.drop ? .56 : .2), core, 12, 5)
+      bead(cone ? off(q, axis, (ratibida ? .72 : .39) * r) : q, axis, r * (ratibida ? .29 : cone ? .28 : .32),
+        r * (ratibida ? .82 : cone ? .54 : s.drop ? .56 : .2), core, 12, 5)
       const rays = season ? Math.ceil((ratibida ? 7 : s.rays) * Math.min(1, season.flowerOpen * 1.7)) : s.rays
       const divisions = ratibida || season?.meadow ? rays : s.rays
       for (let k = 0; k < rays; k++) {
@@ -480,7 +487,7 @@ export function herb(p, s, batch, rng) {
           const foot = off(q, d, dock ? .08 : 0).addScaledVector(up, dock ? .18 : 0)
           if (dock) twig(q, foot, .005)
           blade(foot, up, d, l * (.27 + rng() * .58), w, l * (.52 + .45 * rng()),
-            l * (dock ? .08 : .25), c, { rows: 14, cols: 4, shape: dock ? .43 : .79, flare: dock ? -.94 : -.62, ripple: .13, serration: dock ? .09 : 0 })
+            l * (dock ? .08 : season ? .37 : .25), c, { rows: 14, cols: 4, shape: dock ? .43 : .79, flare: dock ? -.94 : -.62, ripple: .13, serration: dock ? .09 : 0 })
           continue
         }
         if (s.head === 'thimble' || s.head === 'senna') {
@@ -543,7 +550,7 @@ export function herb(p, s, batch, rng) {
             const u = k / (s.divided + 1)
             for (const sign of [-1, 1])
               blade(q.clone().lerp(tip, u), up, ray(a + sign * 1.1), w * Math.sin(2.9 * u),
-                l * (upright ? .49 : .7) / s.divided, w * .2, w * .14, c, { serration: .26, rows: 8, cols: 2 })
+                l * (upright ? .49 : season && p.species === 'Gray-headed Coneflower' ? .21 : .7) / s.divided, w * .2, w * .14, c, { serration: .26, rows: 8, cols: 2 })
           }
           continue
         }
@@ -1098,7 +1105,7 @@ export function herb(p, s, batch, rng) {
       const flowers = season ? 34 : 24
       for (let k = 0; k < flowers; k++) {
         const axis = ray(a + k * turn).addScaledVector(up, -.18 - k * .09).normalize()
-        const neck = off(hub, axis, season ? .024 + .006 * rng() : .035 + .017 * rng())
+        const neck = off(hub, axis, season ? .032 + .008 * rng() : .035 + .017 * rng())
         twig(hub, neck, .0006)
         const rim = off(neck, up, season ? -.005 : -.01)
         tube(neck, rim, .002, .005, tips, 7)
@@ -1255,14 +1262,15 @@ export function herb(p, s, batch, rng) {
       return
     }
     if (s.head === 'spire') {
-      for (let j = 0; j < 6; j++) {
+      for (let j = 0; j < (culver ? 3 : 6); j++) {
         const base = point(1 - s.spike), dir = ray(a + j * turn)
-        const fork = season && p.species === "Culver's Root"
-        const tip = j ? off(base, dir, fork ? .126 : .071).addScaledVector(up, (fork ? .21 : .31) + .12 * rng()) : end
+        const tip = j ? off(base, dir, culver ? .049 : .071).addScaledVector(up, culver ? .19 + .065 * rng() : .31 + .12 * rng()) : end
         twig(base, tip, .0018)
         for (let k = 0; k < 80; k++) {
           const u = k / 80, w = s.radius * (1 - .76 * u)
-          bead(off(base.clone().lerp(tip, .32 + .68 * u), ray(k * turn), .55 * w), up, .64 * w, w, tips, 4, 2)
+          const floret = off(base.clone().lerp(tip, .32 + .68 * u), ray(k * turn), .55 * w)
+          bead(floret, up, .64 * w, w, tips, 4, 2)
+          if (culver && season.flowerOpen) twig(floret, off(floret, ray(k * turn), w).addScaledVector(up, .004), .00045, tips)
         }
       }
       return
@@ -1319,7 +1327,7 @@ export function herb(p, s, batch, rng) {
       const brush = s.head === 'brush',
         lip = s.head === 'lip',
         n = brush ? 76 : lip ? 20 : s.head === 'pea' ? 24 : 27
-      const opening = wand ? Math.max(0, season.flowerOpen - .35 * rng()) : 0
+      const opening = wand ? season.flowerOpen * (.62 + .17 * rng()) : 0
       for (let k = 0; k < n; k++) {
         const t = k / n,
           base = point(1 - s.spike * (1 - t)),
@@ -1339,11 +1347,11 @@ export function herb(p, s, batch, rng) {
           bead(q, up, w * .56, w * .64, new Color('#bba080'), 5, 3)
           continue
         }
-        const bud = brush && season ? !spent && season.stage !== 'fading' && t < 1 - (wand ? opening : season.flowerOpen) :
+        const bud = brush && season ? !spent && (wand || season.stage !== 'fading') && t < 1 - (wand ? opening : season.flowerOpen) :
           p.variant === 'buds' || (brush ? t < 0.24 : t > 0.87)
         tube(base, q, w * 0.29, w * 0.36, bud ? leaf : tips, 5)
         if (bud) {
-          bead(q, up, w * 0.42, w * 0.55, brush ? shade(tips, 0.46) : leaf, 5, 3)
+          bead(q, up, w * (wand ? .73 : .42), w * (wand ? .88 : .55), wand ? leaf : brush ? shade(tips, 0.46) : leaf, 5, 3)
           continue
         }
         if (lip) blade(base, up, dir, w * 1.41, w * 0.32, -0.008, 0.003, leaf, { serration: 0.12 })
@@ -1402,7 +1410,7 @@ export function herb(p, s, batch, rng) {
         base = point(
           (s.branching === 'bushy' ? 0.31 : 0.49) + t * (s.branching === 'bushy' ? 0.58 : 0.4),
         )
-      const drop = s.perfoliate ? .012 + .025 * rng() : p.species === 'Compass Plant' ? .32 + .05 * rng() : .04 + .19 * rng()
+      const drop = butterfly ? .012 + .045 * rng() : s.perfoliate ? .012 + .025 * rng() : p.species === 'Compass Plant' ? .32 + .05 * rng() : .04 + .19 * rng()
       const tip = off(end, ray(b), s.reach * (1 - 0.52 * t)).addScaledVector(
         up,
         -H * (1 - t) * drop,
@@ -1465,10 +1473,10 @@ export function herb(p, s, batch, rng) {
         const rosette = surfaces(batch, { ...p, height: size })
         if (!i) for (let j = 0; j < 11; j++) {
           const dir = ray(phase + turn * j), tier = j / 11
-          const foot = off(new Vector3(), dir, .04 + .13 * tier).addScaledVector(up, .19 - .08 * tier)
+          const foot = off(new Vector3(), dir, .08 + .17 * tier).addScaledVector(up, .29 - .07 * tier)
           rosette.tube(new Vector3(), foot, .007, .004, leaf, 5)
-          rosette.blade(foot, up, dir, .09 + .23 * tier, .132 + .03 * Math.sin(j), .55 - .25 * tier,
-            .046, shade(leaf, .84 + .32 * tier), { rows: 24, cols: 8, shape: .48, flare: -.72, ripple: .15, serration: .06 })
+          rosette.blade(foot, up, dir, .08 + .28 * tier, .162 + .019 * Math.sin(j), .56 - .09 * tier,
+            .046, shade(leaf, .84 + .32 * tier), { rows: 24, cols: 8, shape: .58, flare: -1.28, ripple: .073, serration: .06 })
         }
         const bolt = Math.min(1, Math.max(0, (season.day - 157) / 52))
         if (!bolt) continue
@@ -1482,6 +1490,8 @@ export function herb(p, s, batch, rng) {
         foliage(() => base, 9, a, 3.4, true)
         continue
       }
+      if (wand && !season.resting) foliage(() => base, 18, a, 1.25, true)
+      if (culver) end.y *= 1.09
       if (!woodland(base, end, a, i)) shoot(base, end, a, false)
       continue
     }
@@ -1492,6 +1502,21 @@ export function herb(p, s, batch, rng) {
     const bend = Math.min(1.28, lodge * (1 + .36 * load)) * (.5 + .28 * Math.sin(i * 31 + phase) + .22 * Math.cos(a))
     end.y *= 1 - bend * (.17 + .39 * f)
     if (lodge) end.addScaledVector(d, H * bend * .13)
+    if (season && s.tuft === 'june') {
+      // Compressed panicle: overlapping spikelets taper towards both ends.
+      const glaucous = shade(leaf, .85 + .28 * rng())
+      if (!season.resting) glaucous.b += glaucous.g * .29
+      blade(base, up, d, spread * .26, .0018, H * (.31 - .17 * f), H * .055, glaucous, { rows: 12, cols: 2 })
+      if (!showing || i % 10) continue
+      twig(base, end, .0012)
+      for (let j = 0; j < 40; j++) {
+        const t = j / 40, dir = ray(j * turn), width = .0016 + .0032 * Math.sin(Math.PI * t)
+        const q = base.clone().lerp(end, .827 + .173 * t)
+        const glume = tips.clone().lerp(glaucous, spent ? .13 : .43)
+        bead(off(q, dir, width), up, width * .73, .007, shade(glume, .79 + .39 * rng()), 5, 3)
+      }
+      continue
+    }
     if (s.tuft === 'june') {
       const crown = off(base, up, 0)
       blade(crown, up, d, spread * (.21 + rng() * .29), s.width * .64,
@@ -1499,8 +1524,8 @@ export function herb(p, s, batch, rng) {
       if (showing && i % 9 === 0) {
         twig(base, end, .001)
         for (let j = 0; j < 31; j++) {
-          const q = base.clone().lerp(end, season ? .835 + .165 * j / 31 : .77 + .23 * j / 31)
-          bead(off(q, ray(j * turn), season ? .0016 : .003), up, season ? .002 : .0034, .009, shade(tips, .76 + rng() * .45), 5, 3)
+          const q = base.clone().lerp(end, .77 + .23 * j / 31)
+          bead(off(q, ray(j * turn), .003), up, .0034, .009, shade(tips, .76 + rng() * .45), 5, 3)
         }
       }
       continue
