@@ -120,12 +120,13 @@ export function herb(p, s, batch, rng) {
     return { count: number }
   }
   if (s.head === 'milkweed') {
+    if (season?.flowerOpen) s = { ...s, radius: s.radius * 1.4 }
     for (let i = 0; i < number; i++) {
       const a = phase + turn * i, d = ray(a)
       const root = off(new Vector3(), d, s.spread * .36 * Math.sqrt(i / number))
       const top = off(root, d, .11 * rng()).setY(H * (i ? .56 + .48 * rng() : 1))
       twig(root, top, s.girth)
-      for (let j = 0; j < s.nodes; j++) {
+      for (let j = 0; !season?.resting && j < s.nodes; j++) {
         const t = (j + .5) / s.nodes, q = root.clone().lerp(top, t)
         for (let k = 0; k < s.whorl; k++) {
           const length = s.length * (.6 + .5 * rng()) * (1 - .46 * t ** 4)
@@ -133,16 +134,21 @@ export function herb(p, s, batch, rng) {
             length * (t - .5 + .42 * rng()), .012, shade(leaf, .74 + .55 * rng()), {rows: 6, cols: 2})
         }
       }
+      if (!showing) continue
       for (let j = 0; j < (i ? 2 : 3); j++) {
         const q = root.clone().lerp(top, 1 - .115 * j)
         const hub = off(q, ray(a + j * turn), j ? .043 : .006).addScaledVector(up, .018)
         twig(q, hub, .001)
+        if (season && !season.flowerOpen) {
+          head(hub, s.radius)
+          continue
+        }
         focus ??= [...hub.clone().multiplyScalar(p.height / H), .06 * p.height / H, .35, .5, .79]
         for (let k = 0; k < s.florets; k++) {
           const r = Math.sqrt(k / s.florets)
           const floret = off(hub, ray(turn * k), s.radius * r).addScaledVector(up, .019 - .011 * r * r)
           twig(hub, floret, .00036)
-          bead(floret, up, .0048, .0039, k % 4 ? tips : new Color(0xd8e4b2), 5, 3)
+          bead(floret, up, season ? .007 : .0048, .0039, k % 4 ? tips : new Color(0xd8e4b2), 5, 3)
         }
       }
     }
@@ -170,11 +176,12 @@ export function herb(p, s, batch, rng) {
       }
       return
     }
-    if (spent && p.species === 'Butterfly Milkweed') {
+    if (spent && (p.species === 'Butterfly Milkweed' || season.meadow === 'milkweed')) {
       // Two valves gape in autumn; the silks disperse before winter.
-      const split = season.day >= 270 || season.day < 80
+      const split = season.day >= 270 || season.day < 80 || (season.meadow && season.resting)
       const husk = new Color('#996d42')
-      if (!split) bead(q, up, .012, .048, tips)
+      if (!split && s.head === 'axillary') bead(off(q, up, .05), up, .024, .065, new Color('#95a058'))
+      else if (!split) bead(q, up, .012, .048, tips)
       else for (const sign of [-1, 1]) {
         blade(q, up, ray(phase + sign * 1.57), .023, .009, .075, .018, husk, { fold: .8 })
         if (season.day >= 270 && season.day < 315) for (let i = 0; i < 17; i++) {
@@ -203,6 +210,11 @@ export function herb(p, s, batch, rng) {
       return
     }
     if (s.head === 'smoke') {
+      if (spent || (season?.seedFrac && q.z > 0)) {
+        for (let i = 0; i < 56; i++) blade(q, up, ray(i * turn), .032 * rng(), .0008,
+          .035 + .025 * rng(), .012, new Color(i % 3 ? '#ce8991' : '#f1d7c7'))
+        return
+      }
       color.lerp(new Color('#a56b79'), .65)
       // Spring: three recurved pedicels, with the cream petals barely exposed.
       const phase = rng() * 6.28
@@ -991,6 +1003,11 @@ export function herb(p, s, batch, rng) {
         const d = ray(a + turn * k), base = point(.69 + .019 * k)
         const neck = off(base, d, (beard ? .026 : .12) * (1 - k / 24)).addScaledVector(up, .015)
         twig(base, neck, .001)
+        if (season?.meadow && !season.flowerOpen) {
+          if (!beard && spent) blade(neck, up, d, .044, .008, -.133, .012, new Color('#593825'))
+          else bead(neck, up, .005, .008, tips)
+          continue
+        }
         const axis = d.clone().addScaledVector(up, beard ? -.26 : .49).normalize()
         const rim = off(neck, axis, beard ? .024 : .006)
         tube(neck, rim, .002, .006, tips, 8)
@@ -1108,6 +1125,16 @@ export function herb(p, s, batch, rng) {
       }
       return
     }
+    if (season?.meadow && !season.flowerOpen && ['trumpet', 'pea'].includes(s.head)) {
+      for (let j = 0; j < 16; j++) {
+        const base = point(1 - s.spike * j / 16), dir = ray(a + j * turn)
+        const q = off(base, dir, .026).addScaledVector(up, .016)
+        twig(base, q, .0013)
+        if (spent && s.head === 'pea') blade(q, up, dir, .032, .006, .024, .004, tips)
+        else bead(q, up, .006, .009, tips)
+      }
+      return
+    }
     if (s.head === 'button' || s.head === 'trumpet') {
       const button = s.head === 'button'
       const heads = button ? 10 : 12
@@ -1215,7 +1242,14 @@ export function herb(p, s, batch, rng) {
       }
       return
     }
-    if (s.head === 'axillary') return
+    if (s.head === 'axillary') {
+      if (spent && season.resting) for (let j = 0; j < 3; j++) {
+        const base = point(.73 + .09 * j), q = off(base, ray(a + j * turn), .064)
+        twig(base, q, .0025)
+        head(q, s.radius)
+      }
+      return
+    }
     const branches = side ? 0 : (s.branches ?? 0)
     for (let j = 0; j < branches; j++) {
       const t = j / branches,
@@ -1276,7 +1310,7 @@ export function herb(p, s, batch, rng) {
     }
     if (!s.tuft) {
       if (season?.rosette) {
-        foliage(() => base, 10, a, 4.2, true)
+        foliage(() => base, 10, a, s.head === 'smoke' ? 1 : 4.2, true)
         continue
       }
       if (dock && !season.resting) {

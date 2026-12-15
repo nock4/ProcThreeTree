@@ -63,6 +63,10 @@ export function phenology(id, day, seed) {
 
 // The calendar tracks viable seed, not the empty receptacles left standing.
 const meadow = {
+  milkweed: [1441, 1443, 1503],
+  legume: [1449, 1510],
+  capsule: [1476, 1504],
+  plume: [1479],
   spray: [1445, 1466, 1467, 1508, 1471, 1472],
   spring: [1448, 1509],
   composite: [1468, 1473, 1478, 1480, 1496, 1498, 1501, 1505],
@@ -71,12 +75,20 @@ const meadow = {
 function meadowRecipe(p, q, id, habit) {
   const s = q.season, c = calendar[id]
   s.meadow = habit
+  if (habit === 'plume') {
+    s.rosette = !s.flowerOpen && !s.seedFrac && s.stage !== 'bud'
+    q.leaf = mix(q.leaf, c.fall_colour_hex, .87 * ramp(s.day, c.fall_colour_start, c.fall_colour_peak))
+  }
   if (s.winter.startsWith('standing') && !s.stubble && (s.resting || s.day > c.bloom_end)) s.seedFrac = 1
   if (!s.resting) {
     const flush = ramp(s.day, c.emerge, c.emerge + 10) * (1 - ramp(s.day, c.emerge + 20, c.leafout_full))
     q.leaf = mix(q.leaf, '#91b855', flush * .45)
     q.spread *= 1 + flush * .65
-    s.rosette = s.day < Math.min(c.bud_start, c.emerge + (habit === 'spray' ? 22 : 34))
+    s.rosette ||= s.day < Math.min(c.bud_start, c.emerge + (habit === 'spray' ? 22 : 34))
+    if (habit === 'milkweed' || habit === 'legume') {
+      s.rosette = false
+      if (id === 1449) q.height *= 1 - .72 * ramp(s.day, c.seed_start, c.seed_persist_until + 14)
+    }
     if (habit === 'spring' && s.day > c.bloom_end) {
       // Empty capsules linger above the runners as flowering stems lodge.
       s.seedFrac = 1
