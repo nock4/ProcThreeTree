@@ -1,3 +1,4 @@
+import { addBackyard } from './backyard.js'
 import { addLurie } from './lurie.js'
 import { bank } from '../../src/forest/bed.js'
 import { defaultGround, terrainMaterial, grassField } from './ground.js'
@@ -228,6 +229,10 @@ function prairieFloor(plan) {
   const soil = surface(new T.PlaneGeometry(25, 15).rotateX(-Math.PI / 2), '#755933', [12, 7], true)
   soil.position.y = .02
   lawn.add(soil)
+  if (plan.config.bed === 'backyard') {
+    addBackyard(lawn, soil, surface, rng)
+    return lawn
+  }
   if (plan.config.bed === 'lurie') {
     addLurie(lawn, soil, surface, rng, plan.instances)
     return lawn
