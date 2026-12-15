@@ -1,0 +1,1368 @@
+{
+  "299": {
+    "common": "Wild Bergamot",
+    "latin": "Monarda fistulosa",
+    "heightM": 1.22,
+    "spreadM": 0.91,
+    "spacingM": 0.5,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/monarda-fistulosa/"
+    ]
+  },
+  "1444": {
+    "common": "Common Milkweed",
+    "latin": "Asclepias syriaca",
+    "heightM": 1.22,
+    "spreadM": 0.3,
+    "spacingM": 0.55,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/asclepias-syriaca/"
+    ]
+  },
+  "1445": {
+    "common": "Butterfly Milkweed",
+    "latin": "Asclepias tuberosa",
+    "heightM": 0.91,
+    "spreadM": 0.46,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/asclepias-tuberosa/"
+    ]
+  },
+  "1446": {
+    "common": "Swamp Milkweed",
+    "latin": "Asclepias incarnata",
+    "heightM": 1.22,
+    "spreadM": 0.91,
+    "spacingM": 0.5,
+    "role": "emergent",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/asclepias-incarnata/"
+    ]
+  },
+  "1447": {
+    "common": "New England Aster (Michigan)",
+    "latin": "Symphyotrichum novae-angliae",
+    "heightM": 1.83,
+    "spreadM": 0.91,
+    "spacingM": 0.6,
+    "role": "emergent",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/symphyotrichum-novae-angliae/"
+    ]
+  },
+  "1448": {
+    "common": "Stiff Goldenrod",
+    "latin": "Solidago rigida",
+    "heightM": 1.52,
+    "spreadM": null,
+    "spacingM": 0.55,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1449": {
+    "common": "Marsh Blazing Star",
+    "latin": "Liatris spicata",
+    "heightM": 1.22,
+    "spreadM": 0.46,
+    "spacingM": 0.35,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/liatris-spicata/"
+    ]
+  },
+  "1450": {
+    "common": "Spotted Joe Pye Weed",
+    "latin": "Eutrochium maculatum",
+    "heightM": 1.52,
+    "spreadM": 1.22,
+    "spacingM": 0.75,
+    "role": "emergent",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/eutrochium-maculatum/"
+    ]
+  },
+  "1451": {
+    "common": "Golden Alexanders",
+    "latin": "Zizia aurea",
+    "heightM": 0.91,
+    "spreadM": 0.61,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/zizia-aurea/"
+    ]
+  },
+  "1452": {
+    "common": "Wild Lupine",
+    "latin": "Lupinus perennis",
+    "heightM": 0.61,
+    "spreadM": 0.3,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry"
+    ],
+    "zones": [],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/lupinus-perennis/"
+    ]
+  },
+  "1453": {
+    "common": "Wild Geranium",
+    "latin": "Geranium maculatum",
+    "heightM": 0.61,
+    "spreadM": 0.46,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full",
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/geranium-maculatum/"
+    ]
+  },
+  "1454": {
+    "common": "Virginia Mountain Mint",
+    "latin": "Pycnanthemum virginianum",
+    "heightM": 1.22,
+    "spreadM": 0.46,
+    "spacingM": 0.5,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/pycnanthemum-virginianum/"
+    ]
+  },
+  "1455": {
+    "common": "Great Blue Lobelia",
+    "latin": "Lobelia siphilitica",
+    "heightM": 0.91,
+    "spreadM": 0.46,
+    "spacingM": 0.35,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/lobelia-siphilitica/"
+    ]
+  },
+  "1456": {
+    "common": "Little Bluestem (Michigan)",
+    "latin": "Schizachyrium scoparium",
+    "heightM": 1.22,
+    "spreadM": 0.91,
+    "spacingM": 0.5,
+    "role": "matrix",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/schizachyrium-scoparium/"
+    ]
+  },
+  "1457": {
+    "common": "Prairie Dropseed",
+    "latin": "Sporobolus heterolepis",
+    "heightM": 0.91,
+    "spreadM": 0.91,
+    "spacingM": 0.6,
+    "role": "matrix",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/sporobolus-heterolepis/"
+    ]
+  },
+  "1458": {
+    "common": "Pennsylvania Sedge",
+    "latin": "Carex pensylvanica",
+    "heightM": 0.3,
+    "spreadM": 0.3,
+    "spacingM": 0.3,
+    "role": "matrix",
+    "light": [
+      "part"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/carex-pensylvanica/"
+    ]
+  },
+  "1459": {
+    "common": "Serviceberry",
+    "latin": "Amelanchier laevis",
+    "heightM": 7.62,
+    "spreadM": 6.1,
+    "spacingM": 5.0,
+    "role": "tree",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://michiganflora.net/record/2424",
+      "https://plants.ces.ncsu.edu/plants/amelanchier-laevis/"
+    ]
+  },
+  "1460": {
+    "common": "Ninebark",
+    "latin": "Physocarpus opulifolius",
+    "heightM": 2.74,
+    "spreadM": 1.83,
+    "spacingM": 2.4,
+    "role": "shrub",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/physocarpus-opulifolius/"
+    ]
+  },
+  "1462": {
+    "common": "Spicebush",
+    "latin": "Lindera benzoin",
+    "heightM": 3.05,
+    "spreadM": 4.57,
+    "spacingM": 2.5,
+    "role": "shrub",
+    "light": [
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/lindera-benzoin/"
+    ]
+  },
+  "1464": {
+    "common": "Winterberry",
+    "latin": "Ilex verticillata",
+    "heightM": 3.66,
+    "spreadM": 3.66,
+    "spacingM": 2.5,
+    "role": "shrub",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/ilex-verticillata/"
+    ]
+  },
+  "1469": {
+    "common": "Showy Goldenrod",
+    "latin": "Solidago speciosa",
+    "heightM": 1.52,
+    "spreadM": 0.91,
+    "spacingM": 0.5,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/solidago-speciosa/"
+    ]
+  },
+  "1471": {
+    "common": "Smooth Aster",
+    "latin": "Symphyotrichum laeve",
+    "heightM": 1.22,
+    "spreadM": 1.22,
+    "spacingM": 0.5,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/symphyotrichum-laeve/"
+    ]
+  },
+  "1472": {
+    "common": "Rough Blazing Star",
+    "latin": "Liatris aspera",
+    "heightM": 1.22,
+    "spreadM": 0.46,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/liatris-aspera/"
+    ]
+  },
+  "1473": {
+    "common": "Gray-headed Coneflower",
+    "latin": "Ratibida pinnata",
+    "heightM": 1.52,
+    "spreadM": null,
+    "spacingM": 0.5,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1474": {
+    "common": "Missouri Ironweed",
+    "latin": "Vernonia missurica",
+    "heightM": 1.83,
+    "spreadM": null,
+    "spacingM": 0.7,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1475": {
+    "common": "Boneset",
+    "latin": "Eupatorium perfoliatum",
+    "heightM": 1.52,
+    "spreadM": 1.22,
+    "spacingM": 0.6,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/eupatorium-perfoliatum/"
+    ]
+  },
+  "1476": {
+    "common": "Lance-leaved Coreopsis",
+    "latin": "Coreopsis lanceolata",
+    "heightM": 0.61,
+    "spreadM": 0.61,
+    "spacingM": 0.38,
+    "role": "edge",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/coreopsis-lanceolata/"
+    ]
+  },
+  "1477": {
+    "common": "Ohio Spiderwort",
+    "latin": "Tradescantia ohiensis",
+    "heightM": 0.91,
+    "spreadM": 0.76,
+    "spacingM": 0.45,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/tradescantia-ohiensis/"
+    ]
+  },
+  "1478": {
+    "common": "Culver's Root",
+    "latin": "Veronicastrum virginicum",
+    "heightM": 1.52,
+    "spreadM": 1.22,
+    "spacingM": 0.55,
+    "role": "emergent",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/veronicastrum-virginicum/"
+    ]
+  },
+  "1479": {
+    "common": "Foxglove Beardtongue",
+    "latin": "Penstemon digitalis",
+    "heightM": 1.22,
+    "spreadM": 0.61,
+    "spacingM": 0.45,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/penstemon-digitalis/"
+    ]
+  },
+  "1480": {
+    "common": "Rattlesnake Master",
+    "latin": "Eryngium yuccifolium",
+    "heightM": 1.22,
+    "spreadM": 1.83,
+    "spacingM": 0.5,
+    "role": "emergent",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/eryngium-yuccifolium/"
+    ]
+  },
+  "1482": {
+    "common": "Prairie Smoke (Michigan)",
+    "latin": "Geum triflorum",
+    "heightM": 0.3,
+    "spreadM": null,
+    "spacingM": 0.3,
+    "role": "edge",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": true,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://cityofmadison.com/engineering/stormwater/programs-initiatives/adopt-a-median/adopt-a-median-plant-list",
+      "https://fourseasonnurserytc.com/s/MICHIGAN-NATIVE-INFORMATION-LIST.pdf"
+    ]
+  },
+  "1485": {
+    "common": "Blue Vervain",
+    "latin": "Verbena hastata",
+    "heightM": 1.52,
+    "spreadM": 0.76,
+    "spacingM": 0.5,
+    "role": "emergent",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/verbena-hastata/"
+    ]
+  },
+  "1486": {
+    "common": "Wild Blue Phlox",
+    "latin": "Phlox divaricata",
+    "heightM": 0.3,
+    "spreadM": 0.51,
+    "spacingM": 0.35,
+    "role": "groundcover",
+    "light": [
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/phlox-divaricata/"
+    ]
+  },
+  "1488": {
+    "common": "Indian Grass",
+    "latin": "Sorghastrum nutans",
+    "heightM": 1.83,
+    "spreadM": 0.61,
+    "spacingM": 0.6,
+    "role": "matrix",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/sorghastrum-nutans/"
+    ]
+  },
+  "1493": {
+    "common": "Wild Ginger",
+    "latin": "Asarum canadense",
+    "heightM": 0.3,
+    "spreadM": 0.15,
+    "spacingM": 0.3,
+    "role": "groundcover",
+    "light": [
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/asarum-canadense/"
+    ]
+  },
+  "1494": {
+    "common": "Virginia Wild Strawberry",
+    "latin": "Fragaria virginiana",
+    "heightM": 0.3,
+    "spreadM": 0.61,
+    "spacingM": 0.3,
+    "role": "groundcover",
+    "light": [
+      "full",
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": true,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://cityofmadison.com/engineering/stormwater/programs-initiatives/adopt-a-median/adopt-a-median-plant-list",
+      "https://fourseasonnurserytc.com/s/MICHIGAN-NATIVE-INFORMATION-LIST.pdf",
+      "https://plants.ces.ncsu.edu/plants/fragaria-virginiana/"
+    ]
+  },
+  "1495": {
+    "common": "Canada Anemone",
+    "latin": "Anemone canadensis",
+    "heightM": 0.61,
+    "spreadM": null,
+    "spacingM": 0.4,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1498": {
+    "common": "Christmas Fern",
+    "latin": "Polystichum acrostichoides",
+    "heightM": 0.61,
+    "spreadM": 0.91,
+    "spacingM": 0.45,
+    "role": "groundcover",
+    "light": [
+      "part",
+      "shade"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/polystichum-acrostichoides/"
+    ]
+  },
+  "1500": {
+    "common": "Prairie Dock",
+    "latin": "Silphium terebinthinaceum",
+    "heightM": 3.05,
+    "spreadM": 0.91,
+    "spacingM": 0.9,
+    "role": "emergent",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/silphium-terebinthinaceum/"
+    ]
+  },
+  "1502": {
+    "common": "Purple Prairie Clover",
+    "latin": "Dalea purpurea",
+    "heightM": 0.61,
+    "spreadM": 0.46,
+    "spacingM": 0.35,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry"
+    ],
+    "zones": [],
+    "deer": true,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/dalea-purpurea/"
+    ]
+  },
+  "1503": {
+    "common": "Nodding Wild Onion",
+    "latin": "Allium cernuum",
+    "heightM": 0.61,
+    "spreadM": 0.3,
+    "spacingM": 0.3,
+    "role": "edge",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/allium-cernuum/"
+    ]
+  },
+  "1507": {
+    "common": "Hairy Beardtongue",
+    "latin": "Penstemon hirsutus",
+    "heightM": 0.61,
+    "spreadM": null,
+    "spacingM": 0.38,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1508": {
+    "common": "Sky-blue Aster",
+    "latin": "Symphyotrichum oolentangiense",
+    "heightM": 0.91,
+    "spreadM": 0.61,
+    "spacingM": 0.45,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/symphyotrichum-oolentangiense/"
+    ]
+  },
+  "1509": {
+    "common": "Tussock Sedge",
+    "latin": "Carex stricta",
+    "heightM": 1.22,
+    "spreadM": null,
+    "spacingM": 0.55,
+    "role": "matrix",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1510": {
+    "common": "June Grass",
+    "latin": "Koeleria macrantha",
+    "heightM": 0.61,
+    "spreadM": null,
+    "spacingM": 0.35,
+    "role": "matrix",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1511": {
+    "common": "Ohio Goldenrod",
+    "latin": "Solidago ohioensis",
+    "heightM": 1.22,
+    "spreadM": null,
+    "spacingM": 0.45,
+    "role": "drift",
+    "light": [
+      "full"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf"
+    ]
+  },
+  "1512": {
+    "common": "Prairie Phlox",
+    "latin": "Phlox pilosa",
+    "heightM": 0.61,
+    "spreadM": 0.46,
+    "spacingM": 0.35,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "dry",
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": true,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/phlox-pilosa/"
+    ]
+  },
+  "1531": {
+    "common": "Pagoda Dogwood",
+    "latin": "Cornus alternifolia",
+    "heightM": 7.62,
+    "spreadM": 9.75,
+    "spacingM": 5.0,
+    "role": "tree",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium"
+    ],
+    "zones": [
+      "rim"
+    ],
+    "deer": true,
+    "salt": null,
+    "clay": null,
+    "keystone": true,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/cornus-alternifolia/"
+    ]
+  },
+  "1539": {
+    "common": "White Turtlehead",
+    "latin": "Chelone glabra",
+    "heightM": 1.52,
+    "spreadM": 0.61,
+    "spacingM": 0.45,
+    "role": "drift",
+    "light": [
+      "full",
+      "part"
+    ],
+    "moisture": [
+      "medium",
+      "moist",
+      "wet"
+    ],
+    "zones": [
+      "bottom",
+      "slope",
+      "rim"
+    ],
+    "deer": null,
+    "salt": null,
+    "clay": null,
+    "keystone": null,
+    "sources": [
+      "https://wildtypeplants.com/_files/ugd/8a6639_ff0e21c44d354f44b27228206592c22b.pdf",
+      "https://plants.ces.ncsu.edu/plants/chelone-glabra/"
+    ]
+  }
+}

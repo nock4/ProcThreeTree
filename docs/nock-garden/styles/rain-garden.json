@@ -1,0 +1,46 @@
+{
+  "style": "rain-garden",
+  "palette": [
+    1509,
+    1455,
+    1446,
+    1449,
+    1451,
+    1511,
+    1503,
+    1494,
+    1510,
+    1476
+  ],
+  "layersPct": {
+    "matrix": 35,
+    "drift": 50,
+    "emergent": 15
+  },
+  "plantsPerM2": 7,
+  "blockPlants": 2,
+  "repeatBlocks": 3,
+  "edge": "mown reveal",
+  "lowBandM": 0.65,
+  "lowMaxM": 0.61,
+  "walkBufferM": 1.5,
+  "walkMaxM": 0.9,
+  "driveSightM": 1.5,
+  "foundationM": 3.05,
+  "backMaxM": 1.6,
+  "filter": [
+    "light",
+    "moisture"
+  ],
+  "saltCurb": false,
+  "roofFraction": 0.25,
+  "depthM": 0.1,
+  "bottomFraction": 0.52,
+  "rimFraction": 0.82,
+  "zoneMoisture": {
+    "bottom": "wet",
+    "slope": "moist",
+    "rim": "medium"
+  },
+  "source": "https://canr.msu.edu/tollgate/uploads/raingarden%20web%20attachment2022.pdf"
+}

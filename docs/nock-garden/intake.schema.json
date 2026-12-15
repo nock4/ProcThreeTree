@@ -1,0 +1,900 @@
+{
+  "type": "object",
+  "properties": {
+    "description": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "const": "m"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "northDeg": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "zip": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "county": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "lot": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "house": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "doors": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "driveway": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "walks": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "patio": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "trees": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "canopyM": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "at",
+              "canopyM"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "fences": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 2,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "downspouts": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "roofM2": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200,
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "at",
+              "roofM2"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "noDig": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "sun": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 128
+              },
+              "value": {
+                "enum": [
+                  "full",
+                  "part",
+                  "shade"
+                ]
+              }
+            },
+            "required": [
+              "area",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "water": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "area": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "minItems": 3,
+                "maxItems": 128
+              },
+              "value": {
+                "enum": [
+                  "dry",
+                  "medium",
+                  "moist",
+                  "wet"
+                ]
+              }
+            },
+            "required": [
+              "area",
+              "value"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "slopePct": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "curb": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "beds": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "basinCenter": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 200
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "enum": [
+            "front-yard",
+            "rain-garden",
+            "oudolf-backyard"
+          ]
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "streetMaxM": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "exclusiveMinimum": 0
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "windowMaxM": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200,
+          "exclusiveMinimum": 0
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "keepLawn": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 200
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "minItems": 3,
+            "maxItems": 128
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "hoaTidy": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "estimated",
+            "assumed"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "description",
+    "units",
+    "northDeg",
+    "zip",
+    "county",
+    "lot",
+    "house",
+    "doors",
+    "driveway",
+    "walks",
+    "patio",
+    "trees",
+    "fences",
+    "downspouts",
+    "noDig",
+    "sun",
+    "water",
+    "slopePct",
+    "curb",
+    "beds",
+    "basinCenter",
+    "style",
+    "streetMaxM",
+    "windowMaxM",
+    "keepLawn",
+    "hoaTidy",
+    "budget"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,563 @@
+{
+  "description": {
+    "value": "Fictional Detroit-area brick bungalow, including public verge; not surveyed",
+    "status": "assumed"
+  },
+  "units": {
+    "value": "m",
+    "status": "assumed"
+  },
+  "northDeg": {
+    "value": 0,
+    "status": "assumed"
+  },
+  "zip": {
+    "value": "48219",
+    "status": "assumed"
+  },
+  "county": {
+    "value": "Wayne",
+    "status": "assumed"
+  },
+  "lot": {
+    "value": [
+      [
+        0,
+        0
+      ],
+      [
+        12.2,
+        0
+      ],
+      [
+        12.2,
+        36.6
+      ],
+      [
+        0,
+        36.6
+      ]
+    ],
+    "status": "assumed"
+  },
+  "house": {
+    "value": [
+      [
+        1,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        21
+      ],
+      [
+        1,
+        21
+      ]
+    ],
+    "status": "assumed"
+  },
+  "doors": {
+    "value": [
+      [
+        5.6,
+        21
+      ],
+      [
+        4,
+        10
+      ]
+    ],
+    "status": "assumed"
+  },
+  "driveway": {
+    "value": [
+      [
+        [
+          9.25,
+          6
+        ],
+        [
+          12.2,
+          6
+        ],
+        [
+          12.2,
+          36.6
+        ],
+        [
+          9.25,
+          36.6
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "walks": {
+    "value": [
+      [
+        [
+          5,
+          21
+        ],
+        [
+          6.2,
+          21
+        ],
+        [
+          6.2,
+          33.2
+        ],
+        [
+          5,
+          33.2
+        ]
+      ],
+      [
+        [
+          0,
+          33.2
+        ],
+        [
+          12.2,
+          33.2
+        ],
+        [
+          12.2,
+          34.6
+        ],
+        [
+          0,
+          34.6
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "patio": {
+    "value": [
+      [
+        [
+          2,
+          7
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          2,
+          10
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "trees": {
+    "value": [
+      {
+        "name": "Street linden",
+        "at": [
+          7,
+          35.6
+        ],
+        "canopyM": 1.6
+      },
+      {
+        "name": "Maple",
+        "at": [
+          2,
+          3
+        ],
+        "canopyM": 4
+      }
+    ],
+    "status": "assumed"
+  },
+  "fences": {
+    "value": [
+      [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          12.2,
+          0
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "downspouts": {
+    "value": [
+      {
+        "at": [
+          1.25,
+          21
+        ],
+        "roofM2": 32
+      }
+    ],
+    "status": "assumed"
+  },
+  "noDig": {
+    "value": [
+      [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0
+        ],
+        [
+          0.4,
+          36.6
+        ],
+        [
+          0,
+          36.6
+        ]
+      ],
+      [
+        [
+          8.6,
+          21
+        ],
+        [
+          9.25,
+          21
+        ],
+        [
+          9.25,
+          36.6
+        ],
+        [
+          8.6,
+          36.6
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "sun": {
+    "value": [
+      {
+        "area": [
+          [
+            0,
+            0
+          ],
+          [
+            12.2,
+            0
+          ],
+          [
+            12.2,
+            36.6
+          ],
+          [
+            0,
+            36.6
+          ]
+        ],
+        "value": "full"
+      },
+      {
+        "area": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            0,
+            7
+          ]
+        ],
+        "value": "shade"
+      },
+      {
+        "area": [
+          [
+            5,
+            34
+          ],
+          [
+            9,
+            34
+          ],
+          [
+            9,
+            36.6
+          ],
+          [
+            5,
+            36.6
+          ]
+        ],
+        "value": "part"
+      }
+    ],
+    "status": "assumed"
+  },
+  "water": {
+    "value": [
+      {
+        "area": [
+          [
+            0,
+            0
+          ],
+          [
+            12.2,
+            0
+          ],
+          [
+            12.2,
+            36.6
+          ],
+          [
+            0,
+            36.6
+          ]
+        ],
+        "value": "medium"
+      },
+      {
+        "area": [
+          [
+            0,
+            34.6
+          ],
+          [
+            12.2,
+            34.6
+          ],
+          [
+            12.2,
+            36.6
+          ],
+          [
+            0,
+            36.6
+          ]
+        ],
+        "value": "dry"
+      },
+      {
+        "area": [
+          [
+            0,
+            0
+          ],
+          [
+            5,
+            0
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "value": "moist"
+      }
+    ],
+    "status": "assumed"
+  },
+  "slopePct": {
+    "value": 2,
+    "status": "assumed"
+  },
+  "curb": {
+    "value": [
+      [
+        0,
+        34.6
+      ],
+      [
+        12.2,
+        34.6
+      ],
+      [
+        12.2,
+        36.6
+      ],
+      [
+        0,
+        36.6
+      ]
+    ],
+    "status": "assumed"
+  },
+  "beds": {
+    "value": [
+      [
+        [
+          0.65,
+          22
+        ],
+        [
+          4.7,
+          22
+        ],
+        [
+          4.7,
+          28
+        ],
+        [
+          0.65,
+          28
+        ]
+      ],
+      [
+        [
+          6.5,
+          22
+        ],
+        [
+          8.4,
+          22
+        ],
+        [
+          8.4,
+          28
+        ],
+        [
+          6.5,
+          28
+        ]
+      ],
+      [
+        [
+          0.65,
+          31.3
+        ],
+        [
+          4.7,
+          31.3
+        ],
+        [
+          4.7,
+          32.9
+        ],
+        [
+          0.65,
+          32.9
+        ]
+      ],
+      [
+        [
+          6.5,
+          31.3
+        ],
+        [
+          8.4,
+          31.3
+        ],
+        [
+          8.4,
+          32.9
+        ],
+        [
+          6.5,
+          32.9
+        ]
+      ],
+      [
+        [
+          0.6,
+          34.85
+        ],
+        [
+          5,
+          34.85
+        ],
+        [
+          5,
+          36.35
+        ],
+        [
+          0.6,
+          36.35
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "basinCenter": {
+    "value": [
+      2.45,
+      27
+    ],
+    "status": "assumed"
+  },
+  "style": {
+    "value": "front-yard",
+    "status": "assumed"
+  },
+  "streetMaxM": {
+    "value": 0.9,
+    "status": "assumed"
+  },
+  "windowMaxM": {
+    "value": 0.8,
+    "status": "assumed"
+  },
+  "keepLawn": {
+    "value": [
+      [
+        [
+          0.5,
+          29
+        ],
+        [
+          4.8,
+          29
+        ],
+        [
+          4.8,
+          31
+        ],
+        [
+          0.5,
+          31
+        ]
+      ]
+    ],
+    "status": "assumed"
+  },
+  "hoaTidy": {
+    "value": true,
+    "status": "assumed"
+  },
+  "budget": {
+    "value": "medium",
+    "status": "assumed"
+  }
+}

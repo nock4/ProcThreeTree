@@ -1,0 +1,39 @@
+{
+  "style": "front-yard",
+  "palette": [
+    1510,
+    1457,
+    1456,
+    1476,
+    1503,
+    1494,
+    1482,
+    1445,
+    1507,
+    1508,
+    1479,
+    1449,
+    1480
+  ],
+  "layersPct": {
+    "matrix": 45,
+    "drift": 45,
+    "emergent": 10
+  },
+  "plantsPerM2": 8,
+  "blockPlants": 3,
+  "repeatBlocks": 3,
+  "edge": "mown reveal",
+  "lowBandM": 0.65,
+  "lowMaxM": 0.61,
+  "walkBufferM": 1.5,
+  "walkMaxM": 0.9,
+  "driveSightM": 1.5,
+  "foundationM": 0.6,
+  "backMaxM": 1.6,
+  "filter": [
+    "light",
+    "moisture"
+  ],
+  "saltCurb": true
+}
