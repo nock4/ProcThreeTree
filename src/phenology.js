@@ -245,6 +245,23 @@ export function seasonalRecipe(p) {
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
   }
   const id = ids.get(p.species)
+  if (id === 1483 || (id >= 1486 && id <= 1492)) {
+    const c = calendar[id]
+    s.woodland = true
+    if (id === 1491 && s.day > 248) q.leaf = mix(q.leaf, c.fall_colour_hex, amount)
+    if (id === 1487 && !s.resting) q.height *= 1.18
+    if (s.resting && s.winter === 'collapses') s.seedFrac = 0
+    if (s.winter === 'semi-evergreen' && !s.flowerOpen && !s.seedFrac) {
+      q.height *= .55 + .37 * s.leafFrac
+      if (s.resting) q.leaf = mix(p.leaf, '#773d37', .64)
+    }
+    if (!s.resting && c.senesce) {
+      const fade = ramp(s.day, c.senesce - 15, c.senesce)
+      q.height *= 1 - fade * .67
+      q.leaf = mix(q.leaf, '#ba944c', fade)
+    }
+    q.tips = s.flowerOpen ? p.tips : s.seedFrac ? '#978044' : q.leaf
+  }
   for (const [habit, members] of Object.entries(meadow)) {
     if (members.includes(id)) meadowRecipe(p, q, id, habit)
   }

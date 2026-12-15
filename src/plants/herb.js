@@ -21,7 +21,7 @@ export function herb(p, s, batch, rng) {
       .105 + .035 * Math.sin(i), .024, .025, .014, shade(colour, .85 + .025 * i))
     if (season.resting && season.stubble) return { count: 16 }
   }
-  if (season?.meadow && season.resting && season.winter === 'collapses') {
+  if ((season?.meadow || season?.woodland) && season.resting && season.winter === 'collapses') {
     const { blade } = surfaces(batch, { ...p, height: 1 })
     if (s.wetland === 'pad') {
       // Dormant rhizome below the water plane, no emergent litter.
@@ -904,13 +904,20 @@ export function herb(p, s, batch, rng) {
             blade(q, up, ray(-.3 + angle + (side < 0 ? Math.PI : 0)), .161, .051, -.076, .052, leaf)
         } else lobes(q, a, 8, .152, .059, -.063)
       }
+      if (!showing) return true
       if (!jack) {
         const q = off(fork, up, -.022).addScaledVector(ray(1.2), .036)
         twig(fork, q, .002)
-        flower(q, new Vector3(.1, -.76, .64).normalize(), .033, 7)
+        if (spent) bead(q, up, .024, .03, new Color(season.day > 189 ? '#e4bf51' : '#82a14a'))
+        else flower(q, new Vector3(.1, -.76, .64).normalize(), .033, 7)
       } else {
         const q = point(.56), rim = off(q, up, .085)
         twig(fork, q, .004)
+        if (spent) {
+          const fruit = new Color(season.day > 223 ? '#ce2716' : '#799440')
+          for (let j = 0; j < 52; j++) bead(off(q, ray(j * turn), .014).addScaledVector(up, j * .0016), up, .008, .009, fruit)
+          return true
+        }
         const pale = new Color('#bed188')
         tube(q, rim, .012, .026, pale, 16)
         bead(rim, up, .006, .036, new Color('#756335'))
@@ -969,9 +976,11 @@ export function herb(p, s, batch, rng) {
           fanLeaf(last, v, shade(leaf, .82 + .26 * rng()), false)
         }
       }
-      const q = point(berry ? .57 + .09 * rng() : .07)
+      const q = point(berry ? (season ? .89 : .57) + .09 * rng() : .07)
+      if (!showing || (spent && !berry)) return true
       twig(base, q, .0012)
-      if (berry) flower(q, axis, .011, 5)
+      if (spent) bead(q, up, .011, .014, new Color('#d8261a'))
+      else if (berry) flower(q, axis, season ? .016 : .011, 5)
       else {
         focus ??= [...q.clone().multiplyScalar(p.height / H), .025 * p.height / H, .35, .5, .79]
         bead(q, axis, .009, .01, tips)
@@ -982,7 +991,7 @@ export function herb(p, s, batch, rng) {
     }
     if (kind === 'bloodroot' || kind === 'anemone') {
       const blood = kind === 'bloodroot'
-      twig(base, end, .002)
+      if (!blood || showing) twig(base, end, .002)
       if (blood) {
         const q = off(point(.31), d, -.017)
         twig(base, q, .003)
@@ -995,7 +1004,8 @@ export function herb(p, s, batch, rng) {
         }
         lobes(point(.69), a, 6, .069, .016, .021)
       }
-      flower(end, axis, blood ? .023 : .023, blood ? 9 : 5)
+      if (spent) bead(end, axis, .007, blood ? .021 : .009, tips)
+      else if (showing) flower(end, axis, .023, blood ? 9 : 5)
       return true
     }
     return false
@@ -1066,6 +1076,7 @@ export function herb(p, s, batch, rng) {
     }
     const blue = s.head === 'bells'
     if (blue || s.head === 'phlox') {
+      if (!showing) return true
       for (let k = 0; k < 8; k++) {
         const d = ray(a + k * turn), base = point(.83 + .02 * k)
         const neck = off(end, d, (.023 + rng() * .045) * (blue ? .72 : .66)).addScaledVector(up, blue ? -.016 - .004 * k : -.002 * k)
@@ -1074,7 +1085,7 @@ export function herb(p, s, batch, rng) {
           twig(base, bend, .0014)
           twig(bend, neck, .0011)
         } else twig(base, neck, .0011)
-        if (season?.meadow && !season.flowerOpen) {
+        if ((season?.meadow || season?.woodland) && !season.flowerOpen) {
           bead(neck, up, .004, .008, tips)
           continue
         }
