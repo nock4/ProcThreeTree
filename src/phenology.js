@@ -248,16 +248,24 @@ export function seasonalRecipe(p) {
   const fruits = {
     1458: '#27142e', 1459: '#c82315', 1460: '#23152b', 1461: '#ef2414', 1462: '#a31620',
     1527: '#6b442b', 1529: '#d62916', 1530: '#242036', 1531: '#966439',
+    1532: '#ece2ca', 1533: '#50152f', 1534: '#fffaf0', 1535: '#815539',
+    1463: '#95603a', 1464: '#221728', 1465: '#212e60',
+  }
+  if (id === 1526) {
+    q.height = p.height
+    q.leaf = mix(p.leaf, '#846438', s.day < 175 ? .36 * (1 - ramp(s.day, 69, 132)) : .36 * ramp(s.day, 271, 335))
+    q.tips = mix(q.leaf, '#b5ce6c', ramp(s.day, 104, 148) * (1 - ramp(s.day, 157, 191)))
   }
   if (fruits[id]) {
     const c = calendar[id]
     s.woodyId = id
+    if (id === 1532) s.leafFrac *= ramp(s.day, 104, 138)
     if (id === 1462 && s.day < 115) s.seedFrac = 1
     if (id === 1459 || id === 1531) s.leafFrac *= ramp(s.day, 106, 141)
     s.fruit = mix('#8eab44', fruits[id], s.day < c.seed_start ? 1 : ramp(s.day, c.seed_start, c.seed_start + 34))
     q.density = p.density * s.leafFrac
     q.leafSize = p.leafSize * (.26 + .74 * s.leafFrac)
-    q.leaf = mix('#a3be61', [1459, 1461, 1527, 1531].includes(id) ? '#497135' : p.leaf, s.leafFrac)
+    q.leaf = mix('#a3be61', [1459, 1461, 1527, 1531, 1532].includes(id) ? '#497135' : p.leaf, s.leafFrac)
     if (!supportsAutumn(p)) q.leaf = mix(q.leaf, hex, amount)
   }
   if (id === 1483 || (id >= 1486 && id <= 1492) || (id >= 1511 && id <= 1525)) {

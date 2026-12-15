@@ -252,6 +252,10 @@ export function shrubStem(p, trunk, i, a, { at, limb, spray, blade, r, j, leafRa
       )
       const light = 0.68 + 0.3 * v + 0.15 * r()
       const sparse = p.variant === 'sparse'
+      if (kind === 'catkin' && p.season?.woodyId === 1532) {
+        spray(shoot, base, light, .76)
+        continue
+      }
       if (kind === 'catkin') {
         if (!p.density) continue
         // Bare spring shoots: alternate silver buds seated directly on wood.

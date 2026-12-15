@@ -15,7 +15,7 @@ export function seasonalClusters(batch, p, tips) {
     const base = tips[Math.floor(i * tips.length / n)]
     // Witch-hazel can carry last year's capsules beside new ribbons.
     const bloom = s.flowerOpen && (!s.seedFrac || i % 4 !== 0)
-    const colour = new Color(bloom ? s.flower : s.fruit)
+    const colour = new Color(bloom ? (id === 1532 ? '#eeeae0' : s.flower) : s.fruit)
     const size = scale * (.8 + .2 * Math.cos(i))
     const rise = spike ? 1.45 : bloom ? .83 : -.65
     const tip = base.clone().addScaledVector(up, rise * size)
@@ -25,6 +25,14 @@ export function seasonalClusters(batch, p, tips) {
         const a = i + j * 2.4
         blade(tip, up, new Vector3(Math.sin(a), 0, Math.cos(a)), size * .39, size * .04,
           size * Math.sin(j) * .35, .16 * size, colour, { torsion: 1.7, cols: 2 })
+      }
+      continue
+    }
+    if (id === 1532 || id === 1533 || id === 1464) {
+      for (let j = 0; j < 7; j++) {
+        const q = base.clone().lerp(tip, (j + 1) / 7)
+        const r = size * (id === 1532 ? .13 : .095)
+        bead(q, up, r, r * 1.24, colour, 6, 4)
       }
       continue
     }
