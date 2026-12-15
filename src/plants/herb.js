@@ -11,6 +11,7 @@ const shade = (c, v) => c.clone().multiplyScalar(v)
 // Measurements in metres at mature size. Scale the entire plant, not just its internodes.
 export function herb(p, s, batch, rng) {
   const season = p.season
+  if (season && p.species === 'Tall Coreopsis') s = { ...s, width: .022, radius: .032, nodes: 15 }
   const dock = season && p.species === 'Prairie Dock'
   const mint = season && p.species === 'Virginia Mountain Mint'
   if (dock) s = { ...s, stems: 6, branches: 8, radius: .082, girth: .009 }
@@ -57,6 +58,11 @@ export function herb(p, s, batch, rng) {
     if (p.species === 'Spotted Joe Pye Weed' && season.flowerOpen) tips.set('#c27da8')
     if (season.flowerOpen && s.head === 'daisy') core.set(dock ? '#bc7210' : '#a8a58c')
     if (dock) tips.set(spent ? '#45372b' : '#ffce16')
+    if (season.meadow === 'composite') {
+      if (season.flowerOpen) core.set(s.core ?? '#b57614')
+      if (spent) core.set('#563d29')
+      if (spent && s.head === 'ray' && !season.resting) tips.set('#eadcbe')
+    }
   }
   if (['dry', 'faded'].includes(p.variant)) {
     leaf.lerp(new Color('#b99452'), 0.75)
@@ -227,8 +233,9 @@ export function herb(p, s, batch, rng) {
       bead(cone ? off(q, axis, .39 * r) : q, axis, r * (cone ? .28 : .32),
         r * (cone ? .54 : s.drop ? .56 : .2), core, 12, 5)
       const rays = season ? Math.ceil(s.rays * Math.min(1, season.flowerOpen * 1.7)) : s.rays
+      const divisions = season?.meadow ? rays : s.rays
       for (let k = 0; k < rays; k++) {
-        const dir = radial(k * Math.PI * 2 / s.rays)
+        const dir = radial(k * Math.PI * 2 / divisions)
         blade(off(q, dir, .2 * r), axis, dir, r * (cone ? .29 : s.drop ? .5 : .8), r * (s.rays > 15 ? .1 : .2),
           r * (s.drop ?? (rng() - .7) * .32), .11 * r, color, { panel: 1, flare: .75, notch: p.species === 'Lance-leaved Coreopsis' ? .29 : .15 })
       }
@@ -402,7 +409,8 @@ export function herb(p, s, batch, rng) {
           continue
         }
         if (p.species === 'Compass Plant') {
-          const size = basal ? .44 + .16 * rng() : l * (1 - .63 * t)
+          const expansion = season ? Math.min(2.9, H / p.height) : 1
+          const size = basal ? (.44 + .16 * rng()) * expansion : l * (1 - .63 * t)
           compassLeaf(q, d, size, size * .23, basal ? .24 + .92 * rng() : 1.12, c)
           continue
         }
@@ -1253,6 +1261,10 @@ export function herb(p, s, batch, rng) {
       end.addScaledVector(ray(a + 1.57), .11 * (rng() - .5))
     }
     if (!s.tuft) {
+      if (season?.rosette) {
+        foliage(() => base, 10, a, 4.2, true)
+        continue
+      }
       if (dock && !season.resting) {
         // The rosette reaches adult size before the tall scapes bolt.
         const size = Math.min(1, p.height / .65)

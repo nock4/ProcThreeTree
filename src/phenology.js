@@ -61,6 +61,26 @@ export function phenology(id, day, seed) {
     flower: c.flower_colour_hex, dry: c.winter_colour_hex }
 }
 
+// The calendar tracks viable seed, not the empty receptacles left standing.
+const meadow = {
+  composite: [1468, 1473, 1478, 1480, 1496, 1498, 1501, 1505],
+}
+
+function meadowRecipe(p, q, id, habit) {
+  const s = q.season, c = calendar[id]
+  s.meadow = habit
+  if (s.winter.startsWith('standing') && !s.stubble && (s.resting || s.day > c.bloom_end)) s.seedFrac = 1
+  if (!s.resting) {
+    const flush = ramp(s.day, c.emerge, c.emerge + 10) * (1 - ramp(s.day, c.emerge + 20, c.leafout_full))
+    q.leaf = mix(q.leaf, '#91b855', flush * .45)
+    q.spread *= 1 + flush * .65
+    s.rosette = s.day < Math.min(c.bud_start, c.emerge + 34)
+    if (s.flowerOpen) q.tips = s.flower
+  }
+  // Stable individual stature across dates, independent of the organ RNG.
+  if (!s.stubble) q.height *= .91 + .18 * ((Math.imul(p.seed, 2654435761) >>> 0) / 4294967296)
+}
+
 // Never bake the overrides back into the saved adult recipe.
 export function seasonalRecipe(p) {
   if (!p.phenology) return p
@@ -173,6 +193,10 @@ export function seasonalRecipe(p) {
       if (!grass && amount && !s.resting) q.leaf = mix(q.leaf, s.dry, .68 * ramp(s.day, 282, 295))
     }
     q.tips = s.flowerOpen ? p.tips : s.seedFrac ? mix(p.tips, s.dry, s.seedFrac) : q.leaf
+  }
+  const id = ids.get(p.species)
+  for (const [habit, members] of Object.entries(meadow)) {
+    if (members.includes(id)) meadowRecipe(p, q, id, habit)
   }
   return q
 }
