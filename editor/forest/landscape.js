@@ -1,5 +1,6 @@
 import { afternoon } from './afternoon.js'
 import { addBackyard } from './backyard.js'
+import { gardenFloor } from './garden.js'
 import { addLurie } from './lurie.js'
 import { bank } from '../../src/forest/bed.js'
 import { defaultGround, terrainMaterial, grassField } from './ground.js'
@@ -275,7 +276,7 @@ export function forestScene(forest, settings, seasonShader) {
     clearGround()
     floor = plan.config.placements ? prairieFloor(plan) : terrain(plan, random(p.seed + 32), p, plan.config.bed)
     if (plan.config.phenology && plan.config.bed === 'backyard') backyardWeather(floor, forest, plan.config.phenology.day)
-    else if (plan.config.phenology && seasonShader) seasonalGround(floor, plan, seasonShader)
+    else if (!plan.config.garden && plan.config.phenology && seasonShader) seasonalGround(floor, plan, seasonShader)
     floor.name = 'Ground'
     scene.add(floor)
     field = p.density ? grassField(plan, p) : null
@@ -374,6 +375,7 @@ function prairieFloor(plan) {
     mesh.receiveShadow = true
     return mesh
   }
+  if (plan.config.garden) return gardenFloor(plan.config, surface, rng)
   const lawn = surface(new T.PlaneGeometry(220, 220).rotateX(-Math.PI / 2), '#84905a', [70, 70])
   lawn.position.y = -.025
   const soil = surface(new T.PlaneGeometry(25, 15).rotateX(-Math.PI / 2), '#755933', [12, 7], true)

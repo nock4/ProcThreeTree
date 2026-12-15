@@ -427,7 +427,7 @@ export function planForest(query = {}, options = {}) {
     const tuft = home && ([1456, 1457].includes(id) ? 1.64 : [1503, 1510, 1473, 1478, 1454, 299].includes(id) ? 1.38 : 0)
     // Allow the late repeats to knit together without moving survey centres.
     const drift = home && config.look && config.phenology && [1469, 1471, 1508].includes(id) ? 1.66 : 0
-    const width = height * (drift || spread || tuft || (id === 1457 ? 1.12 : id === 1456 ? 1.18 : 1))
+    const width = height * (config.garden ? (config.garden.basin ? 1.12 : 1.48) : drift || spread || tuft || (id === 1457 ? 1.12 : id === 1456 ? 1.18 : 1))
     const value = 1 + .12 * signed(rng)
     const b = config.garden?.basin
     const y = b ? -b.depth * Math.min(1, Math.max(0,(b.rim-Math.hypot(x-b.x,z-b.z)/b.radius)/(b.rim-b.bottom))) : 0
