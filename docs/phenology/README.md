@@ -16,6 +16,10 @@
 | `height_progression` | Estimated fractions of mature height at `emerge_plus_14`, `emerge_plus_30` and `bloom_start` (null for ferns). Sort by date, not key order. Established woody frames stay at 1. |
 | `month_notes`, `confidence`, `sources` | Month summary, evidence grade for seasonal timing, and URL list. Day values are estimates even at high confidence. |
 
+## Succession charts
+
+[Full calendar](bloom-chart.png) · [Back garden](bloom-chart-backyard.png). Run `python3 -I docs/phenology/chart.py` from the repository root with Pillow and Arial or DejaVu Sans available. The garden subset comes from the 22 distinct placement IDs in `docs/beds/oudolf-backyard.json`. Within guilds rows follow bloom onset (emergence for ferns). A dark tick marks peak bloom, a pale band marks reproductive structures and a dot marks peak foliage colour. The bottom strip shows retained structure after senescence, or from November for evergreens. No strip implies collapse, not plant death.
+
 ## How to read the estimates
 
 Typical established plants near Detroit, 42.4° N, zone 6a. These are planning dates, not a station record or a forecast. Allow several weeks for weather, shade and site moisture. Michigan Flora Online is first for identity, habitat and seasonal remarks where available, **not** a complete monthly bloom table. Search subsequent guides by taxon: Wildtype's Mason cultural guide supplies most bloom windows, checked where possible against Detroit Abloom and Bloomfield Township. Bloom bars show likely local display within broad nursery windows rather than every possible flowering day. For rattlesnake master, Detroit Abloom and NC State agree on summer; we did not use Wildtype's Sep–Oct. Serviceberry uses the local genus window plus NC State for the species. Michigan Flora includes black chokeberry under *Aronia prunifolia*; the catalog and NC State distinguish *A. melanocarpa*.
